@@ -959,3 +959,41 @@ def test_qm_ignores_restraint_anchors(ala_mols):
         d.current_potential_energy()
 
     assert num_mm["restrained"] == num_mm["free"]
+
+
+@pytest.mark.parametrize("periodic", [True, False])
+def test_qm_callback_cell(ala_mols, periodic):
+    """
+    Make sure that the callback gets the box vectors for periodic systems, and
+    no cell for non-periodic systems, which aren't re-imaged.
+    """
+
+    cells = []
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        cells.append(cell)
+        return (
+            0.0,
+            [[0.0, 0.0, 0.0] for _ in xyz_qm],
+            [[0.0, 0.0, 0.0] for _ in xyz_mm],
+        )
+
+    mols = ala_mols.clone()
+
+    if not periodic:
+        mols.set_property("space", sr.vol.Cartesian())
+
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, callback=None)
+
+    d = qm_mols.dynamics(
+        timestep="1fs", constraint="none", qm_engine=engine, platform="cpu"
+    )
+    d.current_potential_energy()
+
+    assert len(cells) > 0
+
+    if periodic:
+        dims = [x.to("angstrom") for x in mols.space().dimensions()]
+        assert np.allclose(np.diag(cells[-1]), dims, atol=1e-3)
+    else:
+        assert cells[-1] is None

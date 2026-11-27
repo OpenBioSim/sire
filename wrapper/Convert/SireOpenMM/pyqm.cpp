@@ -41,6 +41,7 @@
 #include "SireMaths/vector.h"
 #include "SireStream/datastream.h"
 #include "SireStream/shareddatastream.h"
+#include "SireVol/cartesian.h"
 #include "SireVol/triclinicbox.h"
 
 #include "deviceqm.h"
@@ -156,6 +157,9 @@ PyQMCallback::call(
     // Acquire GIL before calling Python code.
     SireHelpers::ScopedGILAcquire gil;
 
+    // Pass None for the cell of a non-periodic system.
+    const bp::object cell_obj = cell.isEmpty() ? bp::object() : bp::object(cell);
+
     if (this->is_method)
     {
         try
@@ -167,7 +171,7 @@ PyQMCallback::call(
                 charges_mm,
                 xyz_qm,
                 xyz_mm,
-                cell,
+                cell_obj,
                 idx_mm);
         }
         catch (const bp::error_already_set &)
@@ -188,7 +192,7 @@ PyQMCallback::call(
                 charges_mm,
                 xyz_qm,
                 xyz_mm,
-                cell,
+                cell_obj,
                 idx_mm);
         }
         catch (const bp::error_already_set &)
@@ -213,6 +217,9 @@ PyQMCallback::call4(
     // Acquire GIL before calling Python code.
     SireHelpers::ScopedGILAcquire gil;
 
+    // Pass None for the cell of a non-periodic system.
+    const bp::object cell_obj = cell.isEmpty() ? bp::object() : bp::object(cell);
+
     bp::object result;
     try
     {
@@ -221,13 +228,13 @@ PyQMCallback::call4(
             result = bp::call_method<bp::object>(
                 this->py_object.ptr(),
                 this->name.toStdString().c_str(),
-                numbers_qm, charges_mm, xyz_qm, xyz_mm, cell, idx_mm);
+                numbers_qm, charges_mm, xyz_qm, xyz_mm, cell_obj, idx_mm);
         }
         else
         {
             result = bp::call<bp::object>(
                 this->py_object.ptr(),
-                numbers_qm, charges_mm, xyz_qm, xyz_mm, cell, idx_mm);
+                numbers_qm, charges_mm, xyz_qm, xyz_mm, cell_obj, idx_mm);
         }
     }
     catch (const bp::error_already_set &)
@@ -730,17 +737,23 @@ double PyQMForceImpl::computeForce(
     OpenMM::Vec3 box_x, box_y, box_z;
     context.getPeriodicBoxVectors(box_x, box_y, box_z);
 
-    // Create a triclinic space, converting to Angstrom.
-    TriclinicBox space(
+    // Non-periodic systems use an infinite space, so nothing is re-imaged.
+    const bool is_periodic = context.getSystem().usesPeriodicBoundaryConditions();
+    const TriclinicBox box(
         Vector(10 * box_x[0], 10 * box_x[1], 10 * box_x[2]),
         Vector(10 * box_y[0], 10 * box_y[1], 10 * box_y[2]),
         Vector(10 * box_z[0], 10 * box_z[1], 10 * box_z[2]));
+    const Cartesian cartesian;
+    const Space &space = is_periodic ? static_cast<const Space &>(box) : cartesian;
 
     // Store the cell vectors in Angstrom.
     QVector<QVector<double>> cell = {
         {10 * box_x[0], 10 * box_x[1], 10 * box_x[2]},
         {10 * box_y[0], 10 * box_y[1], 10 * box_y[2]},
         {10 * box_z[0], 10 * box_z[1], 10 * box_z[2]}};
+
+    if (not is_periodic)
+        cell.clear();
 
     // Store the QM atomic indices and numbers.
     auto qm_atoms = this->owner.getAtoms();
@@ -878,8 +891,7 @@ double PyQMForceImpl::computeForce(
         center /= cutoff_qm_vecs.size();
     }
 
-    if (not this->box_warned and not this->owner.getIsMechanical() and
-        context.getSystem().usesPeriodicBoundaryConditions())
+    if (not this->box_warned and not this->owner.getIsMechanical() and is_periodic)
     {
         this->box_warned = warnIfQMBoxTooSmall(box_x, box_y, box_z, cutoff_qm_vecs, center, this->cutoff);
     }

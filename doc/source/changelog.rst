@@ -279,6 +279,10 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed the Torch QM/MM engine passing garbage cell vectors to the model, since the
   tensor was created from a nested vector rather than contiguous values.
 
+* The QM/MM engines no longer re-image atoms for non-periodic systems, which were
+  previously wrapped into the finite box given to OpenMM, and pass ``None`` rather than
+  the box vectors as the cell to the callback or Torch model.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
