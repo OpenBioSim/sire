@@ -25,6 +25,7 @@ def create_engine(
     gpu_resident=False,
     cuda_graph=False,
     map=None,
+    _engine_class=None,
 ):
     """
     Create a QM engine to that can be used for QM/MM simulations with sire.mol.dynamics.
@@ -199,6 +200,15 @@ def create_engine(
                 "atoms are passed to the callback."
             )
 
+        if _engine_class is None and not mechanical_embedding:
+            import warnings as _warnings
+
+            _warnings.warn(
+                "With 'gpu_resident', 'cutoff' and 'switch_width' aren't applied: all MM "
+                "atoms are passed to the callback with their full charges, so it should "
+                "apply its own cutoff."
+            )
+
         from ._gpu_resident import GpuResidentCallback
 
         py_object = GpuResidentCallback(
@@ -208,7 +218,10 @@ def create_engine(
         callback = ""
 
     # Create the QM engine.
-    engine = _Convert.PyQMEngine(
+    if _engine_class is None:
+        _engine_class = _Convert.PyQMEngine
+
+    engine = _engine_class(
         py_object,
         callback,
         cutoff,

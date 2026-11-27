@@ -35,7 +35,7 @@ class EMLEEngine(_Convert._SireOpenMM.PyQMEngine):
         d = self._mols["property is_perturbable"].dynamics(
             timestep="1fs",
             constraint="none",
-            platform="cpu",
+            platform="cuda" if self.get_is_gpu_resident() else "cpu",
             qm_engine=self,
         )
 
@@ -308,6 +308,7 @@ def emle(
             gpu_resident=True,
             cuda_graph=cuda_graph,
             map=user_map,
+            _engine_class=EMLEEngine,
         )
 
     # Create an engine from an EMLE calculator.
