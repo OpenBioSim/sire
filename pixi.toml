@@ -150,9 +150,11 @@ cuda = "12"
 
 [feature.emle.target.linux-64.dependencies]
 ambertools = ">=22"
+cuda-nvcc = "*"
 
 [feature.emle.target.linux-aarch64.dependencies]
 ambertools = ">=22"
+cuda-nvcc = "*"
 
 [feature.emle.target.osx-arm64.dependencies]
 ambertools = ">=22"
