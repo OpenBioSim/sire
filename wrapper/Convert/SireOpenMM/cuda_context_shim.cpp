@@ -1,9 +1,5 @@
-// Make OpenMM's CUDA platform use the device's primary context, which PyTorch
-// and other libraries use, instead of creating its own. This saves memory per
-// Context and avoids switching contexts on the GPU. It must be loaded with
-// global symbol scope before OpenMM loads its CUDA plugin, e.g. via LD_PRELOAD
-// or SIRE_SHARED_CUDA_CONTEXT. Contexts then share CUDA error state and the
-// primary context's flags.
+// Redirect OpenMM's CUDA context creation to the device's primary context, shared
+// with PyTorch. Must be loaded globally before OpenMM's CUDA plugin.
 
 #include <cuda.h>
 #include <dlfcn.h>
@@ -42,6 +38,7 @@ namespace
         auto retain = reinterpret_cast<CUresult (*)(CUcontext *, CUdevice)>(
             real("cuDevicePrimaryCtxRetain"));
         auto push = reinterpret_cast<CUresult (*)(CUcontext)>(real("cuCtxPushCurrent_v2"));
+        auto release = reinterpret_cast<CUresult (*)(CUdevice)>(real("cuDevicePrimaryCtxRelease_v2"));
 
         // This only succeeds if nothing has activated the primary context yet.
         set_flags(dev, flags & ~CU_CTX_MAP_HOST);
@@ -53,6 +50,12 @@ namespace
 
         // cuCtxCreate makes the new context current.
         result = push(*pctx);
+
+        if (result != CUDA_SUCCESS)
+        {
+            release(dev);
+            return result;
+        }
 
         std::lock_guard<std::mutex> lock(mutex);
         tracked.emplace_back(*pctx, dev);

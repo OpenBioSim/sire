@@ -6,6 +6,20 @@ _HARTREE_TO_KJ_PER_MOL = 2625.499639479
 # Angstrom, matching the host implementation.
 _VIRTUAL_PC_DELTA = 0.01
 
+# The per-context tensors created by GpuResidentCallback._setup.
+_STATE = (
+    "_xyz_qm",
+    "_xyz_mm",
+    "_charges_mm",
+    "_cell",
+    "_forces_qm",
+    "_forces_mm",
+    "_energy",
+    "_charges_ext",
+    "_link_tensors",
+    "_numbers_tensor",
+)
+
 
 class _CudaArray:
     """Expose a raw device pointer through the CUDA array interface."""
@@ -22,37 +36,16 @@ class _CudaArray:
 def _minimum_image(delta, cell):
     import torch
 
+    if cell is None:
+        return delta
     frac = torch.matmul(delta, torch.linalg.inv_ex(cell)[0])
     return delta - torch.matmul(torch.round(frac), cell)
 
 
 class GpuResidentCallback:
     """
-    Adapt a GPU-resident callback to the interface used by the C++ engine.
-
-    The C++ engine passes raw device pointers to the QM and MM positions, the
-    MM charges and the cell, and to the buffers for the QM and MM forces and
-    the energy, along with the CUDA stream that orders them. These are wrapped
-    as zero-copy torch tensors and the callback runs on that stream, so no data
-    leaves the GPU.
-
-    The wrapped function is called as func(numbers, charges_mm, xyz_qm, xyz_mm,
-    cell) with the atomic numbers (int64), the MM charges (e), the QM and MM
-    positions in Angstrom with shapes (N_QM, 3) and (N_MM, 3), and the cell
-    vectors in Angstrom with shape (3, 3). All MM atoms are passed, so the
-    callback should apply its own cutoff. It should return the energy in
-    kJ/mol, and the QM and MM forces in kJ/mol/nm, as torch tensors on the same
-    device. With mechanical embedding there are no MM atoms.
-
-    Link atoms are handled here with the same charge-shift scheme as the host
-    implementation: the link atoms are appended to the QM atoms, the charge of
-    each MM1 atom is moved to its MM2 atoms, and pairs of virtual point charges
-    are appended to the MM atoms. Their forces are mapped back onto the real
-    atoms with autograd.
-
-    If 'cuda_graph' is True, the callback is captured in a CUDA graph after a
-    few warm-up calls and replayed on later calls. It must then be capturable,
-    i.e. have no host synchronisation or data-dependent shapes.
+    Run a Torch callback on OpenMM's device buffers, handling link atoms and
+    optional CUDA graph capture. See sire.qm.create_engine for the signature.
     """
 
     _num_warmup = 3
@@ -63,8 +56,9 @@ class GpuResidentCallback:
         self._numbers = None
         self._is_mechanical = False
         self._links = None
-        self._key = None
+        self._is_periodic = True
         self._check_box = False
+        self._states = {}
 
     def configure(self, engine, mm1_to_qm, mm1_to_mm2, scale_factors, is_periodic):
         """Store the QM region from the engine, and the link atom information."""
@@ -73,6 +67,7 @@ class GpuResidentCallback:
         self._numbers = list(engine.get_numbers())
         self._is_mechanical = engine.get_is_mechanical()
         self._cutoff = engine.get_cutoff().to(angstrom)
+        self._is_periodic = is_periodic
         self._check_box = is_periodic and not self._is_mechanical
 
         atoms = list(engine.get_atoms())
@@ -105,26 +100,12 @@ class GpuResidentCallback:
                 "pair_count": [len(mm1_to_mm2[mm1]) for mm1, _ in pairs],
             }
 
-        self._key = None
+        self._states = {}
 
     def release(self):
-        """
-        Release the CUDA graph and the tensors that wrap the engine's device
-        memory. The engine calls this before it destroys the stream and memory.
-        """
-        self._graph = None
-        self._key = None
-        for name in (
-            "_xyz_qm",
-            "_xyz_mm",
-            "_charges_mm",
-            "_cell",
-            "_forces_qm",
-            "_forces_mm",
-            "_energy",
-            "_charges_ext",
-            "_link_tensors",
-        ):
+        """Release the CUDA graphs and tensors before the engine frees its memory."""
+        self._states = {}
+        for name in _STATE:
             self.__dict__.pop(name, None)
 
     def _setup(
@@ -143,7 +124,11 @@ class GpuResidentCallback:
 
         self._xyz_qm = torch.as_tensor(_CudaArray(xyz_qm, (num_qm, 3), "<f8"))
         device = self._xyz_qm.device
-        self._cell = torch.as_tensor(_CudaArray(cell, (3, 3), "<f8"))
+        self._cell = (
+            torch.as_tensor(_CudaArray(cell, (3, 3), "<f8"))
+            if self._is_periodic
+            else None
+        )
         self._forces_qm = torch.as_tensor(_CudaArray(forces_qm, (num_qm, 3), "<f8"))
         self._energy = torch.as_tensor(_CudaArray(energy, (1,), "<f8"))
 
@@ -185,19 +170,14 @@ class GpuResidentCallback:
             self._warn_if_box_too_small()
 
     def _warn_if_box_too_small(self):
-        """
-        Warn if half the smallest box width is less than the cutoff plus the
-        extent of the QM region, matching the check in the host engines. This
-        only runs at setup, since it needs a host synchronisation.
-        """
+        """Match the host engines' box check. Only run at setup, since it syncs."""
         import torch
 
-        xyz_qm = self._xyz_qm
+        xyz_qm = self._make_whole(self._xyz_qm)
         if self._links is not None:
             xyz_qm, _ = self._extend(xyz_qm, self._xyz_mm)
 
         cell = self._cell
-        xyz_qm = xyz_qm[0] + _minimum_image(xyz_qm - xyz_qm[0], cell)
         center = xyz_qm.mean(dim=0)
         extent = torch.linalg.norm(xyz_qm - center, dim=1).max().item()
 
@@ -223,6 +203,13 @@ class GpuResidentCallback:
                 f"passed to the model at the wrong periodic image, which can cause "
                 f"jumps in the energy. Use a larger box or a smaller cutoff."
             )
+
+    def _make_whole(self, xyz_qm):
+        """Image the QM atoms about the first, passing gradients through unchanged."""
+        if self._cell is None:
+            return xyz_qm
+        delta = xyz_qm - xyz_qm[0]
+        return xyz_qm + (_minimum_image(delta, self._cell) - delta).detach()
 
     def _extend(self, xyz_qm, xyz_mm):
         """Append the link atoms and virtual point charges."""
@@ -261,7 +248,11 @@ class GpuResidentCallback:
             xyz_mm = empty_xyz if self._is_mechanical else self._xyz_mm
             charges = empty_q if self._is_mechanical else self._charges_mm
             nrg, f_qm, f_mm = self._func(
-                self._numbers_tensor, charges, self._xyz_qm, xyz_mm, self._cell
+                self._numbers_tensor,
+                charges,
+                self._make_whole(self._xyz_qm),
+                xyz_mm,
+                self._cell,
             )
             self._forces_qm.copy_(f_qm)
             if not self._is_mechanical:
@@ -269,7 +260,7 @@ class GpuResidentCallback:
         else:
             xyz_qm = self._xyz_qm.detach().requires_grad_(True)
             xyz_mm = self._xyz_mm.detach().requires_grad_(True)
-            xyz_qm_ext, xyz_mm_ext = self._extend(xyz_qm, xyz_mm)
+            xyz_qm_ext, xyz_mm_ext = self._extend(self._make_whole(xyz_qm), xyz_mm)
 
             if self._is_mechanical:
                 nrg, f_qm, _ = self._func(
@@ -332,17 +323,26 @@ class GpuResidentCallback:
         torch_stream = torch.cuda.ExternalStream(stream)
 
         with torch.cuda.stream(torch_stream):
-            # Set up on the callback's stream, which doesn't wait for other streams.
-            if key != self._key:
+            # Each OpenMM context has its own buffers, so cache the setup per context.
+            state = self._states.get(key)
+            if state is None:
                 self._setup(*key)
-                self._key = key
-                self._calls = 0
-                self._graph = None
+                state = {
+                    "tensors": {
+                        n: self.__dict__[n] for n in _STATE if n in self.__dict__
+                    },
+                    "graph": None,
+                    "calls": 0,
+                }
+                self._states[key] = state
+            else:
+                self.__dict__.update(state["tensors"])
 
-            if self._graph is not None:
-                self._graph.replay()
-            elif self._cuda_graph and self._calls >= self._num_warmup:
+            if state["graph"] is not None:
+                state["graph"].replay()
+            elif self._cuda_graph and state["calls"] >= self._num_warmup:
                 # MAGMA's linear algebra can't be captured.
+                previous = torch.backends.cuda.preferred_linalg_library()
                 torch.backends.cuda.preferred_linalg_library("cusolver")
                 graph = torch.cuda.CUDAGraph()
                 try:
@@ -360,12 +360,14 @@ class GpuResidentCallback:
                     self._cuda_graph = False
                     self._run()
                 else:
-                    self._graph = graph
-                    self._graph.replay()
+                    state["graph"] = graph
+                    graph.replay()
+                finally:
+                    torch.backends.cuda.preferred_linalg_library(previous)
             else:
                 self._run()
 
-        self._calls += 1
+        state["calls"] += 1
 
 
 def emle_callback(model, cutoff, switch_width):
@@ -387,7 +389,7 @@ def emle_callback(model, cutoff, switch_width):
     def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
         xyz_qm = xyz_qm.to(dtype).detach().requires_grad_(True)
         xyz_mm = xyz_mm.to(dtype).detach().requires_grad_(True)
-        cell = cell.to(dtype)
+        cell = None if cell is None else cell.to(dtype)
 
         qm, mm, charges = preprocess(
             numbers,

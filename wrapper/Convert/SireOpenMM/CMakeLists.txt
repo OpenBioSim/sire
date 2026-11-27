@@ -65,10 +65,8 @@ if (${SIRE_USE_OPENMM})
         endif()
     endif()
 
-    # Device-resident QM callbacks on OpenMM's CUDA platform, built on Linux as a
-    # separate library that is only loaded when used, plus a shim that lets OpenMM
-    # share the primary CUDA context. Neither needs a GPU or driver to build. Set
-    # SIRE_NO_OPENMM_CUDA to skip them.
+    # Optional GPU-resident QM library and CUDA context shim (needs only headers).
+    # Set SIRE_NO_OPENMM_CUDA to skip them.
     unset(OPENMM_CUDA_INCLUDE_DIR CACHE)
     unset(CUDA_DRIVER_INCLUDE_DIR CACHE)
     unset(OPENMM_CUDA_LIBRARY CACHE)

@@ -14,11 +14,8 @@
 
 namespace SireOpenMM
 {
-    //! Warn if the box is too small for the MM atoms re-imaged about the QM
-    //! centre to be at their minimum image with respect to every QM atom, i.e.
-    //! if half the smallest box width is less than the cutoff plus the extent
-    //! of the QM region. Box vectors are in nm, everything else in Angstrom.
-    //! Returns true if a warning was issued.
+    //! Warn, returning true, if half the smallest box width is less than the
+    //! cutoff plus the QM extent. Box vectors are in nm, the rest in Angstrom.
     inline bool warnIfQMBoxTooSmall(const OpenMM::Vec3 &box_x,
                                     const OpenMM::Vec3 &box_y,
                                     const OpenMM::Vec3 &box_z,

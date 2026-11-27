@@ -191,3 +191,83 @@ def test_gpu_resident_requires_flag_types(ala_mols):
 
     with pytest.raises(ValueError):
         sr.qm.create_engine(mols, mols[0], _host_callback(False), cuda_graph=True)
+
+
+def test_gpu_resident_graph_per_context(ala_mols):
+    """Each OpenMM context keeps its own CUDA graph when they alternate."""
+    mols = ala_mols.clone()
+    num_calls = [0]
+    gpu_callback = _gpu_callback(False)
+
+    def callback(*args):
+        num_calls[0] += 1
+        return gpu_callback(*args)
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0],
+        callback,
+        mechanical_embedding=True,
+        gpu_resident=True,
+        cuda_graph=True,
+    )
+
+    contexts = [
+        qm_mols.dynamics(
+            timestep="1 fs",
+            constraint="none",
+            qm_engine=engine,
+            cutoff_type="pme",
+            cutoff="9 A",
+            platform="cuda",
+        ).context()
+        for _ in range(2)
+    ]
+
+    num_evals = 10
+    for _ in range(num_evals):
+        for context in contexts:
+            context.getState(getEnergy=True)
+
+    # Once captured, the graph is replayed without calling the Python callback.
+    assert num_calls[0] < len(contexts) * num_evals
+
+
+def test_gpu_resident_make_whole():
+    """The QM atoms are imaged about the first, with gradients passed through."""
+    from sire.qm._gpu_resident import GpuResidentCallback
+
+    callback = GpuResidentCallback(None)
+    callback._cell = torch.eye(3, dtype=torch.float64) * 10.0
+
+    xyz = torch.tensor(
+        [[1.0, 1.0, 1.0], [9.5, 1.0, 1.0]], dtype=torch.float64
+    ).requires_grad_(True)
+    whole = callback._make_whole(xyz)
+
+    assert torch.allclose(whole[1], torch.tensor([-0.5, 1.0, 1.0], dtype=torch.float64))
+
+    (grad,) = torch.autograd.grad(whole.sum(), xyz)
+    assert torch.allclose(grad, torch.ones_like(xyz))
+
+    callback._cell = None
+    assert callback._make_whole(xyz) is xyz
+
+
+def test_gpu_resident_emle_engine(ala_mols):
+    """sr.qm.emle with gpu_resident returns an EMLEEngine that provides its forces."""
+    emle_models = pytest.importorskip("emle.models")
+    if not hasattr(emle_models, "preprocess"):
+        pytest.skip("emle-engine doesn't provide emle.models.preprocess")
+
+    from sire.qm._emle import EMLEEngine
+
+    mols = ala_mols.clone()
+    model = emle_models.ANI2xEMLE(device=torch.device("cuda"), dense_aev=True)
+
+    _, engine = sr.qm.emle(mols, mols[0], model, gpu_resident=True)
+
+    assert isinstance(engine, EMLEEngine)
+
+    emle_force, interpolation_force = engine.get_forces()
+    assert emle_force is not None

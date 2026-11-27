@@ -1,6 +1,5 @@
-// The CUDA part of the device QM force. This is built as a separate library
-// that _SireOpenMM loads on demand, so that Sire itself doesn't depend on the
-// NVIDIA driver.
+// The CUDA part of the GPU-resident QM force, loaded on demand by _SireOpenMM so
+// that Sire doesn't depend on the NVIDIA driver.
 
 #include "deviceqm.h"
 
