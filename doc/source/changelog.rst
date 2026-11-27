@@ -276,6 +276,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   the cutoff are passed to the QM engine at the wrong periodic image, since they are
   re-imaged about the centre of the QM region.
 
+* Fixed the Torch QM/MM engine passing garbage cell vectors to the model, since the
+  tensor was created from a nested vector rather than contiguous values.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

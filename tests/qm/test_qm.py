@@ -731,6 +731,49 @@ def test_link_atom_forces_torch(ala_mols, tmp_path, monkeypatch):
     _check_link_atom_forces(qm_mols, engine, atol=1.0)
 
 
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_torch_qm_cell(ala_mols, tmp_path, monkeypatch):
+    """
+    Make sure that the Torch QM engine passes the cell vectors to the model.
+    """
+
+    import torch
+
+    monkeypatch.chdir(tmp_path)
+
+    mols = ala_mols.clone()
+    dims = [x.to("angstrom") for x in mols.space().dimensions()]
+
+    class CellModel(torch.nn.Module):
+        _is_emle = True
+
+        def __init__(self, cell: torch.Tensor):
+            super().__init__()
+            self.cell = cell
+
+        def forward(
+            self,
+            atomic_numbers: torch.Tensor,
+            charges_mm: torch.Tensor,
+            xyz_qm: torch.Tensor,
+            xyz_mm: torch.Tensor,
+            cell: torch.Tensor,
+        ) -> torch.Tensor:
+            if not torch.allclose(cell, self.cell, atol=1e-3):
+                raise ValueError("The cell doesn't match the box.")
+            return 0.0 * (xyz_qm.sum() + xyz_mm.sum())
+
+    model = CellModel(torch.diag(torch.tensor(dims, dtype=torch.float32)))
+
+    qm_mols, engine = sr.qm.emle(mols, mols[0], model)
+
+    d = qm_mols.dynamics(
+        timestep="1fs", constraint="none", qm_engine=engine, platform="cpu"
+    )
+
+    d.current_potential_energy()
+
+
 def test_qmff_was_force_changed(ala_mols):
     """
     Verify that wasForceChanged("qmff") correctly tracks whether the qmff

@@ -467,10 +467,10 @@ double TorchQMForceImpl::computeForce(
         Vector(10 * box_z[0], 10 * box_z[1], 10 * box_z[2]));
 
     // Store the cell vectors in Angstrom.
-    QVector<QVector<double>> cell = {
-        {10 * box_x[0], 10 * box_x[1], 10 * box_x[2]},
-        {10 * box_y[0], 10 * box_y[1], 10 * box_y[2]},
-        {10 * box_z[0], 10 * box_z[1], 10 * box_z[2]}};
+    std::vector<double> cell = {
+        10 * box_x[0], 10 * box_x[1], 10 * box_x[2],
+        10 * box_y[0], 10 * box_y[1], 10 * box_y[2],
+        10 * box_z[0], 10 * box_z[1], 10 * box_z[2]};
 
     // Store the QM atomic indices and numbers.
     auto qm_atoms = this->owner.getAtoms();
