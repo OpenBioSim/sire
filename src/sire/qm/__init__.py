@@ -22,6 +22,8 @@ def create_engine(
     mechanical_embedding=False,
     redistribute_charge=True,
     switch_width=0.2,
+    gpu_resident=False,
+    cuda_graph=False,
     map=None,
 ):
     """
@@ -83,6 +85,28 @@ def create_engine(
         ``switch_width * cutoff`` angstroms before the cutoff, smoothly scaling
         them to zero. Set to 0 or None to disable switching (not recommended
         for production MD with charged ML regions).
+
+    gpu_resident : bool, optional, default=False
+        Whether to evaluate the callback on GPU-resident data with the OpenMM
+        CUDA platform, avoiding copies between the GPU and host. This requires
+        a Linux version of Sire built with the OpenMM CUDA platform. The
+        callback is called as callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+        with torch tensors on the GPU: the atomic numbers, the MM charges, the
+        QM and MM positions in Angstrom and the cell vectors in Angstrom. All
+        MM atoms are passed (none with mechanical embedding), so the callback
+        applies its own cutoff, e.g. with EMLE's 'preprocess' option, and
+        'neighbour_list_frequency' is ignored. It should return the energy in
+        kJ/mol, and the QM and MM forces in kJ/mol/nm, as torch tensors.
+
+        On its own this gives little speed-up, since the model usually
+        dominates. The gain comes with a capturable model and 'cuda_graph',
+        and is largest when OpenMM shares PyTorch's CUDA context, i.e. with
+        SIRE_SHARED_CUDA_CONTEXT=1 set before importing Sire.
+
+    cuda_graph : bool, optional, default=False
+        Whether to capture the GPU-resident callback in a CUDA graph, which
+        removes most of the per-call overhead. The callback must be
+        capturable, i.e. have no host synchronisation or data-dependent shapes.
 
     Returns
     -------
@@ -157,6 +181,32 @@ def create_engine(
             raise TypeError("'map' must be of type 'dict'")
     map = _create_map(map)
 
+    if not isinstance(gpu_resident, bool):
+        raise TypeError("'gpu_resident' must be of type 'bool'")
+
+    if not isinstance(cuda_graph, bool):
+        raise TypeError("'cuda_graph' must be of type 'bool'")
+
+    if cuda_graph and not gpu_resident:
+        raise ValueError("'cuda_graph' requires 'gpu_resident'")
+
+    if gpu_resident:
+        if neighbour_list_frequency > 0:
+            import warnings as _warnings
+
+            _warnings.warn(
+                "'neighbour_list_frequency' is ignored with 'gpu_resident', since all MM "
+                "atoms are passed to the callback."
+            )
+
+        from ._gpu_resident import GpuResidentCallback
+
+        py_object = GpuResidentCallback(
+            getattr(py_object, callback) if callback else py_object,
+            cuda_graph=cuda_graph,
+        )
+        callback = ""
+
     # Create the QM engine.
     engine = _Convert.PyQMEngine(
         py_object,
@@ -165,6 +215,7 @@ def create_engine(
         neighbour_list_frequency,
         mechanical_embedding,
     )
+    engine.set_is_gpu_resident(gpu_resident)
 
     # Configure the switching function.
     engine.set_switch_width(switch_width)
@@ -193,6 +244,15 @@ def create_engine(
     engine = _configure_engine(
         engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_scale_factors, map
     )
+
+    if gpu_resident:
+        py_object.configure(
+            engine,
+            mm1_to_qm,
+            mm1_to_mm2,
+            bond_scale_factors,
+            mols.space(map=map).is_periodic(),
+        )
 
     # Create the merged molecule.
     qm_mols = _create_merged_mols(

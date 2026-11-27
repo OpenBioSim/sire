@@ -65,6 +65,33 @@ if (${SIRE_USE_OPENMM})
         endif()
     endif()
 
+    # Device-resident QM callbacks on OpenMM's CUDA platform, built on Linux as a
+    # separate library that is only loaded when used, plus a shim that lets OpenMM
+    # share the primary CUDA context. Neither needs a GPU or driver to build. Set
+    # SIRE_NO_OPENMM_CUDA to skip them.
+    unset(OPENMM_CUDA_INCLUDE_DIR CACHE)
+    unset(CUDA_DRIVER_INCLUDE_DIR CACHE)
+    unset(OPENMM_CUDA_LIBRARY CACHE)
+    if (UNIX AND NOT APPLE AND NOT DEFINED ENV{SIRE_NO_OPENMM_CUDA})
+        find_path(OPENMM_CUDA_INCLUDE_DIR CudaContext.h
+                  PATHS "${OpenMM_INCLUDE_DIR}/openmm/cuda" NO_DEFAULT_PATH)
+        find_path(CUDA_DRIVER_INCLUDE_DIR cuda.h
+                  PATHS "${ANACONDA_BASE}/targets/x86_64-linux/include"
+                        "${ANACONDA_BASE}/targets/sbsa-linux/include" "$ENV{CUDA_HOME}/include"
+                        "/usr/local/cuda/include" "/opt/cuda/include"
+                  NO_DEFAULT_PATH)
+        find_library(OPENMM_CUDA_LIBRARY OpenMMCUDA
+                     PATHS "${OpenMM_ROOT_DIR}/lib/plugins" NO_DEFAULT_PATH)
+        if (OPENMM_CUDA_INCLUDE_DIR AND CUDA_DRIVER_INCLUDE_DIR AND OPENMM_CUDA_LIBRARY)
+            message(STATUS "OpenMM CUDA support enabled for device QM callbacks: ${OPENMM_CUDA_LIBRARY}")
+            set(SIRE_BUILD_OPENMM_CUDA TRUE)
+            get_filename_component(OPENMM_CUDA_LIBRARY_DIR "${OPENMM_CUDA_LIBRARY}" DIRECTORY)
+        else()
+            message(STATUS "OpenMM CUDA headers, cuda.h or libOpenMMCUDA not found - "
+                           "device QM callbacks disabled")
+        endif()
+    endif()
+
     # Check to see if Torch support has been disabled.
     if (NOT DEFINED ENV{SIRE_NO_TORCH})
         find_package(Torch)
@@ -83,6 +110,7 @@ if (${SIRE_USE_OPENMM})
     # Define the sources in SireOpenMM
     set ( SIREOPENMM_SOURCES
 
+          deviceqm.cpp
           pyqm.cpp
           torchqm.cpp
           lambdalever.cpp
@@ -138,12 +166,14 @@ if (${SIRE_USE_OPENMM})
                           ${OpenMM_LIBRARIES}
                           ${TORCH_LIBRARIES}
                           ${CUPOTENTIAL_LIBRARIES}
+                          ${CMAKE_DL_LIBS}
                           )
 
     # Find the cuPotential plugin library without needing LD_LIBRARY_PATH.
     if (CUPOTENTIAL_LIBRARY_DIR)
         set_property(TARGET SireOpenMM APPEND PROPERTY INSTALL_RPATH "${CUPOTENTIAL_LIBRARY_DIR}")
     endif()
+
 
     include( LimitSirePythonExportSymbols )
     export_this_symbol_only( "init_SireOpenMM" "_init_SireOpenMM" )
@@ -160,6 +190,22 @@ if (${SIRE_USE_OPENMM})
     install( FILES _sommcontext.py _perturbablemol.py
          DESTINATION ${INSTALLDIR}
        )
+
+    if (SIRE_BUILD_OPENMM_CUDA)
+        add_library(SireOpenMMCUDA SHARED deviceqm_cuda.cpp)
+        target_include_directories(SireOpenMMCUDA PRIVATE ${OPENMM_CUDA_INCLUDE_DIR} ${CUDA_DRIVER_INCLUDE_DIR})
+        target_link_libraries(SireOpenMMCUDA ${OpenMM_LIBRARIES} ${OPENMM_CUDA_LIBRARY} ${CMAKE_DL_LIBS})
+        set_target_properties(SireOpenMMCUDA PROPERTIES
+                              INSTALL_RPATH "$ORIGIN/../../../../../lib;$ORIGIN/../../../../../lib/plugins;${OPENMM_CUDA_LIBRARY_DIR}")
+
+        add_library(SireCudaContextShim SHARED cuda_context_shim.cpp)
+        target_include_directories(SireCudaContextShim PRIVATE ${CUDA_DRIVER_INCLUDE_DIR})
+        target_link_libraries(SireCudaContextShim ${CMAKE_DL_LIBS})
+
+        install( TARGETS SireOpenMMCUDA SireCudaContextShim
+                 LIBRARY DESTINATION ${INSTALLDIR}
+               )
+    endif()
   else()
     message ( STATUS "OpenMM not found, so OpenMM support is disabled." )
   endif()

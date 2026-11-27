@@ -30,6 +30,8 @@ libtool = "*"
 sysroot_linux-64 = "==2.17"
 kartograf = ">=1.0.0"
 gemmi = ">=0.7.0,<0.8.0"
+# Headers for the device QM library (no GPU or driver needed to build).
+cuda-cudart-dev_linux-64 = "*"
 
 # Host dependencies for local source builds (not used by generate_recipe.py)
 [target.linux-64.host-dependencies]
@@ -41,6 +43,8 @@ cxx-compiler = "*"
 make = "*"
 libtool = "*"
 kartograf = ">=1.0.0"
+# Headers for the device QM library (no GPU or driver needed to build).
+cuda-cudart-dev_linux-aarch64 = "*"
 
 [target.linux-aarch64.host-dependencies]
 c-compiler = "*"

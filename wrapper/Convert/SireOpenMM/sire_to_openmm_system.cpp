@@ -1548,6 +1548,17 @@ OpenMMMetaData SireOpenMM::sire_to_openmm_system(OpenMM::System &system,
         {
             throw SireError::incompatible_error(QObject::tr("Invalid QM engine!"), CODELOC);
         }
+
+        // The QM engine indexes atoms and charges by OpenMM particle, which extra
+        // virtual site particles would shift.
+        for (const auto &mol : openmm_mols)
+        {
+            if (mol.has_vs)
+                throw SireError::unsupported(QObject::tr(
+                                                 "QM/MM simulations don't support molecules with virtual sites "
+                                                 "that are added as extra particles."),
+                                             CODELOC);
+        }
     }
 
     // end of stage 2 - we now have the base forces

@@ -41,6 +41,7 @@
 #include "SireStream/shareddatastream.h"
 #include "SireVol/triclinicbox.h"
 
+#include "qmbox.h"
 #include "torchqm.h"
 
 using namespace SireMaths;
@@ -591,6 +592,32 @@ double TorchQMForceImpl::computeForce(
         numbers.append(1);
     }
 
+    // The link atoms count as QM atoms for the cutoff and the centre. They are
+    // marked with negative indices, -(k + 1) for link atom k.
+    QVector<Vector> cutoff_qm_vecs = xyz_qm_vec;
+    QVector<int> cutoff_qm_idxs = qm_atoms;
+
+    for (int k = 0; k < link_qm1_idxs.size(); ++k)
+    {
+        const auto j = 3 * (xyz_qm_vec.size() + k);
+        cutoff_qm_vecs.append(Vector(xyz_qm[j], xyz_qm[j + 1], xyz_qm[j + 2]));
+        cutoff_qm_idxs.append(-(k + 1));
+    }
+
+    if (not link_qm1_idxs.isEmpty())
+    {
+        center = Vector();
+        for (const auto &qm_vec : cutoff_qm_vecs)
+            center += qm_vec;
+        center /= cutoff_qm_vecs.size();
+    }
+
+    if (not this->box_warned and not this->owner.getIsMechanical() and
+        context.getSystem().usesPeriodicBoundaryConditions())
+    {
+        this->box_warned = warnIfQMBoxTooSmall(box_x, box_y, box_z, cutoff_qm_vecs, center, this->cutoff);
+    }
+
     // If we are using electrostatic embedding, the work out the MM point charges and
     // build the neighbour list.
     if (not this->owner.getIsMechanical())
@@ -623,10 +650,14 @@ double TorchQMForceImpl::computeForce(
 
             i = 0;
             // Loop over all of the OpenMM positions.
+            // Restraint anchor particles follow the atoms and have no charge.
+            const int num_atoms = this->owner.getCharges().size();
+
             for (const auto &pos : positions)
             {
                 // Exclude QM atoms or link atoms, which are handled later.
-                if (not qm_atoms.contains(i) and
+                if (i < num_atoms and
+                    not qm_atoms.contains(i) and
                     not mm1_to_mm2.contains(i) and
                     not mm2_atoms.contains(i))
                 {
@@ -639,9 +670,9 @@ double TorchQMForceImpl::computeForce(
                     int nearest_qm_atom_idx = -1;
 
                     // Loop over all of the QM atoms.
-                    for (int qm_j = 0; qm_j < xyz_qm_vec.size(); ++qm_j)
+                    for (int qm_j = 0; qm_j < cutoff_qm_vecs.size(); ++qm_j)
                     {
-                        const auto &qm_vec = xyz_qm_vec[qm_j];
+                        const auto &qm_vec = cutoff_qm_vecs[qm_j];
 
                         // Work out the distance between the current MM atom and QM atom.
                         const auto dist = space.calcDist(mm_vec, qm_vec);
@@ -650,7 +681,7 @@ double TorchQMForceImpl::computeForce(
                         {
                             min_dist = dist;
                             nearest_qm_vec = qm_vec;
-                            nearest_qm_atom_idx = qm_atoms[qm_j];
+                            nearest_qm_atom_idx = cutoff_qm_idxs[qm_j];
                         }
 
                         // The current MM atom is within the neighbour list cutoff.
@@ -701,15 +732,15 @@ double TorchQMForceImpl::computeForce(
                 Vector nearest_qm_vec;
                 int nearest_qm_atom_idx = -1;
 
-                for (int qm_j = 0; qm_j < xyz_qm_vec.size(); ++qm_j)
+                for (int qm_j = 0; qm_j < cutoff_qm_vecs.size(); ++qm_j)
                 {
-                    const auto &qm_vec = xyz_qm_vec[qm_j];
+                    const auto &qm_vec = cutoff_qm_vecs[qm_j];
                     const auto dist = space.calcDist(mm_vec, qm_vec);
                     if (dist < min_dist)
                     {
                         min_dist = dist;
                         nearest_qm_vec = qm_vec;
-                        nearest_qm_atom_idx = qm_atoms[qm_j];
+                        nearest_qm_atom_idx = cutoff_qm_idxs[qm_j];
                     }
                 }
 
@@ -1011,8 +1042,20 @@ double TorchQMForceImpl::computeForce(
                                           correction * r_hat[2]);
                 // Apply to MM atom.
                 forces[idx] += lambda * f_corr;
-                // Apply equal and opposite force to the nearest QM atom (Newton's 3rd law).
-                forces[nearest_qm_atom_idxs[i]] -= lambda * f_corr;
+                // Apply an equal and opposite force to the nearest QM atom. For a
+                // link atom, split it between the QM1 and MM1 atoms.
+                const int nearest = nearest_qm_atom_idxs[i];
+                if (nearest >= 0)
+                {
+                    forces[nearest] -= lambda * f_corr;
+                }
+                else
+                {
+                    const int k = -nearest - 1;
+                    const double g = link_scales[k];
+                    forces[link_qm1_idxs[k]] -= lambda * (1.0 - g) * f_corr;
+                    forces[link_mm1_idxs[k]] -= lambda * g * f_corr;
+                }
             }
         }
     }

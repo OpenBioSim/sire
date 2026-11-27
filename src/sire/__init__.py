@@ -1,5 +1,49 @@
 # SPDX-License-Identifier: MIT
 
+
+def _load_cuda_context_shim():
+    """
+    Make OpenMM's CUDA platform share the device's primary context, if requested
+    with SIRE_SHARED_CUDA_CONTEXT. This must happen before OpenMM is imported.
+    """
+    import os
+    import sys
+
+    if os.environ.get("SIRE_SHARED_CUDA_CONTEXT", "").lower() not in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    ):
+        return None
+
+    import warnings
+
+    if "openmm" in sys.modules:
+        warnings.warn(
+            "SIRE_SHARED_CUDA_CONTEXT is set, but OpenMM was imported before Sire, so "
+            "it can't take effect. Import Sire first, or load the shim with LD_PRELOAD."
+        )
+        return None
+
+    path = os.path.join(
+        os.path.dirname(__file__), "legacy", "Convert", "libSireCudaContextShim.so"
+    )
+
+    if not os.path.exists(path):
+        warnings.warn(
+            "SIRE_SHARED_CUDA_CONTEXT is set, but this version of Sire was built "
+            "without the CUDA context shim."
+        )
+        return None
+
+    import ctypes
+
+    return ctypes.CDLL(path, mode=ctypes.RTLD_GLOBAL)
+
+
+_cuda_context_shim = _load_cuda_context_shim()
+
 from . import config
 
 import os as _os
