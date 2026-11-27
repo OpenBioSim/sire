@@ -150,14 +150,23 @@ cuda = "12"
 
 [feature.emle.target.linux-64.dependencies]
 ambertools = ">=22"
-cuda-nvcc = "*"
 
 [feature.emle.target.linux-aarch64.dependencies]
 ambertools = ">=22"
-cuda-nvcc = "*"
 
 [feature.emle.target.osx-arm64.dependencies]
 ambertools = ">=22"
+
+# Dev-only EMLE extras: the CUDA compiler for the fused operators, and MACE.
+# Kept out of the 'emle' feature, which is used to generate the conda recipe.
+[feature.emle-cuda.target.linux-64.dependencies]
+cuda-nvcc = "*"
+
+[feature.emle-cuda.target.linux-64.pypi-dependencies]
+mace-torch = "*"
+
+[feature.emle-cuda.target.linux-aarch64.dependencies]
+cuda-nvcc = "*"
 
 # =============================================================================
 # Test feature
@@ -203,10 +212,10 @@ ruff = "*"
 [environments]
 default = []
 obs = ["obs"]
-emle = ["emle"]
+emle = ["emle", "emle-cuda"]
 full = ["obs", "emle"]
 test = ["test"]
-dev = ["obs", "emle", "test", "lint"]
+dev = ["obs", "emle", "emle-cuda", "test", "lint"]
 
 [activation]
 scripts = ["pixi.sh"]

@@ -348,6 +348,12 @@ def generate_recipe(data, features, git_remote, git_branch, git_version, git_num
     lines.append("    - ${{ pin_compatible('openmm', upper_bound='x.x') }}")
     lines.append("    - ${{ pin_compatible('rdkit', upper_bound='x.x.x') }}")
 
+    # Only the CUDA headers are used, so don't depend on the CUDA runtime.
+    lines.append("  ignore_run_exports:")
+    lines.append("    from_package:")
+    lines.append("      - cuda-cudart-dev_linux-64")
+    lines.append("      - cuda-cudart-dev_linux-aarch64")
+
     lines.append("")
 
     # Tests
