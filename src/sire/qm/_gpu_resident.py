@@ -56,19 +56,18 @@ class GpuResidentCallback:
         self._numbers = None
         self._is_mechanical = False
         self._links = None
-        self._is_periodic = True
         self._check_box = False
         self._states = {}
+        self._stream = None
 
-    def configure(self, engine, mm1_to_qm, mm1_to_mm2, scale_factors, is_periodic):
+    def configure(self, engine, mm1_to_qm, mm1_to_mm2, scale_factors):
         """Store the QM region from the engine, and the link atom information."""
         from ..units import angstrom
 
         self._numbers = list(engine.get_numbers())
         self._is_mechanical = engine.get_is_mechanical()
         self._cutoff = engine.get_cutoff().to(angstrom)
-        self._is_periodic = is_periodic
-        self._check_box = is_periodic and not self._is_mechanical
+        self._check_box = not self._is_mechanical
 
         atoms = list(engine.get_atoms())
 
@@ -102,11 +101,17 @@ class GpuResidentCallback:
 
         self._states = {}
 
-    def release(self):
-        """Release the CUDA graphs and tensors before the engine frees its memory."""
-        self._states = {}
-        for name in _STATE:
-            self.__dict__.pop(name, None)
+    def release(self, stream=None):
+        """Release the CUDA graph and tensors for a context's stream, or all if None."""
+        self._states = {
+            key: state
+            for key, state in self._states.items()
+            if stream is not None and state["stream"] != stream
+        }
+        if stream is None or stream == self._stream:
+            self._stream = None
+            for name in _STATE:
+                self.__dict__.pop(name, None)
 
     def _setup(
         self,
@@ -124,11 +129,8 @@ class GpuResidentCallback:
 
         self._xyz_qm = torch.as_tensor(_CudaArray(xyz_qm, (num_qm, 3), "<f8"))
         device = self._xyz_qm.device
-        self._cell = (
-            torch.as_tensor(_CudaArray(cell, (3, 3), "<f8"))
-            if self._is_periodic
-            else None
-        )
+        # A null cell means that the system isn't periodic.
+        self._cell = torch.as_tensor(_CudaArray(cell, (3, 3), "<f8")) if cell else None
         self._forces_qm = torch.as_tensor(_CudaArray(forces_qm, (num_qm, 3), "<f8"))
         self._energy = torch.as_tensor(_CudaArray(energy, (1,), "<f8"))
 
@@ -165,7 +167,7 @@ class GpuResidentCallback:
 
         self._numbers_tensor = torch.tensor(numbers, dtype=torch.int64, device=device)
 
-        if self._check_box:
+        if self._check_box and self._cell is not None:
             self._check_box = False
             self._warn_if_box_too_small()
 
@@ -333,10 +335,12 @@ class GpuResidentCallback:
                     },
                     "graph": None,
                     "calls": 0,
+                    "stream": stream,
                 }
                 self._states[key] = state
             else:
                 self.__dict__.update(state["tensors"])
+            self._stream = stream
 
             if state["graph"] is not None:
                 state["graph"].replay()

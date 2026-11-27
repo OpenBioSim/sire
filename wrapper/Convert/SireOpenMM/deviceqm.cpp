@@ -88,9 +88,9 @@ OpenMM::ForceImpl *SireOpenMM::createDeviceQMForceImpl(const PyQMForce &owner)
         owner.callDevice(p);
     };
 
-    spec.release = [&owner]()
+    spec.release = [&owner](std::uintptr_t stream)
     {
-        owner.releaseDevice();
+        owner.releaseDevice(stream);
     };
 
     try

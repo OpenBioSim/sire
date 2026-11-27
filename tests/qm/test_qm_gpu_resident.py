@@ -194,7 +194,7 @@ def test_gpu_resident_requires_flag_types(ala_mols):
 
 
 def test_gpu_resident_graph_per_context(ala_mols):
-    """Each OpenMM context keeps its own CUDA graph when they alternate."""
+    """Each OpenMM context keeps its own CUDA graph, including when another is destroyed."""
     mols = ala_mols.clone()
     num_calls = [0]
     gpu_callback = _gpu_callback(False)
@@ -212,7 +212,7 @@ def test_gpu_resident_graph_per_context(ala_mols):
         cuda_graph=True,
     )
 
-    contexts = [
+    dynamics = [
         qm_mols.dynamics(
             timestep="1 fs",
             constraint="none",
@@ -220,17 +220,53 @@ def test_gpu_resident_graph_per_context(ala_mols):
             cutoff_type="pme",
             cutoff="9 A",
             platform="cuda",
-        ).context()
+        )
         for _ in range(2)
     ]
 
     num_evals = 10
     for _ in range(num_evals):
-        for context in contexts:
-            context.getState(getEnergy=True)
+        for d in dynamics:
+            d.context().getState(getEnergy=True)
 
     # Once captured, the graph is replayed without calling the Python callback.
-    assert num_calls[0] < len(contexts) * num_evals
+    assert num_calls[0] < len(dynamics) * num_evals
+
+    # Destroying one context mustn't discard the other's graph.
+    import gc
+
+    del dynamics[0]
+    gc.collect()
+
+    num_before = num_calls[0]
+    for _ in range(num_evals):
+        dynamics[0].context().getState(getEnergy=True)
+    assert num_calls[0] == num_before
+
+
+def test_gpu_resident_non_periodic(ala_mols):
+    """A non-periodic system passes no cell to the callback."""
+    cells = []
+    gpu_callback = _gpu_callback(False)
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        cells.append(cell)
+        return gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    mols = ala_mols.clone()
+    mols.set_property("space", sr.vol.Cartesian())
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols, mols[0], callback, mechanical_embedding=True, gpu_resident=True
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1 fs", constraint="none", qm_engine=engine, platform="cuda"
+    )
+    d.context().getState(getEnergy=True)
+
+    assert len(cells) > 0
+    assert all(cell is None for cell in cells)
 
 
 def test_gpu_resident_make_whole():
@@ -255,19 +291,47 @@ def test_gpu_resident_make_whole():
 
 
 def test_gpu_resident_emle_engine(ala_mols):
-    """sr.qm.emle with gpu_resident returns an EMLEEngine that provides its forces."""
+    """sr.qm.emle with gpu_resident returns an EMLEEngine whose force matches the host route."""
     emle_models = pytest.importorskip("emle.models")
     if not hasattr(emle_models, "preprocess"):
         pytest.skip("emle-engine doesn't provide emle.models.preprocess")
 
+    import openmm
+
     from sire.qm._emle import EMLEEngine
 
-    mols = ala_mols.clone()
-    model = emle_models.ANI2xEMLE(device=torch.device("cuda"), dense_aev=True)
+    def force_energy(force, mols):
+        system = openmm.System()
+        for _ in range(mols.num_atoms()):
+            system.addParticle(1.0)
+        a, b, c = [x.to("nanometer") for x in mols.space().dimensions()]
+        system.setDefaultPeriodicBoxVectors(
+            openmm.Vec3(a, 0, 0), openmm.Vec3(0, b, 0), openmm.Vec3(0, 0, c)
+        )
+        system.addForce(force)
+        context = openmm.Context(
+            system,
+            openmm.VerletIntegrator(0.001),
+            openmm.Platform.getPlatformByName("CUDA"),
+            {"Precision": "mixed"},
+        )
+        context.setPositions(sr.io.get_coords_array(mols) / 10.0)
+        energy = context.getState(getEnergy=True).getPotentialEnergy()
+        return energy.value_in_unit(openmm.unit.kilojoule_per_mole)
 
-    _, engine = sr.qm.emle(mols, mols[0], model, gpu_resident=True)
+    energies = []
+    for gpu_resident in (False, True):
+        mols = ala_mols.clone()
+        model = emle_models.ANI2xEMLE(
+            cutoff=7.5, device=torch.device("cuda"), dense_aev=True
+        )
+        _, engine = sr.qm.emle(mols, mols[0], model, gpu_resident=gpu_resident)
 
-    assert isinstance(engine, EMLEEngine)
+        if gpu_resident:
+            assert isinstance(engine, EMLEEngine)
 
-    emle_force, interpolation_force = engine.get_forces()
-    assert emle_force is not None
+        emle_force, _ = engine.get_forces()
+        energies.append(force_energy(emle_force, mols))
+
+    assert np.isfinite(energies[1])
+    assert energies[1] == pytest.approx(energies[0], abs=1e-2)

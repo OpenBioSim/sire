@@ -197,7 +197,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
 
             // A CUDA graph that was captured on the stream must go first.
             if (this->spec and this->spec->release)
-                this->spec->release();
+                this->spec->release(reinterpret_cast<std::uintptr_t>(this->torch_stream));
 
             {
                 OpenMM::ContextSelector selector(this->cu);
@@ -219,6 +219,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             OpenMM::ContextSelector selector(this->cu);
 
             this->spec = &spec;
+            this->is_periodic = system.usesPeriodicBoundaryConditions();
 
             const auto &atoms = spec.atoms;
             this->num_qm = atoms.size();
@@ -329,7 +330,9 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
 
             try
             {
-                spec.callback({xyz, xyz_mm, charges_mm, cell, forces, forces_mm, energy, this->num_qm,
+                // A null cell tells the callback that the system isn't periodic.
+                spec.callback({xyz, xyz_mm, charges_mm, this->is_periodic ? cell : 0, forces, forces_mm,
+                               energy, this->num_qm,
                                this->num_mm, reinterpret_cast<std::uintptr_t>(this->torch_stream)});
             }
             catch (...)
@@ -388,6 +391,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
 
         OpenMM::CudaContext &cu;
         const DeviceQMSpec *spec = nullptr;
+        bool is_periodic = true;
         CUcontext primary_context;
         CUstream torch_stream;
         CUevent gathered;

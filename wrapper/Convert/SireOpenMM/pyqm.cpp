@@ -300,14 +300,14 @@ void PyQMCallback::callDevice(
     }
 }
 
-void PyQMCallback::releaseDevice() const
+void PyQMCallback::releaseDevice(quintptr stream) const
 {
     SireHelpers::ScopedGILAcquire gil;
 
     try
     {
         if (PyObject_HasAttrString(this->py_object.ptr(), "release"))
-            bp::call_method<void>(this->py_object.ptr(), "release");
+            bp::call_method<void>(this->py_object.ptr(), "release", stream);
     }
     catch (const bp::error_already_set &)
     {
@@ -508,14 +508,14 @@ void PyQMForce::setIsGpuResident(bool is_gpu_resident)
     this->is_gpu_resident = is_gpu_resident;
 }
 
-void PyQMForce::releaseDevice() const
+void PyQMForce::releaseDevice(quintptr stream) const
 {
     if (not Py_IsInitialized())
         return;
 
     SireHelpers::ScopedGILAcquire gil;
 
-    this->callback.releaseDevice();
+    this->callback.releaseDevice(stream);
 }
 
 void PyQMForce::callDevice(const DeviceQMPointers &p) const

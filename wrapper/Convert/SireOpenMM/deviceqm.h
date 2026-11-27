@@ -52,9 +52,9 @@ namespace SireOpenMM
         //! Run the callback, which must enqueue its work on the given stream.
         std::function<void(const DeviceQMPointers &)> callback;
 
-        //! Release anything the callback holds on the device, e.g. a CUDA
-        //! graph, before the stream it uses is destroyed.
-        std::function<void()> release;
+        //! Release what the callback holds for the context using this stream,
+        //! e.g. a CUDA graph, before the stream is destroyed.
+        std::function<void(std::uintptr_t)> release;
     };
 
     //! The entry point exported by the CUDA library.

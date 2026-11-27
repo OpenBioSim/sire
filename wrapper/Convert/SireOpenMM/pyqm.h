@@ -166,8 +166,8 @@ namespace SireOpenMM
             int num_mm,
             quintptr stream) const;
 
-        //! Ask a device callback to release what it holds on the device.
-        void releaseDevice() const;
+        //! Ask a device callback to release what it holds for a stream.
+        void releaseDevice(quintptr stream) const;
 
         //! Return the C++ name for this class.
         static const char *typeName();
@@ -308,8 +308,8 @@ namespace SireOpenMM
         //! Call the device callback, holding the GIL.
         void callDevice(const DeviceQMPointers &pointers) const;
 
-        //! Ask the device callback to release what it holds on the device.
-        void releaseDevice() const;
+        //! Ask the device callback to release what it holds for a stream.
+        void releaseDevice(quintptr stream) const;
 
         //! Get the indices of the atoms in the QM region.
         /*! \returns

@@ -54,6 +54,7 @@ namespace
         if (result != CUDA_SUCCESS)
         {
             release(dev);
+            *pctx = nullptr;
             return result;
         }
 

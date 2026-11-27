@@ -53,6 +53,8 @@ def create_engine(
             - charges_mm: A list of the MM charges in mod electron charge.
             - xyz_qm: A list of positions for the atoms in the QM region in Angstrom.
             - xyz_mm: A list of positions for the atoms in the MM region in Angstrom.
+            - cell: The cell vectors in Angstrom, or None for non-periodic systems.
+            - idx_mm: The indices of the MM atoms (optional).
         In addition, it should return a tuple containing the following:
             - energy: The QM energy in kJ/mol.
             - forces_qm: A list of forces on the atoms in the QM region in kJ/mol/nm.
@@ -93,10 +95,11 @@ def create_engine(
         a Linux version of Sire built with the OpenMM CUDA platform. The
         callback is called as callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
         with torch tensors on the GPU: the atomic numbers, the MM charges, the
-        QM and MM positions in Angstrom and the cell vectors in Angstrom. All
-        MM atoms are passed (none with mechanical embedding), so the callback
-        applies its own cutoff, e.g. with EMLE's 'preprocess' option, and
-        'neighbour_list_frequency' is ignored. It should return the energy in
+        QM and MM positions in Angstrom and the cell vectors in Angstrom, or
+        None for non-periodic systems. All MM atoms are passed (none with
+        mechanical embedding), so the callback applies its own cutoff, e.g. with
+        emle.models.preprocess, and 'cutoff', 'switch_width' and
+        'neighbour_list_frequency' aren't used. It should return the energy in
         kJ/mol, and the QM and MM forces in kJ/mol/nm, as torch tensors.
 
         On its own this gives little speed-up, since the model usually
@@ -259,13 +262,7 @@ def create_engine(
     )
 
     if gpu_resident:
-        py_object.configure(
-            engine,
-            mm1_to_qm,
-            mm1_to_mm2,
-            bond_scale_factors,
-            mols.space(map=map).is_periodic(),
-        )
+        py_object.configure(engine, mm1_to_qm, mm1_to_mm2, bond_scale_factors)
 
     # Create the merged molecule.
     qm_mols = _create_merged_mols(
