@@ -515,6 +515,8 @@ The GPU-resident result uses ``SIRE_SHARED_CUDA_CONTEXT=1``.
 
     The GPU-resident engine requires a Linux version of ``sire`` built with the
     ``OpenMM`` CUDA platform, an ``emle-engine`` version that provides
-    ``emle.models.preprocess``, and the ``CUDA`` platform. Building the fused
-    ``emle-engine`` operators requires a CUDA toolkit matching the CUDA version
-    of ``PyTorch``.
+    ``emle.models.preprocess``, and the ``CUDA`` platform. To build the fused
+    ``emle-engine`` operators, install a CUDA compiler matching the CUDA version
+    of ``PyTorch``, e.g. ``conda install -c conda-forge cuda-nvcc``. The operators
+    are compiled the first time they are used. ``MACEEMLE`` also requires
+    ``mace-torch``, which can be installed with ``pip``.
