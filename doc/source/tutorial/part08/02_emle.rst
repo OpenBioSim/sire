@@ -434,3 +434,87 @@ It is also possible to use the model with Sire when performing QM/MM dynamics:
 
 The model will be serialised and loaded into a C++ ``TorchQMEngine`` object,
 bypassing the need for a Python callback.
+
+GPU-resident simulations
+------------------------
+
+When the simulation runs on a GPU, the default engines copy the positions from
+the GPU to the host at every step, select the MM atoms within the cutoff, and
+copy the results back. For a fast model, these copies and the surrounding
+overhead dominate the cost of each step. On Linux, ``sire`` can instead evaluate
+a Torch model on the positions and forces that ``OpenMM`` already holds on the
+GPU, so that no data leaves the device:
+
+>>> from emle.models import ANI2xEMLE
+>>> model = ANI2xEMLE(device=torch.device("cuda"), use_fused_ops=True)
+>>> qm_mols, engine = sr.qm.emle(
+...     mols,
+...     mols[0],
+...     model,
+...     cutoff="7.5A",
+...     switch_width=0.2,
+...     gpu_resident=True,
+...     cuda_graph=True,
+... )
+
+The engine can then be used with the ``CUDA`` platform:
+
+>>> d = qm_mols.dynamics(
+...     timestep="1fs",
+...     constraint="none",
+...     qm_engine=engine,
+...     platform="cuda",
+... )
+
+All MM atoms are passed to the model, which uses ``emle.models.preprocess`` to
+re-image them around the QM region, apply the cutoff, and scale their charges
+with the switching function, using the ``cutoff`` and ``switch_width`` passed
+to ``sr.qm.emle``. The model therefore doesn't need to be created with a
+cutoff, and the ``neighbour_list_frequency`` option isn't used. Link atoms are
+supported, using the same charge-shift scheme as the default engines.
+
+Setting ``cuda_graph=True`` captures the model in a
+`CUDA graph <https://developer.nvidia.com/blog/cuda-graphs/>`_ after a few
+warm-up steps, then replays it, which removes most of the per-step launch
+overhead. This requires a model that can be captured, i.e. one that doesn't
+synchronise with the host, which is the case for ``ANI2xEMLE`` created with
+``use_fused_ops=True`` or ``dense_aev=True``. If capture fails, a warning is
+raised and the model is evaluated without a graph.
+
+``OpenMM`` and ``PyTorch`` normally use different CUDA contexts, and switching
+between them at every step costs more than the copies that are saved. To make
+``OpenMM`` share ``PyTorch``'s context, set the ``SIRE_SHARED_CUDA_CONTEXT``
+environment variable *before* importing ``sire``:
+
+.. code-block:: bash
+
+   $ export SIRE_SHARED_CUDA_CONTEXT=1
+
+This also reduces the GPU memory used by each additional ``OpenMM`` context.
+
+.. note::
+
+    Without ``SIRE_SHARED_CUDA_CONTEXT``, the GPU-resident engine is no faster
+    than the default engine, so it should always be set when using
+    ``gpu_resident=True``.
+
+For the alanine dipeptide system above, using ``ANI2xEMLE`` with a 1 fs
+timestep on an NVIDIA RTX 5070 Ti, we obtain the following performance:
+
+=========================================================  =======  ======
+Engine                                                     ms/step  ns/day
+=========================================================  =======  ======
+Default, ``ANI2xEMLE()``                                   9.1      9.5
+Default, ``use_fused_ops=True``                            3.3      26.1
+GPU-resident, ``use_fused_ops=True``, ``cuda_graph=True``  1.3      65.3
+=========================================================  =======  ======
+
+The GPU-resident result uses ``SIRE_SHARED_CUDA_CONTEXT=1``.
+
+.. note::
+
+    The GPU-resident engine requires a Linux version of ``sire`` built with the
+    ``OpenMM`` CUDA platform, an ``emle-engine`` version that provides
+    ``emle.models.preprocess``, and the ``CUDA`` platform. Building the fused
+    ``emle-engine`` operators requires a CUDA toolkit matching the CUDA version
+    of ``PyTorch``.
