@@ -66,7 +66,7 @@ if (${SIRE_USE_OPENMM})
     endif()
 
     # Optional GPU-resident QM library and CUDA context shim (needs only headers).
-    # Set SIRE_NO_OPENMM_CUDA to skip them.
+    # Set SIRE_NO_OPENMM_CUDA to skip them, or SIRE_REQUIRE_OPENMM_CUDA to fail if they can't be built.
     unset(OPENMM_CUDA_INCLUDE_DIR CACHE)
     unset(CUDA_DRIVER_INCLUDE_DIR CACHE)
     unset(OPENMM_CUDA_LIBRARY CACHE)
@@ -84,6 +84,10 @@ if (${SIRE_USE_OPENMM})
             message(STATUS "OpenMM CUDA support enabled for device QM callbacks: ${OPENMM_CUDA_LIBRARY}")
             set(SIRE_BUILD_OPENMM_CUDA TRUE)
             get_filename_component(OPENMM_CUDA_LIBRARY_DIR "${OPENMM_CUDA_LIBRARY}" DIRECTORY)
+        elseif (DEFINED ENV{SIRE_REQUIRE_OPENMM_CUDA})
+            message(FATAL_ERROR "SIRE_REQUIRE_OPENMM_CUDA is set, but the OpenMM CUDA headers "
+                                "(${OPENMM_CUDA_INCLUDE_DIR}), cuda.h (${CUDA_DRIVER_INCLUDE_DIR}) "
+                                "or libOpenMMCUDA (${OPENMM_CUDA_LIBRARY}) weren't found")
         else()
             message(STATUS "OpenMM CUDA headers, cuda.h or libOpenMMCUDA not found - "
                            "device QM callbacks disabled")
