@@ -256,10 +256,12 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   link atoms use the same charge-shift scheme as the host implementation. The
   ``cuda_graph`` option captures the callback in a CUDA graph. On Linux, the CUDA code is
   built as a separate library, which needs only the CUDA headers, and is only loaded when
-  used.
+  used. ``sire.qm.emle`` restricts ``ANI2xEMLE`` models to the elements in the QM region,
+  when supported by emle-engine.
   Setting ``SIRE_SHARED_CUDA_CONTEXT`` before importing Sire makes OpenMM's CUDA
-  platform share the device's primary context with PyTorch, which avoids switching
-  contexts on the GPU and saves memory for each extra context.
+  platform share the device's primary context with PyTorch. This is optional, but gives
+  a further speed-up by avoiding a host sync and context switches at each step, and saves
+  memory for each extra context.
 
 * Fixed the QM/MM engines treating position restraint anchor particles, which follow the
   atoms in the OpenMM system, as MM atoms, reading their charges from past the end of the
