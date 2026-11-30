@@ -38,7 +38,13 @@ def _minimum_image(delta, cell):
 
     if cell is None:
         return delta
-    frac = torch.matmul(delta, torch.linalg.inv_ex(cell)[0])
+    # Closed-form inverse: LU routines are slow for 3x3 matrices.
+    a, b, c = cell[0], cell[1], cell[2]
+    bc = torch.linalg.cross(b, c)
+    inv_cell = torch.stack(
+        (bc, torch.linalg.cross(c, a), torch.linalg.cross(a, b)), dim=1
+    ) / torch.dot(a, bc)
+    frac = torch.matmul(delta, inv_cell)
     return delta - torch.matmul(torch.round(frac), cell)
 
 
