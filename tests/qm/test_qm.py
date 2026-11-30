@@ -731,6 +731,49 @@ def test_link_atom_forces_torch(ala_mols, tmp_path, monkeypatch):
     _check_link_atom_forces(qm_mols, engine, atol=1.0)
 
 
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_torch_qm_cell(ala_mols, tmp_path, monkeypatch):
+    """
+    Make sure that the Torch QM engine passes the cell vectors to the model.
+    """
+
+    import torch
+
+    monkeypatch.chdir(tmp_path)
+
+    mols = ala_mols.clone()
+    dims = [x.to("angstrom") for x in mols.space().dimensions()]
+
+    class CellModel(torch.nn.Module):
+        _is_emle = True
+
+        def __init__(self, cell: torch.Tensor):
+            super().__init__()
+            self.cell = cell
+
+        def forward(
+            self,
+            atomic_numbers: torch.Tensor,
+            charges_mm: torch.Tensor,
+            xyz_qm: torch.Tensor,
+            xyz_mm: torch.Tensor,
+            cell: torch.Tensor,
+        ) -> torch.Tensor:
+            if not torch.allclose(cell, self.cell, atol=1e-3):
+                raise ValueError("The cell doesn't match the box.")
+            return 0.0 * (xyz_qm.sum() + xyz_mm.sum())
+
+    model = CellModel(torch.diag(torch.tensor(dims, dtype=torch.float32)))
+
+    qm_mols, engine = sr.qm.emle(mols, mols[0], model)
+
+    d = qm_mols.dynamics(
+        timestep="1fs", constraint="none", qm_engine=engine, platform="cpu"
+    )
+
+    d.current_potential_energy()
+
+
 def test_qmff_was_force_changed(ala_mols):
     """
     Verify that wasForceChanged("qmff") correctly tracks whether the qmff
@@ -868,3 +911,89 @@ def test_property_bases(ala_mols):
 
     lever = d._d._omm_mols.get_lambda_lever()
     assert isinstance(lever, Property)
+
+
+def test_qm_ignores_restraint_anchors(ala_mols):
+    """
+    Make sure that position restraint anchor particles, which follow the atoms
+    in the OpenMM system, aren't treated as MM atoms in the QM/MM embedding.
+    """
+
+    num_mm = {}
+
+    def make_callback(key):
+        def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+            num_mm[key] = len(charges_mm)
+            return (
+                0.0,
+                [[0.0, 0.0, 0.0] for _ in xyz_qm],
+                [[0.0, 0.0, 0.0] for _ in xyz_mm],
+            )
+
+        return callback
+
+    for key in ("free", "restrained"):
+        mols = ala_mols.clone()
+
+        qm_mols, engine = sr.qm.create_engine(
+            mols, mols[0], make_callback(key), callback=None, cutoff="7.5 A"
+        )
+
+        # The anchors sit on the QM atoms, so would be within the cutoff.
+        restraints = (
+            sr.restraints.positional(qm_mols, atoms=qm_mols[0]["element C"])
+            if key == "restrained"
+            else None
+        )
+
+        d = qm_mols.dynamics(
+            timestep="1fs",
+            constraint="none",
+            qm_engine=engine,
+            cutoff_type="pme",
+            cutoff="7.5 A",
+            platform="cpu",
+            restraints=restraints,
+        )
+
+        d.current_potential_energy()
+
+    assert num_mm["restrained"] == num_mm["free"]
+
+
+@pytest.mark.parametrize("periodic", [True, False])
+def test_qm_callback_cell(ala_mols, periodic):
+    """
+    Make sure that the callback gets the box vectors for periodic systems, and
+    no cell for non-periodic systems, which aren't re-imaged.
+    """
+
+    cells = []
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        cells.append(cell)
+        return (
+            0.0,
+            [[0.0, 0.0, 0.0] for _ in xyz_qm],
+            [[0.0, 0.0, 0.0] for _ in xyz_mm],
+        )
+
+    mols = ala_mols.clone()
+
+    if not periodic:
+        mols.set_property("space", sr.vol.Cartesian())
+
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, callback=None)
+
+    d = qm_mols.dynamics(
+        timestep="1fs", constraint="none", qm_engine=engine, platform="cpu"
+    )
+    d.current_potential_energy()
+
+    assert len(cells) > 0
+
+    if periodic:
+        dims = [x.to("angstrom") for x in mols.space().dimensions()]
+        assert np.allclose(np.diag(cells[-1]), dims, atol=1e-3)
+    else:
+        assert cells[-1] is None

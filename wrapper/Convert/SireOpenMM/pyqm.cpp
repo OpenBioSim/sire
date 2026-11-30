@@ -41,9 +41,12 @@
 #include "SireMaths/vector.h"
 #include "SireStream/datastream.h"
 #include "SireStream/shareddatastream.h"
+#include "SireVol/cartesian.h"
 #include "SireVol/triclinicbox.h"
 
+#include "deviceqm.h"
 #include "pyqm.h"
+#include "qmbox.h"
 
 using namespace SireMaths;
 using namespace SireOpenMM;
@@ -154,6 +157,9 @@ PyQMCallback::call(
     // Acquire GIL before calling Python code.
     SireHelpers::ScopedGILAcquire gil;
 
+    // Pass None for the cell of a non-periodic system.
+    const bp::object cell_obj = cell.isEmpty() ? bp::object() : bp::object(cell);
+
     if (this->is_method)
     {
         try
@@ -165,7 +171,7 @@ PyQMCallback::call(
                 charges_mm,
                 xyz_qm,
                 xyz_mm,
-                cell,
+                cell_obj,
                 idx_mm);
         }
         catch (const bp::error_already_set &)
@@ -186,7 +192,7 @@ PyQMCallback::call(
                 charges_mm,
                 xyz_qm,
                 xyz_mm,
-                cell,
+                cell_obj,
                 idx_mm);
         }
         catch (const bp::error_already_set &)
@@ -211,6 +217,9 @@ PyQMCallback::call4(
     // Acquire GIL before calling Python code.
     SireHelpers::ScopedGILAcquire gil;
 
+    // Pass None for the cell of a non-periodic system.
+    const bp::object cell_obj = cell.isEmpty() ? bp::object() : bp::object(cell);
+
     bp::object result;
     try
     {
@@ -219,13 +228,13 @@ PyQMCallback::call4(
             result = bp::call_method<bp::object>(
                 this->py_object.ptr(),
                 this->name.toStdString().c_str(),
-                numbers_qm, charges_mm, xyz_qm, xyz_mm, cell, idx_mm);
+                numbers_qm, charges_mm, xyz_qm, xyz_mm, cell_obj, idx_mm);
         }
         else
         {
             result = bp::call<bp::object>(
                 this->py_object.ptr(),
-                numbers_qm, charges_mm, xyz_qm, xyz_mm, cell, idx_mm);
+                numbers_qm, charges_mm, xyz_qm, xyz_mm, cell_obj, idx_mm);
         }
     }
     catch (const bp::error_already_set &)
@@ -257,6 +266,55 @@ PyQMCallback::call4(
     return boost::make_tuple(energy, forces_qm, forces_mm, dE_dcharges_mm);
 }
 
+void PyQMCallback::callDevice(
+    quintptr xyz_qm,
+    quintptr xyz_mm,
+    quintptr charges_mm,
+    quintptr cell,
+    quintptr forces_qm,
+    quintptr forces_mm,
+    quintptr energy,
+    int num_qm,
+    int num_mm,
+    quintptr stream) const
+{
+    // Acquire GIL before calling Python code.
+    SireHelpers::ScopedGILAcquire gil;
+
+    try
+    {
+        if (this->is_method)
+            bp::call_method<void>(this->py_object.ptr(), this->name.toStdString().c_str(),
+                                  xyz_qm, xyz_mm, charges_mm, cell, forces_qm, forces_mm, energy,
+                                  num_qm, num_mm, stream);
+        else
+            bp::call<void>(this->py_object.ptr(), xyz_qm, xyz_mm, charges_mm, cell, forces_qm, forces_mm,
+                           energy, num_qm, num_mm, stream);
+    }
+    catch (const bp::error_already_set &)
+    {
+        PyErr_Print();
+        throw SireError::process_error(QObject::tr(
+                                           "An error occurred when calling the device QM Python callback"),
+                                       CODELOC);
+    }
+}
+
+void PyQMCallback::releaseDevice(quintptr stream) const
+{
+    SireHelpers::ScopedGILAcquire gil;
+
+    try
+    {
+        if (PyObject_HasAttrString(this->py_object.ptr(), "release"))
+            bp::call_method<void>(this->py_object.ptr(), "release", stream);
+    }
+    catch (const bp::error_already_set &)
+    {
+        PyErr_Print();
+    }
+}
+
 const char *PyQMCallback::typeName()
 {
     return QMetaType::typeName(qMetaTypeId<PyQMCallback>());
@@ -275,7 +333,7 @@ static const RegisterMetaType<PyQMForce> r_pyqmforce(NO_ROOT);
 
 QDataStream &operator<<(QDataStream &ds, const PyQMForce &pyqmforce)
 {
-    writeHeader(ds, r_pyqmforce, 2);
+    writeHeader(ds, r_pyqmforce, 3);
 
     SharedDataStream sds(ds);
 
@@ -283,7 +341,7 @@ QDataStream &operator<<(QDataStream &ds, const PyQMForce &pyqmforce)
         << pyqmforce.is_mechanical << pyqmforce.lambda << pyqmforce.atoms
         << pyqmforce.mm1_to_qm << pyqmforce.mm1_to_mm2 << pyqmforce.bond_scale_factors
         << pyqmforce.mm2_atoms << pyqmforce.numbers << pyqmforce.charges
-        << pyqmforce.switch_width << pyqmforce.use_switch;
+        << pyqmforce.switch_width << pyqmforce.use_switch << pyqmforce.is_gpu_resident;
 
     return ds;
 }
@@ -292,11 +350,19 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
 {
     VersionID v = readHeader(ds, r_pyqmforce);
 
-    if (v == 2)
+    if (v == 3)
+    {
+        SharedDataStream sds(ds);
+
+        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident;
+    }
+    else if (v == 2)
     {
         SharedDataStream sds(ds);
 
         sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch;
+
+        pyqmforce.is_gpu_resident = false;
     }
     else if (v == 1)
     {
@@ -306,9 +372,10 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
 
         pyqmforce.switch_width = 0.2;
         pyqmforce.use_switch = true;
+        pyqmforce.is_gpu_resident = false;
     }
     else
-        throw version_error(v, "2", r_pyqmforce, CODELOC);
+        throw version_error(v, "1, 2, 3", r_pyqmforce, CODELOC);
 
     return ds;
 }
@@ -361,7 +428,8 @@ PyQMForce::PyQMForce(const PyQMForce &other) : callback(other.callback),
                                                numbers(other.numbers),
                                                charges(other.charges),
                                                switch_width(other.switch_width),
-                                               use_switch(other.use_switch)
+                                               use_switch(other.use_switch),
+                                               is_gpu_resident(other.is_gpu_resident)
 {
 }
 
@@ -381,6 +449,7 @@ PyQMForce &PyQMForce::operator=(const PyQMForce &other)
     this->charges = other.charges;
     this->switch_width = other.switch_width;
     this->use_switch = other.use_switch;
+    this->is_gpu_resident = other.is_gpu_resident;
     return *this;
 }
 
@@ -427,6 +496,35 @@ bool PyQMForce::getIsMechanical() const
 {
     return this->is_mechanical;
     ;
+}
+
+bool PyQMForce::getIsGpuResident() const
+{
+    return this->is_gpu_resident;
+}
+
+void PyQMForce::setIsGpuResident(bool is_gpu_resident)
+{
+    this->is_gpu_resident = is_gpu_resident;
+}
+
+void PyQMForce::releaseDevice(quintptr stream) const
+{
+    if (not Py_IsInitialized())
+        return;
+
+    SireHelpers::ScopedGILAcquire gil;
+
+    this->callback.releaseDevice(stream);
+}
+
+void PyQMForce::callDevice(const DeviceQMPointers &p) const
+{
+    // The callback holds a Python object, so take the GIL before using it.
+    SireHelpers::ScopedGILAcquire gil;
+
+    this->callback.callDevice(p.xyz_qm, p.xyz_mm, p.charges_mm, p.cell, p.forces_qm, p.forces_mm,
+                              p.energy, p.num_qm, p.num_mm, p.stream);
 }
 
 QVector<int> PyQMForce::getAtoms() const
@@ -578,6 +676,9 @@ namespace OpenMM
 
 OpenMM::ForceImpl *PyQMForce::createImpl() const
 {
+    if (this->is_gpu_resident)
+        return createDeviceQMForceImpl(*this);
+
 #ifdef SIRE_USE_CUSTOMCPPFORCE
     return new PyQMForceImpl(*this);
 #else
@@ -636,17 +737,23 @@ double PyQMForceImpl::computeForce(
     OpenMM::Vec3 box_x, box_y, box_z;
     context.getPeriodicBoxVectors(box_x, box_y, box_z);
 
-    // Create a triclinic space, converting to Angstrom.
-    TriclinicBox space(
+    // Non-periodic systems use an infinite space, so nothing is re-imaged.
+    const bool is_periodic = context.getSystem().usesPeriodicBoundaryConditions();
+    const TriclinicBox box(
         Vector(10 * box_x[0], 10 * box_x[1], 10 * box_x[2]),
         Vector(10 * box_y[0], 10 * box_y[1], 10 * box_y[2]),
         Vector(10 * box_z[0], 10 * box_z[1], 10 * box_z[2]));
+    const Cartesian cartesian;
+    const Space &space = is_periodic ? static_cast<const Space &>(box) : cartesian;
 
     // Store the cell vectors in Angstrom.
     QVector<QVector<double>> cell = {
         {10 * box_x[0], 10 * box_x[1], 10 * box_x[2]},
         {10 * box_y[0], 10 * box_y[1], 10 * box_y[2]},
         {10 * box_z[0], 10 * box_z[1], 10 * box_z[2]}};
+
+    if (not is_periodic)
+        cell.clear();
 
     // Store the QM atomic indices and numbers.
     auto qm_atoms = this->owner.getAtoms();
@@ -764,6 +871,31 @@ double PyQMForceImpl::computeForce(
         numbers.append(1);
     }
 
+    // The link atoms count as QM atoms for the cutoff and the centre. They are
+    // marked with negative indices, -(k + 1) for link atom k.
+    QVector<Vector> cutoff_qm_vecs = xyz_qm_vec;
+    QVector<int> cutoff_qm_idxs = qm_atoms;
+
+    for (int k = 0; k < link_qm1_idxs.size(); ++k)
+    {
+        const auto &link = xyz_qm[xyz_qm_vec.size() + k];
+        cutoff_qm_vecs.append(Vector(link[0], link[1], link[2]));
+        cutoff_qm_idxs.append(-(k + 1));
+    }
+
+    if (not link_qm1_idxs.isEmpty())
+    {
+        center = Vector();
+        for (const auto &qm_vec : cutoff_qm_vecs)
+            center += qm_vec;
+        center /= cutoff_qm_vecs.size();
+    }
+
+    if (not this->box_warned and not this->owner.getIsMechanical() and is_periodic)
+    {
+        this->box_warned = warnIfQMBoxTooSmall(box_x, box_y, box_z, cutoff_qm_vecs, center, this->cutoff);
+    }
+
     // If we are using electrostatic embedding, the work out the MM point charges and
     // build the neighbour list.
     if (not this->owner.getIsMechanical())
@@ -794,12 +926,16 @@ double PyQMForceImpl::computeForce(
                 this->neighbour_list.clear();
             }
 
+            // Restraint anchor particles follow the atoms and have no charge.
+            const int num_atoms = this->owner.getCharges().size();
+
             i = 0;
             // Loop over all of the OpenMM positions.
             for (const auto &pos : positions)
             {
                 // Exclude QM atoms or link atoms, which are handled later.
-                if (not qm_atoms.contains(i) and
+                if (i < num_atoms and
+                    not qm_atoms.contains(i) and
                     not mm1_to_mm2.contains(i) and
                     not mm2_atoms.contains(i))
                 {
@@ -812,9 +948,9 @@ double PyQMForceImpl::computeForce(
                     int nearest_qm_atom_idx = -1;
 
                     // Loop over all of the QM atoms.
-                    for (int qm_j = 0; qm_j < xyz_qm_vec.size(); ++qm_j)
+                    for (int qm_j = 0; qm_j < cutoff_qm_vecs.size(); ++qm_j)
                     {
-                        const auto &qm_vec = xyz_qm_vec[qm_j];
+                        const auto &qm_vec = cutoff_qm_vecs[qm_j];
 
                         // Work out the distance between the current MM atom and QM atom.
                         const auto dist = space.calcDist(mm_vec, qm_vec);
@@ -823,7 +959,7 @@ double PyQMForceImpl::computeForce(
                         {
                             min_dist = dist;
                             nearest_qm_vec = qm_vec;
-                            nearest_qm_atom_idx = qm_atoms[qm_j];
+                            nearest_qm_atom_idx = cutoff_qm_idxs[qm_j];
                         }
 
                         // The current MM atom is within the neighbour list cutoff.
@@ -872,15 +1008,15 @@ double PyQMForceImpl::computeForce(
                 Vector nearest_qm_vec;
                 int nearest_qm_atom_idx = -1;
 
-                for (int qm_j = 0; qm_j < xyz_qm_vec.size(); ++qm_j)
+                for (int qm_j = 0; qm_j < cutoff_qm_vecs.size(); ++qm_j)
                 {
-                    const auto &qm_vec = xyz_qm_vec[qm_j];
+                    const auto &qm_vec = cutoff_qm_vecs[qm_j];
                     const auto dist = space.calcDist(mm_vec, qm_vec);
                     if (dist < min_dist)
                     {
                         min_dist = dist;
                         nearest_qm_vec = qm_vec;
-                        nearest_qm_atom_idx = qm_atoms[qm_j];
+                        nearest_qm_atom_idx = cutoff_qm_idxs[qm_j];
                     }
                 }
 
@@ -1083,8 +1219,20 @@ double PyQMForceImpl::computeForce(
                                           correction * r_hat[2]);
                 // Apply to MM atom.
                 forces[idx] += lambda * f_corr;
-                // Apply equal and opposite force to the nearest QM atom (Newton's 3rd law).
-                forces[nearest_qm_atom_idxs[i]] -= lambda * f_corr;
+                // Apply an equal and opposite force to the nearest QM atom. For a
+                // link atom, split it between the QM1 and MM1 atoms.
+                const int nearest = nearest_qm_atom_idxs[i];
+                if (nearest >= 0)
+                {
+                    forces[nearest] -= lambda * f_corr;
+                }
+                else
+                {
+                    const int k = -nearest - 1;
+                    const double g = link_scales[k];
+                    forces[link_qm1_idxs[k]] -= lambda * (1.0 - g) * f_corr;
+                    forces[link_mm1_idxs[k]] -= lambda * g * f_corr;
+                }
             }
         }
     }
@@ -1174,7 +1322,8 @@ PyQMEngine::PyQMEngine(const PyQMEngine &other) : callback(other.callback),
                                                   mm2_atoms(other.mm2_atoms),
                                                   bond_scale_factors(other.bond_scale_factors),
                                                   numbers(other.numbers),
-                                                  charges(other.charges)
+                                                  charges(other.charges),
+                                                  is_gpu_resident(other.is_gpu_resident)
 {
 }
 
@@ -1194,6 +1343,7 @@ PyQMEngine &PyQMEngine::operator=(const PyQMEngine &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
+    this->is_gpu_resident = other.is_gpu_resident;
     return *this;
 }
 
@@ -1259,6 +1409,16 @@ bool PyQMEngine::getIsMechanical() const
 void PyQMEngine::setIsMechanical(bool is_mechanical)
 {
     this->is_mechanical = is_mechanical;
+}
+
+bool PyQMEngine::getIsGpuResident() const
+{
+    return this->is_gpu_resident;
+}
+
+void PyQMEngine::setIsGpuResident(bool is_gpu_resident)
+{
+    this->is_gpu_resident = is_gpu_resident;
 }
 
 QVector<int> PyQMEngine::getAtoms() const
@@ -1366,7 +1526,7 @@ PyQMEngine::call(
 
 QMForce *PyQMEngine::createForce() const
 {
-    return new PyQMForce(
+    auto *force = new PyQMForce(
         this->callback,
         this->cutoff,
         this->neighbour_list_frequency,
@@ -1381,4 +1541,8 @@ QMForce *PyQMEngine::createForce() const
         this->charges,
         this->switch_width,
         this->use_switch);
+
+    force->setIsGpuResident(this->is_gpu_resident);
+
+    return force;
 }

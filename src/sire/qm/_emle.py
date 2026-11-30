@@ -35,7 +35,7 @@ class EMLEEngine(_Convert._SireOpenMM.PyQMEngine):
         d = self._mols["property is_perturbable"].dynamics(
             timestep="1fs",
             constraint="none",
-            platform="cpu",
+            platform="cuda" if self.get_is_gpu_resident() else "cpu",
             qm_engine=self,
         )
 
@@ -111,6 +111,8 @@ def emle(
     neighbour_list_frequency=0,
     redistribute_charge=True,
     switch_width=0.2,
+    gpu_resident=False,
+    cuda_graph=False,
     map=None,
 ):
     """
@@ -153,6 +155,22 @@ def emle(
         them to zero. Set to 0 or None to disable switching (not recommended
         for production MD with charged ML regions).
 
+    gpu_resident : bool, optional, default=False
+        Whether to evaluate the model on GPU-resident data with the OpenMM
+        CUDA platform, avoiding copies between the GPU and host. This requires
+        an EMLE model, e.g. emle.models.ANI2xEMLE, a version of emle-engine
+        that provides emle.models.preprocess, and a Linux version of Sire
+        built with the OpenMM CUDA platform. The MM atoms are selected with
+        'cutoff' and 'switch_width', so the model doesn't need to be created
+        with them.
+
+    cuda_graph : bool, optional, default=False
+        Whether to capture the model in a CUDA graph when 'gpu_resident' is True,
+        which removes most of the per-call overhead. The model must be
+        capturable, e.g. created with 'dense_aev' or 'use_fused_ops'. The
+        speed-up is largest when OpenMM shares PyTorch's CUDA context, i.e.
+        with SIRE_SHARED_CUDA_CONTEXT=1 set before importing Sire.
+
     Returns
     -------
 
@@ -183,6 +201,14 @@ def emle(
 
     if not isinstance(mols, _System):
         raise TypeError("mols must be a of type 'sire.System'")
+
+    if not isinstance(gpu_resident, bool):
+        raise TypeError("'gpu_resident' must be of type 'bool'")
+
+    if not isinstance(cuda_graph, bool):
+        raise TypeError("'cuda_graph' must be of type 'bool'")
+
+    user_map = map
 
     # Clone the system.
     mols = mols.clone()
@@ -249,6 +275,41 @@ def emle(
         if not isinstance(map, dict):
             raise TypeError("'map' must be of type 'dict'")
     map = _create_map(map)
+
+    if gpu_resident:
+        if not has_model or isinstance(calculator, _EMLECalculator):
+            raise ValueError(
+                "'gpu_resident' requires an EMLE model, e.g. emle.models.ANI2xEMLE, "
+                "rather than an EMLECalculator."
+            )
+
+        try:
+            from emle.models import preprocess as _preprocess  # noqa: F401
+        except ImportError:
+            raise ImportError(
+                "'gpu_resident' requires a version of emle-engine that provides "
+                "'emle.models.preprocess'."
+            )
+
+        from . import create_engine
+        from ._gpu_resident import emle_callback
+
+        return create_engine(
+            mols,
+            qm_atoms,
+            emle_callback(
+                calculator, cutoff.to(_angstrom), switch_width if use_switch else 0.0
+            ),
+            cutoff=cutoff,
+            neighbour_list_frequency=neighbour_list_frequency,
+            mechanical_embedding=False,
+            redistribute_charge=redistribute_charge,
+            switch_width=switch_width,
+            gpu_resident=True,
+            cuda_graph=cuda_graph,
+            map=user_map,
+            _engine_class=EMLEEngine,
+        )
 
     # Create an engine from an EMLE calculator.
     if isinstance(calculator, _EMLECalculator):

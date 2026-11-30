@@ -249,6 +249,40 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   between an MM atom and its nearest QM atom, rather than the minimum image, giving
   wrong forces for MM atoms interacting across a periodic boundary.
 
+* Added a ``gpu_resident`` option to ``sire.qm.create_engine`` and ``sire.qm.emle`` that
+  evaluates a PyTorch ML/MM callback on GPU-resident data on the OpenMM CUDA platform,
+  avoiding copies between the GPU and host. All MM atoms are passed to the callback, so
+  that the model applies its own cutoff, e.g. with ``emle.models.preprocess``, and
+  link atoms use the same charge-shift scheme as the host implementation. The
+  ``cuda_graph`` option captures the callback in a CUDA graph. On Linux, the CUDA code is
+  built as a separate library, which needs only the CUDA headers, and is only loaded when
+  used.
+  Setting ``SIRE_SHARED_CUDA_CONTEXT`` before importing Sire makes OpenMM's CUDA
+  platform share the device's primary context with PyTorch, which avoids switching
+  contexts on the GPU and saves memory for each extra context.
+
+* Fixed the QM/MM engines treating position restraint anchor particles, which follow the
+  atoms in the OpenMM system, as MM atoms, reading their charges from past the end of the
+  MM charge array. QM/MM simulations now raise an error for molecules with virtual sites
+  that are added as extra particles, which would shift the atom indices.
+
+* The QM/MM engines now count link atoms as part of the QM region when finding the MM
+  atoms within the cutoff, their nearest QM atom for the switching function, and the
+  centre used to re-image them, matching EMLE's preprocessing. This only changes results
+  for QM regions with link atoms, at the edge of the cutoff.
+
+* The QM/MM engines now warn once if half the smallest box width is less than the cutoff
+  plus the extent of the QM region from its centre. In that case, some MM atoms within
+  the cutoff are passed to the QM engine at the wrong periodic image, since they are
+  re-imaged about the centre of the QM region.
+
+* Fixed the Torch QM/MM engine passing garbage cell vectors to the model, since the
+  tensor was created from a nested vector rather than contiguous values.
+
+* The QM/MM engines no longer re-image atoms for non-periodic systems, which were
+  previously wrapped into the finite box given to OpenMM, and pass ``None`` rather than
+  the box vectors as the cell to the callback or Torch model.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

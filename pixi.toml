@@ -30,6 +30,9 @@ libtool = "*"
 sysroot_linux-64 = "==2.17"
 kartograf = ">=1.0.0"
 gemmi = ">=0.7.0,<0.8.0"
+# Headers for the device QM library (no GPU or driver needed to build).
+cuda-cudart-dev_linux-64 = "*"
+cuda-crt-dev_linux-64 = "*"
 
 # Host dependencies for local source builds (not used by generate_recipe.py)
 [target.linux-64.host-dependencies]
@@ -41,6 +44,9 @@ cxx-compiler = "*"
 make = "*"
 libtool = "*"
 kartograf = ">=1.0.0"
+# Headers for the device QM library (no GPU or driver needed to build).
+cuda-cudart-dev_linux-aarch64 = "*"
+cuda-crt-dev_linux-aarch64 = "*"
 
 [target.linux-aarch64.host-dependencies]
 c-compiler = "*"
@@ -153,6 +159,17 @@ ambertools = ">=22"
 [feature.emle.target.osx-arm64.dependencies]
 ambertools = ">=22"
 
+# Dev-only EMLE extras: the CUDA compiler for the fused operators, and MACE.
+# Kept out of the 'emle' feature, which is used to generate the conda recipe.
+[feature.emle-cuda.target.linux-64.dependencies]
+cuda-nvcc = "*"
+
+[feature.emle-cuda.target.linux-64.pypi-dependencies]
+mace-torch = "*"
+
+[feature.emle-cuda.target.linux-aarch64.dependencies]
+cuda-nvcc = "*"
+
 # =============================================================================
 # Test feature
 # =============================================================================
@@ -197,10 +214,10 @@ ruff = "*"
 [environments]
 default = []
 obs = ["obs"]
-emle = ["emle"]
+emle = ["emle", "emle-cuda"]
 full = ["obs", "emle"]
 test = ["test"]
-dev = ["obs", "emle", "test", "lint"]
+dev = ["obs", "emle", "emle-cuda", "test", "lint"]
 
 [activation]
 scripts = ["pixi.sh"]

@@ -109,6 +109,41 @@ for QM/MM, it is completely general so could be used to apply *any* external
 force based on the local environment around a subset of atoms. For example, you
 could apply a biasing potential on top of the regular MM force field.
 
+GPU-resident callbacks
+----------------------
+
+When running on the ``CUDA`` platform on Linux, a callback written with
+`PyTorch <https://pytorch.org/>`_ can be evaluated directly on the positions
+that ``OpenMM`` holds on the GPU, avoiding copies between the GPU and host at
+every step. To do this, pass ``gpu_resident=True`` to ``create_engine``. The
+callback then has the following signature:
+
+.. code-block:: python
+
+    import torch
+    from typing import Tuple
+
+    def callback(
+        numbers_qm: torch.Tensor,
+        charges_mm: torch.Tensor,
+        xyz_qm: torch.Tensor,
+        xyz_mm: torch.Tensor,
+        cell: torch.Tensor,
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+
+The arguments and return values have the same meaning and units as above,
+but are ``torch`` tensors on the GPU. Unlike the default callback, *all* MM
+atoms are passed, so the callback is responsible for applying the cutoff and
+re-imaging the MM atoms around the QM region, e.g. using
+``emle.models.preprocess``. Link atoms and their virtual charges are appended
+to the QM and MM tensors, and their forces are mapped back onto the real atoms
+automatically. Passing ``cuda_graph=True`` captures the callback in a CUDA
+graph, which requires a callback that doesn't synchronise with the host. For
+the best performance, set the ``SIRE_SHARED_CUDA_CONTEXT`` environment variable
+before importing ``sire``, so that ``OpenMM`` shares ``PyTorch``'s CUDA context.
+See the `next section <02_emle.html#gpu-resident-simulations>`_ for an example
+using ``emle-engine``.
+
 Running a QM/MM simulation
 --------------------------
 

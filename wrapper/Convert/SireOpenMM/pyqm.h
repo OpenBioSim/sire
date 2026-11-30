@@ -56,6 +56,7 @@ namespace SireOpenMM
 {
     class PyQMCallback;
     class PyQMForce;
+    struct DeviceQMPointers;
 }
 
 QDataStream &operator<<(QDataStream &, const SireOpenMM::PyQMCallback &);
@@ -148,6 +149,25 @@ namespace SireOpenMM
             QVector<QVector<double>> xyz_mm,
             QVector<QVector<double>> cell,
             QVector<int> idx_mm) const;
+
+        //! Call the callback with device pointers to the QM and MM positions
+        //! (Angstrom), MM charges and cell (Angstrom), and to the output QM and
+        //! MM forces (kJ/mol/nm) and energy (kJ/mol), all float64, and the CUDA
+        //! stream they are ordered on.
+        void callDevice(
+            quintptr xyz_qm,
+            quintptr xyz_mm,
+            quintptr charges_mm,
+            quintptr cell,
+            quintptr forces_qm,
+            quintptr forces_mm,
+            quintptr energy,
+            int num_qm,
+            int num_mm,
+            quintptr stream) const;
+
+        //! Ask a device callback to release what it holds for a stream.
+        void releaseDevice(quintptr stream) const;
 
         //! Return the C++ name for this class.
         static const char *typeName();
@@ -279,6 +299,18 @@ namespace SireOpenMM
          */
         bool getIsMechanical() const;
 
+        //! Get whether the callback is evaluated on GPU-resident data.
+        bool getIsGpuResident() const;
+
+        //! Set whether the callback is evaluated on GPU-resident data.
+        void setIsGpuResident(bool is_gpu_resident);
+
+        //! Call the device callback, holding the GIL.
+        void callDevice(const DeviceQMPointers &pointers) const;
+
+        //! Ask the device callback to release what it holds for a stream.
+        void releaseDevice(quintptr stream) const;
+
         //! Get the indices of the atoms in the QM region.
         /*! \returns
                 A vector of atom indices for the QM region.
@@ -381,6 +413,7 @@ namespace SireOpenMM
         QVector<int> mm2_atoms;
         QVector<int> numbers;
         QVector<double> charges;
+        bool is_gpu_resident = false;
     };
 
 #ifdef SIRE_USE_CUSTOMCPPFORCE
@@ -407,6 +440,7 @@ namespace SireOpenMM
         int neighbour_list_frequency;
         double neighbour_list_cutoff;
         QSet<int> neighbour_list;
+        bool box_warned = false;
     };
 #endif
 
@@ -513,6 +547,12 @@ namespace SireOpenMM
                 A flag to indicate if mechanical embedding is being used.
          */
         void setIsMechanical(bool is_mechanical);
+
+        //! Get whether the callback is evaluated on GPU-resident data.
+        bool getIsGpuResident() const;
+
+        //! Set whether the callback is evaluated on GPU-resident data.
+        void setIsGpuResident(bool is_gpu_resident);
 
         //! Get the indices of the atoms in the QM region.
         /*! \returns
@@ -682,6 +722,7 @@ namespace SireOpenMM
         QVector<int> mm2_atoms;
         QVector<int> numbers;
         QVector<double> charges;
+        bool is_gpu_resident = false;
     };
 }
 

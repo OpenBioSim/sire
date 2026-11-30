@@ -58,6 +58,12 @@ namespace SireOpenMM
         //! Get the indices of the QM atoms.
         virtual QVector<int> getAtoms() const = 0;
 
+        //! Leave periodicity to the other forces, so OpenMM can query it.
+        bool usesPeriodicBoundaryConditions() const override
+        {
+            return false;
+        }
+
     protected:
         virtual OpenMM::ForceImpl *createImpl() const = 0;
     };

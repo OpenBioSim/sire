@@ -311,6 +311,7 @@ namespace SireOpenMM
         int neighbour_list_frequency;
         double neighbour_list_cutoff;
         QSet<int> neighbour_list;
+        bool box_warned = false;
         int max_num_mm = 0;
         c10::DeviceType device;
     };

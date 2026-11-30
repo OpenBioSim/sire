@@ -114,6 +114,14 @@ void register_PyQMEngine_class()
             PyQMEngine_exposer.def(
                 "getIsMechanical", getIsMechanical_function_value, bp::release_gil_policy(), "Get the mechanical embedding flag.\nReturn:s\nA flag to indicate if mechanical embedding is being used.\n");
         }
+        { //::SireOpenMM::PyQMEngine::getIsGpuResident
+
+            typedef bool (::SireOpenMM::PyQMEngine::*getIsGpuResident_function_type)() const;
+            getIsGpuResident_function_type getIsGpuResident_function_value(&::SireOpenMM::PyQMEngine::getIsGpuResident);
+
+            PyQMEngine_exposer.def(
+                "getIsGpuResident", getIsGpuResident_function_value, bp::release_gil_policy(), "Get whether the callback is evaluated on GPU-resident data.\n");
+        }
         { //::SireOpenMM::PyQMEngine::getLambda
 
             typedef double (::SireOpenMM::PyQMEngine::*getLambda_function_type)() const;
@@ -201,6 +209,14 @@ void register_PyQMEngine_class()
 
             PyQMEngine_exposer.def(
                 "setIsMechanical", setIsMechanical_function_value, (bp::arg("is_mechanical")), bp::release_gil_policy(), "Set the mechanical embedding flag.\nPar:am is_mechanical\nA flag to indicate if mechanical embedding is being used.\n");
+        }
+        { //::SireOpenMM::PyQMEngine::setIsGpuResident
+
+            typedef void (::SireOpenMM::PyQMEngine::*setIsGpuResident_function_type)(bool);
+            setIsGpuResident_function_type setIsGpuResident_function_value(&::SireOpenMM::PyQMEngine::setIsGpuResident);
+
+            PyQMEngine_exposer.def(
+                "setIsGpuResident", setIsGpuResident_function_value, (bp::arg("is_gpu_resident")), bp::release_gil_policy(), "Set whether the callback is evaluated on GPU-resident data.\n");
         }
         { //::SireOpenMM::PyQMEngine::setLambda
 
