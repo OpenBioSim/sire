@@ -482,7 +482,7 @@ synchronise with the host, which is the case for ``ANI2xEMLE`` created with
 raised and the model is evaluated without a graph.
 
 ``OpenMM`` and ``PyTorch`` normally use different CUDA contexts, so the host
-waits for each of them in turn at every step. To make ``OpenMM`` share
+waits for the model to finish at every step. To make ``OpenMM`` share
 ``PyTorch``'s context, which avoids this, set the ``SIRE_SHARED_CUDA_CONTEXT``
 environment variable *before* importing ``sire``:
 

@@ -323,18 +323,11 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             this->cu.executeKernel(this->gather_kernel, gather_args.data(), num_atoms);
 
             const auto &d = driver();
-
-            // Events order the streams without a host sync, but waiting on an event from
-            // another context is slow, so synchronise the host when the contexts differ.
-            if (this->shared_context)
-                d.event_record(this->gathered, this->cu.getCurrentStream());
-            else
-                d.stream_synchronize(this->cu.getCurrentStream());
+            d.event_record(this->gathered, this->cu.getCurrentStream());
 
             // Run the callback in the primary context used by PyTorch, on its own stream.
             d.push(this->primary_context);
-            if (this->shared_context)
-                d.stream_wait_event(this->torch_stream, this->gathered, 0);
+            d.stream_wait_event(this->torch_stream, this->gathered, 0);
 
             try
             {
@@ -350,6 +343,8 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
                 throw;
             }
 
+            // With separate contexts, waiting on events in both directions leaves work queued in
+            // both contexts, which the GPU time-slices, so synchronise the host here instead.
             if (this->shared_context)
                 d.event_record(this->computed, this->torch_stream);
             else
