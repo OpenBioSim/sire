@@ -5,7 +5,9 @@
 
 #include "openmm/OpenMMException.h"
 
+#ifndef _WIN32
 #include <dlfcn.h>
+#endif
 
 #include <mutex>
 #include <string>
@@ -16,9 +18,13 @@ namespace
 {
     const char *LIBRARY_NAME = "libSireOpenMMCUDA.so";
 
-    // Load the CUDA library from the directory containing this module.
+    // Load the CUDA library from the directory containing this module. It's
+    // only built on Linux.
     CreateDeviceQMForceImplFunction loadCreateFunction()
     {
+#ifdef _WIN32
+        return nullptr;
+#else
         static std::mutex mutex;
         static CreateDeviceQMForceImplFunction create = nullptr;
         static std::string error;
@@ -54,6 +60,7 @@ namespace
             error = "Unable to find the device QM entry point in " + path;
 
         return create;
+#endif
     }
 }
 
