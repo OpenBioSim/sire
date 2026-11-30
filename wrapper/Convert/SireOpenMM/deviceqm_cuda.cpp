@@ -73,6 +73,30 @@ extern "C" __global__ void gatherQM(const POS4 *__restrict__ posq,
     }
 }
 
+// Image the QM atoms about the first, since OpenMM wraps each molecule into the box separately.
+// The box is OpenMM's reduced triclinic box, in Angstrom.
+extern "C" __global__ void wholeQM(double *__restrict__ xyz, int numQM,
+                                   double ax, double bx, double by,
+                                   double cx, double cy, double cz)
+{
+    for (int i = blockIdx.x * blockDim.x + threadIdx.x + 1; i < numQM; i += blockDim.x * gridDim.x)
+    {
+        double dx = xyz[3 * i] - xyz[0];
+        double dy = xyz[3 * i + 1] - xyz[1];
+        double dz = xyz[3 * i + 2] - xyz[2];
+
+        double s = round(dz / cz);
+        dx -= s * cx; dy -= s * cy; dz -= s * cz;
+        s = round(dy / by);
+        dx -= s * bx; dy -= s * by;
+        dx -= round(dx / ax) * ax;
+
+        xyz[3 * i] = xyz[0] + dx;
+        xyz[3 * i + 1] = xyz[1] + dy;
+        xyz[3 * i + 2] = xyz[2] + dz;
+    }
+}
+
 extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffer,
                                      ENERGY *__restrict__ energyBuffer,
                                      const int *__restrict__ atomIndex,
@@ -280,6 +304,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
 
             CUmodule module = this->cu.createModule(KERNEL_SOURCE, defines);
             this->gather_kernel = this->cu.getKernel(module, "gatherQM");
+            this->whole_kernel = this->cu.getKernel(module, "wholeQM");
             this->scatter_kernel = this->cu.getKernel(module, "scatterQM");
         }
 
@@ -321,6 +346,14 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
                 gather_args.push_back(&box[i]);
 
             this->cu.executeKernel(this->gather_kernel, gather_args.data(), num_atoms);
+
+            if (this->is_periodic and this->num_qm > 1)
+            {
+                double ax = 10 * a[0], bx = 10 * b[0], by = 10 * b[1];
+                double cx = 10 * c[0], cy = 10 * c[1], cz = 10 * c[2];
+                void *whole_args[] = {&xyz, &this->num_qm, &ax, &bx, &by, &cx, &cy, &cz};
+                this->cu.executeKernel(this->whole_kernel, whole_args, this->num_qm);
+            }
 
             const auto &d = driver();
             d.event_record(this->gathered, this->cu.getCurrentStream());
@@ -414,6 +447,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
         OpenMM::CudaArray cell;
         OpenMM::CudaArray energy;
         CUfunction gather_kernel;
+        CUfunction whole_kernel;
         CUfunction scatter_kernel;
         int num_qm = 0;
         int num_mm = 0;

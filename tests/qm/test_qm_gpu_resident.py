@@ -269,25 +269,115 @@ def test_gpu_resident_non_periodic(ala_mols):
     assert all(cell is None for cell in cells)
 
 
-def test_gpu_resident_make_whole():
-    """The QM atoms are imaged about the first, with gradients passed through."""
-    from sire.qm._gpu_resident import GpuResidentCallback
+def test_gpu_resident_make_whole(ala_mols):
+    """A QM region split across the box by OpenMM is passed to the callback whole."""
+    mols = ala_mols.clone()
 
-    callback = GpuResidentCallback(None)
-    callback._cell = torch.eye(3, dtype=torch.float64) * 10.0
+    # Put the dipeptide by the low x face, with a nearby water centred outside the box,
+    # so that OpenMM wraps the water to the far side.
+    centre = sr.io.get_coords_array(mols[0]).mean(axis=0)
+    shift = sr.maths.Vector(1.0 - centre[0], 0, 0)
+    mols.update([mol.move().translate(shift).commit() for mol in mols.molecules()])
 
-    xyz = torch.tensor(
-        [[1.0, 1.0, 1.0], [9.5, 1.0, 1.0]], dtype=torch.float64
-    ).requires_grad_(True)
-    whole = callback._make_whole(xyz)
+    centre = sr.io.get_coords_array(mols[0]).mean(axis=0)
+    box = np.array([x.value() for x in mols.space().dimensions()])
 
-    assert torch.allclose(whole[1], torch.tensor([-0.5, 1.0, 1.0], dtype=torch.float64))
+    def distance(i):
+        delta = sr.io.get_coords_array(mols[i]).mean(axis=0) - centre
+        return np.linalg.norm(delta - box * np.round(delta / box))
 
-    (grad,) = torch.autograd.grad(whole.sum(), xyz)
-    assert torch.allclose(grad, torch.ones_like(xyz))
+    waters = [
+        i
+        for i in range(1, mols.num_molecules())
+        if sr.io.get_coords_array(mols[i]).mean(axis=0)[0] < 0
+    ]
+    water = min(waters, key=distance)
 
-    callback._cell = None
-    assert callback._make_whole(xyz) is xyz
+    positions = []
+    gpu_callback = _gpu_callback(False)
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        positions.append(xyz_qm.detach().cpu().numpy())
+        return gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        f"molidx 0 or molidx {water}",
+        callback,
+        mechanical_embedding=True,
+        gpu_resident=True,
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1 fs", constraint="none", qm_engine=engine, platform="cuda"
+    )
+    d.context().getState(getEnergy=True)
+
+    assert len(positions) > 0
+    xyz = positions[-1]
+    assert np.linalg.norm(xyz - xyz[0], axis=1).max() < 12.0
+
+
+def test_gpu_resident_make_whole_triclinic(triclinic_protein):
+    """As above, for two waters that OpenMM wraps apart across a skewed face of the box."""
+    import openmm
+
+    mols = triclinic_protein.clone()
+
+    # Find two nearby waters stored far apart, with the wrap along the skewed c vector.
+    d = mols.dynamics(timestep="1 fs", constraint="none", platform="cuda")
+    state = d.context().getState(getPositions=True, enforcePeriodicBox=True)
+    positions = state.getPositions(asNumpy=True).value_in_unit(openmm.unit.angstrom)
+    box = np.array(
+        state.getPeriodicBoxVectors(asNumpy=True).value_in_unit(openmm.unit.angstrom)
+    )
+    inv_box = np.linalg.inv(box)
+
+    sizes = [mol.num_atoms() for mol in mols.molecules()]
+    starts = np.cumsum([0] + sizes)[:-1]
+    waters = [i for i, size in enumerate(sizes) if size == 3]
+    oxygens = positions[starts[waters]]
+
+    pair = None
+    for i, water in enumerate(waters):
+        delta = oxygens - oxygens[i]
+        shift = np.round(delta @ inv_box)
+        r = np.linalg.norm(delta - shift @ box, axis=1)
+        found = np.where(
+            (r < 4.0) & (np.linalg.norm(delta, axis=1) > 15.0) & (shift[:, 2] != 0)
+        )[0]
+        if len(found) > 0:
+            pair = sorted([water, waters[found[0]]])
+            break
+    assert pair is not None
+
+    atoms = np.concatenate([np.arange(starts[i], starts[i] + 3) for i in pair])
+    delta = positions[atoms] - positions[atoms[0]]
+    expected = delta - np.round(delta @ inv_box) @ box
+
+    recorded = []
+    gpu_callback = _gpu_callback(False)
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        recorded.append(xyz_qm.detach().cpu().numpy())
+        return gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        f"molidx {pair[0]} or molidx {pair[1]}",
+        callback,
+        mechanical_embedding=True,
+        gpu_resident=True,
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1 fs", constraint="none", qm_engine=engine, platform="cuda"
+    )
+    d.context().getState(getEnergy=True)
+
+    assert len(recorded) > 0
+    xyz = recorded[-1]
+    assert np.allclose(xyz - xyz[0], expected, atol=1e-3)
 
 
 def test_gpu_resident_emle_engine(ala_mols):

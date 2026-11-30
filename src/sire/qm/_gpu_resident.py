@@ -181,7 +181,7 @@ class GpuResidentCallback:
         """Match the host engines' box check. Only run at setup, since it syncs."""
         import torch
 
-        xyz_qm = self._make_whole(self._xyz_qm)
+        xyz_qm = self._xyz_qm
         if self._links is not None:
             xyz_qm, _ = self._extend(xyz_qm, self._xyz_mm)
 
@@ -211,13 +211,6 @@ class GpuResidentCallback:
                 f"passed to the model at the wrong periodic image, which can cause "
                 f"jumps in the energy. Use a larger box or a smaller cutoff."
             )
-
-    def _make_whole(self, xyz_qm):
-        """Image the QM atoms about the first, passing gradients through unchanged."""
-        if self._cell is None:
-            return xyz_qm
-        delta = xyz_qm - xyz_qm[0]
-        return xyz_qm + (_minimum_image(delta, self._cell) - delta).detach()
 
     def _extend(self, xyz_qm, xyz_mm):
         """Append the link atoms and virtual point charges."""
@@ -258,7 +251,7 @@ class GpuResidentCallback:
             nrg, f_qm, f_mm = self._func(
                 self._numbers_tensor,
                 charges,
-                self._make_whole(self._xyz_qm),
+                self._xyz_qm,
                 xyz_mm,
                 self._cell,
             )
@@ -268,7 +261,7 @@ class GpuResidentCallback:
         else:
             xyz_qm = self._xyz_qm.detach().requires_grad_(True)
             xyz_mm = self._xyz_mm.detach().requires_grad_(True)
-            xyz_qm_ext, xyz_mm_ext = self._extend(self._make_whole(xyz_qm), xyz_mm)
+            xyz_qm_ext, xyz_mm_ext = self._extend(xyz_qm, xyz_mm)
 
             if self._is_mechanical:
                 nrg, f_qm, _ = self._func(
