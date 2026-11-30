@@ -178,7 +178,8 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             if (d.retain(&this->primary_context, cu.getDevice()) != CUDA_SUCCESS)
                 throw OpenMM::OpenMMException("Unable to retain the primary CUDA context.");
 
-            // Events order the work between OpenMM's and PyTorch's contexts without a host sync.
+            this->shared_context = cu.getContext() == this->primary_context;
+
             {
                 OpenMM::ContextSelector selector(cu);
                 d.event_create(&this->gathered, CU_EVENT_DISABLE_TIMING);
@@ -322,11 +323,18 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             this->cu.executeKernel(this->gather_kernel, gather_args.data(), num_atoms);
 
             const auto &d = driver();
-            d.event_record(this->gathered, this->cu.getCurrentStream());
+
+            // Events order the streams without a host sync, but waiting on an event from
+            // another context is slow, so synchronise the host when the contexts differ.
+            if (this->shared_context)
+                d.event_record(this->gathered, this->cu.getCurrentStream());
+            else
+                d.stream_synchronize(this->cu.getCurrentStream());
 
             // Run the callback in the primary context used by PyTorch, on its own stream.
             d.push(this->primary_context);
-            d.stream_wait_event(this->torch_stream, this->gathered, 0);
+            if (this->shared_context)
+                d.stream_wait_event(this->torch_stream, this->gathered, 0);
 
             try
             {
@@ -342,11 +350,15 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
                 throw;
             }
 
-            d.event_record(this->computed, this->torch_stream);
+            if (this->shared_context)
+                d.event_record(this->computed, this->torch_stream);
+            else
+                d.stream_synchronize(this->torch_stream);
             CUcontext ctx;
             d.pop(&ctx);
 
-            d.stream_wait_event(this->cu.getCurrentStream(), this->computed, 0);
+            if (this->shared_context)
+                d.stream_wait_event(this->cu.getCurrentStream(), this->computed, 0);
 
             double scale = this->getLambda(context, spec);
             int do_forces = include_forces;
@@ -392,6 +404,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
         OpenMM::CudaContext &cu;
         const DeviceQMSpec *spec = nullptr;
         bool is_periodic = true;
+        bool shared_context = false;
         CUcontext primary_context;
         CUstream torch_stream;
         CUevent gathered;
