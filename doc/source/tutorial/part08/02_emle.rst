@@ -481,35 +481,29 @@ synchronise with the host, which is the case for ``ANI2xEMLE`` created with
 ``use_fused_ops=True`` or ``dense_aev=True``. If capture fails, a warning is
 raised and the model is evaluated without a graph.
 
-``OpenMM`` and ``PyTorch`` normally use different CUDA contexts, and switching
-between them at every step costs more than the copies that are saved. To make
-``OpenMM`` share ``PyTorch``'s context, set the ``SIRE_SHARED_CUDA_CONTEXT``
+``OpenMM`` and ``PyTorch`` normally use different CUDA contexts, so the host
+waits for each of them in turn at every step. To make ``OpenMM`` share
+``PyTorch``'s context, which avoids this, set the ``SIRE_SHARED_CUDA_CONTEXT``
 environment variable *before* importing ``sire``:
 
 .. code-block:: bash
 
    $ export SIRE_SHARED_CUDA_CONTEXT=1
 
-This also reduces the GPU memory used by each additional ``OpenMM`` context.
-
-.. note::
-
-    Without ``SIRE_SHARED_CUDA_CONTEXT``, the GPU-resident engine is no faster
-    than the default engine, so it should always be set when using
-    ``gpu_resident=True``.
+This gives a further speed-up, which is largest for small ML regions, and also
+reduces the GPU memory used by each additional ``OpenMM`` context.
 
 For the alanine dipeptide system above, using ``ANI2xEMLE`` with a 1 fs
 timestep on an NVIDIA RTX 5070 Ti, we obtain the following performance:
 
-=========================================================  =======  ======
-Engine                                                     ms/step  ns/day
-=========================================================  =======  ======
-Default, ``ANI2xEMLE()``                                   9.1      9.5
-Default, ``use_fused_ops=True``                            3.3      26.1
-GPU-resident, ``use_fused_ops=True``, ``cuda_graph=True``  1.3      65.3
-=========================================================  =======  ======
-
-The GPU-resident result uses ``SIRE_SHARED_CUDA_CONTEXT=1``.
+============================================================  =======  ======
+Engine                                                        ms/step  ns/day
+============================================================  =======  ======
+Default, ``ANI2xEMLE()``                                      9.1      9.5
+Default, ``use_fused_ops=True``                               3.2      26.9
+GPU-resident, ``use_fused_ops=True``, ``cuda_graph=True``     1.2      71.2
+As above, with ``SIRE_SHARED_CUDA_CONTEXT=1``                 1.1      79.9
+============================================================  =======  ======
 
 .. note::
 
