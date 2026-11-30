@@ -294,6 +294,19 @@ def emle(
         from . import create_engine
         from ._gpu_resident import emle_callback
 
+        # Only evaluate the networks of the QM elements, plus hydrogen for link atoms.
+        if hasattr(calculator, "set_species"):
+            from ..mol import selection_to_atoms as _selection_to_atoms
+
+            species = {1} | {
+                atom.property(map["element"]).num_protons()
+                for atom in _selection_to_atoms(mols, qm_atoms)
+            }
+            if calculator.species is not None:
+                species |= set(calculator.species)
+            if calculator.species is None or species != set(calculator.species):
+                calculator.set_species(sorted(species))
+
         return create_engine(
             mols,
             qm_atoms,
