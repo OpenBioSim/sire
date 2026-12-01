@@ -137,10 +137,10 @@ def create_engine(
         state are used throughout, so the charges of other perturbable molecules
         should be held at their end-state values while the embedding is on, as
         they are by sire.qm.add_embedding_stages. It should return the energy of
-        each end state in kJ/mol,
-        differentiable with respect to the positions, rather than forces:
-        either the in vacuo energies, with shape (2,), or the in vacuo energies
-        followed by one or more rows of embedding energies, with shape (K, 2).
+        each end state in kJ/mol, differentiable with respect to the positions,
+        rather than forces: either the in vacuo energies, with shape (2,), or
+        the in vacuo energies followed by one or more rows of embedding
+        energies, with shape (K, 2).
         The embedding energies are scaled by the 'embed' lever of the 'qmff'
         force. This is zero by default, since the MM charges of the molecule are
         kept, so use sire.qm.add_embedding_stages to switch the embedding on at
