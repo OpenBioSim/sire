@@ -26,8 +26,11 @@ namespace SireOpenMM
         std::uintptr_t forces_qm;
         std::uintptr_t forces_mm;
         std::uintptr_t energy;
+        //! The lambda weights (ml, embed) for the callback's energy channels.
+        std::uintptr_t weights;
         int num_qm;
         int num_mm;
+        int num_weights;
         std::uintptr_t stream;
     };
 
@@ -48,6 +51,9 @@ namespace SireOpenMM
 
         //! The lambda value stored on the force.
         std::function<double()> lambda;
+
+        //! The embedding lambda value stored on the force.
+        std::function<double()> embed_lambda;
 
         //! Run the callback, which must enqueue its work on the given stream.
         std::function<void(const DeviceQMPointers &)> callback;

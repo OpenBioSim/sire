@@ -162,8 +162,10 @@ namespace SireOpenMM
             quintptr forces_qm,
             quintptr forces_mm,
             quintptr energy,
+            quintptr weights,
             int num_qm,
             int num_mm,
+            int num_weights,
             quintptr stream) const;
 
         //! Ask a device callback to release what it holds for a stream.
@@ -280,6 +282,12 @@ namespace SireOpenMM
                 The lambda weighting factor.
          */
         void setLambda(double lambda);
+
+        //! Get the lambda weighting factor for the embedding energy.
+        double getEmbedLambda() const;
+
+        //! Set the lambda weighting factor for the embedding energy.
+        void setEmbedLambda(double lambda);
 
         //! Get the QM cutoff distance.
         /*! \returns
@@ -428,6 +436,7 @@ namespace SireOpenMM
         QVector<double> charges;
         QVector<int> groups;
         bool is_gpu_resident = false;
+        double embed_lambda = 1.0;
     };
 
 #ifdef SIRE_USE_CUSTOMCPPFORCE

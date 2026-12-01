@@ -985,6 +985,45 @@ def test_qmff_was_force_changed(ala_mols):
     assert lever.was_force_changed("qmff"), "qmff should be changed when lambda changes"
 
 
+def test_qmff_embed_lever(ala_mols):
+    """
+    Verify that the qmff force is changed when only its embedding lever
+    changes, and that an equation for all qmff levers applies to both.
+    """
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        return (0.0, xyz_qm, xyz_mm)
+
+    mols = ala_mols.clone()
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, callback=None)
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    schedule.set_equation(stage="morph", force="qmff", lever="ml", equation=1.0)
+
+    d = qm_mols.dynamics(
+        timestep="1fs",
+        constraint="none",
+        qm_engine=engine,
+        platform="cpu",
+        schedule=schedule,
+    )
+
+    ctx = d._d._omm_mols
+    lever = ctx.get_lambda_lever()
+
+    ctx.set_lambda(0.5)
+    ctx.set_lambda(0.7)
+    assert lever.was_force_changed("qmff")
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    schedule.set_equation(stage="morph", force="qmff", equation=1.0)
+    d.set_schedule(schedule)
+
+    ctx.set_lambda(0.5)
+    ctx.set_lambda(0.7)
+    assert not lever.was_force_changed("qmff")
+
+
 def test_qm_cross_molecule_exceptions(ala_mols):
     """
     Make sure that the MM non-bonded interactions between QM atoms in

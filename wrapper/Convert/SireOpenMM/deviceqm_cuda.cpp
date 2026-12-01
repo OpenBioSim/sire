@@ -26,8 +26,10 @@ namespace
 {
     const char *KERNEL_NAME = "SireCalcDeviceQMForce";
 
-    // Gather the QM positions (Angstrom) in QM order, and the cell (Angstrom),
-    // then add the scaled callback forces and energy back into OpenMM's buffers.
+    const int NUM_WEIGHTS = 2;
+
+    // Gather the QM positions (Angstrom) in QM order, the cell (Angstrom) and the lambda
+    // weights, then add the scaled callback forces and energy back into OpenMM's buffers.
     const char *KERNEL_SOURCE = R"(
 extern "C" __global__ void gatherQM(const POS4 *__restrict__ posq,
 #ifdef USE_CORRECTION
@@ -39,16 +41,20 @@ extern "C" __global__ void gatherQM(const POS4 *__restrict__ posq,
                                     double *__restrict__ xyz,
                                     double *__restrict__ xyzMM,
                                     double *__restrict__ cell,
+                                    double *__restrict__ weights,
                                     int numAtoms,
                                     double ax, double ay, double az,
                                     double bx, double by, double bz,
-                                    double cx, double cy, double cz)
+                                    double cx, double cy, double cz,
+                                    double ml, double embed)
 {
     if (blockIdx.x == 0 && threadIdx.x == 0)
     {
         cell[0] = 10 * ax; cell[1] = 10 * ay; cell[2] = 10 * az;
         cell[3] = 10 * bx; cell[4] = 10 * by; cell[5] = 10 * bz;
         cell[6] = 10 * cx; cell[7] = 10 * cy; cell[8] = 10 * cz;
+        weights[0] = ml;
+        weights[1] = embed;
     }
 
     for (int j = blockIdx.x * blockDim.x + threadIdx.x; j < numAtoms; j += blockDim.x * gridDim.x)
@@ -291,8 +297,10 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             this->forces.initialize<double>(this->cu, 3 * this->num_qm, "sireQMForces");
             this->cell.initialize<double>(this->cu, 9, "sireQMCell");
             this->energy.initialize<double>(this->cu, 1, "sireQMEnergy");
+            this->weights.initialize<double>(this->cu, NUM_WEIGHTS, "sireQMWeights");
             this->forces.upload(std::vector<double>(3 * this->num_qm, 0.0));
             this->energy.upload(std::vector<double>(1, 0.0));
+            this->weights.upload(std::vector<double>(NUM_WEIGHTS, 0.0));
 
             this->use_correction = this->cu.getUseMixedPrecision();
 
@@ -331,6 +339,10 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             CUdeviceptr cell = this->cell.getDevicePointer();
             CUdeviceptr forces = this->forces.getDevicePointer();
             CUdeviceptr energy = this->energy.getDevicePointer();
+            CUdeviceptr weights = this->weights.getDevicePointer();
+
+            double scale = this->getLambda(context, spec);
+            double embed = std::min(1.0, std::max(0.0, spec.embed_lambda()));
 
             std::vector<void *> gather_args = {&posq};
             CUdeviceptr correction = 0;
@@ -340,10 +352,12 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
                 gather_args.push_back(&correction);
             }
             for (void *arg : {(void *)&atom_index, (void *)&qm_index, (void *)&mm_index, (void *)&xyz,
-                              (void *)&xyz_mm, (void *)&cell, (void *)&num_atoms})
+                              (void *)&xyz_mm, (void *)&cell, (void *)&weights, (void *)&num_atoms})
                 gather_args.push_back(arg);
             for (int i = 0; i < 9; ++i)
                 gather_args.push_back(&box[i]);
+            gather_args.push_back(&scale);
+            gather_args.push_back(&embed);
 
             this->cu.executeKernel(this->gather_kernel, gather_args.data(), num_atoms);
 
@@ -366,8 +380,8 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             {
                 // A null cell tells the callback that the system isn't periodic.
                 spec.callback({xyz, xyz_mm, charges_mm, this->is_periodic ? cell : 0, forces, forces_mm,
-                               energy, this->num_qm,
-                               this->num_mm, reinterpret_cast<std::uintptr_t>(this->torch_stream)});
+                               energy, weights, this->num_qm, this->num_mm, NUM_WEIGHTS,
+                               reinterpret_cast<std::uintptr_t>(this->torch_stream)});
             }
             catch (...)
             {
@@ -388,7 +402,6 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             if (this->shared_context)
                 d.stream_wait_event(this->cu.getCurrentStream(), this->computed, 0);
 
-            double scale = this->getLambda(context, spec);
             int do_forces = include_forces;
             int do_energy = include_energy;
 
@@ -446,6 +459,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
         OpenMM::CudaArray forces;
         OpenMM::CudaArray cell;
         OpenMM::CudaArray energy;
+        OpenMM::CudaArray weights;
         CUfunction gather_kernel;
         CUfunction whole_kernel;
         CUfunction scatter_kernel;

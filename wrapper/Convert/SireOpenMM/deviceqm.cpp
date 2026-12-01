@@ -90,6 +90,11 @@ OpenMM::ForceImpl *SireOpenMM::createDeviceQMForceImpl(const PyQMForce &owner)
         return owner.getLambda();
     };
 
+    spec.embed_lambda = [&owner]()
+    {
+        return owner.getEmbedLambda();
+    };
+
     spec.callback = [&owner](const DeviceQMPointers &p)
     {
         owner.callDevice(p);

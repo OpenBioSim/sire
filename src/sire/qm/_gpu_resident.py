@@ -15,6 +15,7 @@ _STATE = (
     "_forces_qm",
     "_forces_mm",
     "_energy",
+    "_weights",
     "_charges_ext",
     "_link_tensors",
     "_numbers_tensor",
@@ -163,8 +164,10 @@ class GpuResidentCallback:
         forces_qm,
         forces_mm,
         energy,
+        weights,
         num_qm,
         num_mm,
+        num_weights,
     ):
         import torch
 
@@ -174,6 +177,8 @@ class GpuResidentCallback:
         self._cell = torch.as_tensor(_CudaArray(cell, (3, 3), "<f8")) if cell else None
         self._forces_qm = torch.as_tensor(_CudaArray(forces_qm, (num_qm, 3), "<f8"))
         self._energy = torch.as_tensor(_CudaArray(energy, (1,), "<f8"))
+        # The (ml, embed) lambda weights, updated on the device before each call.
+        self._weights = torch.as_tensor(_CudaArray(weights, (num_weights,), "<f8"))
 
         if num_mm > 0:
             self._xyz_mm = torch.as_tensor(_CudaArray(xyz_mm, (num_mm, 3), "<f8"))
@@ -354,8 +359,10 @@ class GpuResidentCallback:
         forces_qm,
         forces_mm,
         energy,
+        weights,
         num_qm,
         num_mm,
+        num_weights,
         stream,
     ):
         import torch
@@ -368,8 +375,10 @@ class GpuResidentCallback:
             forces_qm,
             forces_mm,
             energy,
+            weights,
             num_qm,
             num_mm,
+            num_weights,
         )
 
         torch_stream = torch.cuda.ExternalStream(stream)

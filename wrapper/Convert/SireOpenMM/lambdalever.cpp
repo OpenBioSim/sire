@@ -342,7 +342,8 @@ void LeverCache::clear()
 LambdaLever::LambdaLever()
     : SireBase::ConcreteProperty<LambdaLever, SireBase::Property>(),
       last_rest2_scale(-1.0),
-      last_qmff_lam(-1.0)
+      last_qmff_lam(-1.0),
+      last_qmff_embed_lam(-1.0)
 {
 }
 
@@ -358,6 +359,7 @@ LambdaLever::LambdaLever(const LambdaLever &other)
       lambda_cache(other.lambda_cache),
       last_rest2_scale(-1.0),
       last_qmff_lam(-1.0),
+      last_qmff_embed_lam(-1.0),
       qm_exception_idxs(other.qm_exception_idxs)
 {
 }
@@ -1408,10 +1410,13 @@ double LambdaLever::setLambda(OpenMM::Context &context,
 
     if (qmff != 0)
     {
-        double lam = this->lambda_schedule.morph("qmff", "*", 0.0, 1.0, lambda_value);
-        last_changed_forces["qmff"] = (lam != last_qmff_lam);
+        double lam = this->lambda_schedule.morph("qmff", "ml", 0.0, 1.0, lambda_value);
+        double embed_lam = this->lambda_schedule.morph("qmff", "embed", 0.0, 1.0, lambda_value);
+        last_changed_forces["qmff"] = (lam != last_qmff_lam or embed_lam != last_qmff_embed_lam);
         qmff->setLambda(lam);
+        qmff->setEmbedLambda(embed_lam);
         last_qmff_lam = lam;
+        last_qmff_embed_lam = embed_lam;
     }
 
     // track whether parameters actually changed for each force, so we only

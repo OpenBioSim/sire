@@ -55,6 +55,12 @@ namespace SireOpenMM
         //! Set the lambda weighting factor.
         virtual void setLambda(double lambda) = 0;
 
+        //! Set the lambda weighting factor for the embedding energy. This is
+        //! ignored by forces that can't separate the embedding energy.
+        virtual void setEmbedLambda(double lambda)
+        {
+        }
+
         //! Get the indices of the QM atoms.
         virtual QVector<int> getAtoms() const = 0;
 

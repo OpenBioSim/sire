@@ -226,6 +226,9 @@ namespace SireOpenMM
          *  sentinel meaning "never been set". */
         mutable double last_qmff_lam;
 
+        /** As last_qmff_lam, for the morphed qmff embedding lambda value. */
+        mutable double last_qmff_embed_lam;
+
         /** Cache of pre-computed ghost LJ dispersion coefficients keyed by
          *  rounded lambda (qRound64(lambda * 1e5)). Populated on first visit
          *  to each lambda state and reused on warm passes. */
