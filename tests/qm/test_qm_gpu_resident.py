@@ -864,7 +864,8 @@ def test_gpu_resident_end_states_ani2x_dynamics(name, request):
     isn't held rigid.
     """
     mols = sr.morph.repartition_hydrogen_masses(
-        _end_states_system(name, request), mass_factor=1.5
+        sr.morph.link_to_reference(_end_states_system(name, request)),
+        mass_factor=1.5,
     )
 
     qm_mols, engine = sr.qm.create_engine(
