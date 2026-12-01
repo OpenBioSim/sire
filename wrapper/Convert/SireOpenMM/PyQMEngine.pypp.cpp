@@ -138,6 +138,14 @@ void register_PyQMEngine_class()
             PyQMEngine_exposer.def(
                 "getIsGpuResident", getIsGpuResident_function_value, bp::release_gil_policy(), "Get whether the callback is evaluated on GPU-resident data.\n");
         }
+        { //::SireOpenMM::PyQMEngine::getIsEndStates
+
+            typedef bool (::SireOpenMM::PyQMEngine::*getIsEndStates_function_type)() const;
+            getIsEndStates_function_type getIsEndStates_function_value(&::SireOpenMM::PyQMEngine::getIsEndStates);
+
+            PyQMEngine_exposer.def(
+                "getIsEndStates", getIsEndStates_function_value, bp::release_gil_policy(), "Get whether the engine interpolates between the ML energies of two end states.\n");
+        }
         { //::SireOpenMM::PyQMEngine::getLambda
 
             typedef double (::SireOpenMM::PyQMEngine::*getLambda_function_type)() const;
@@ -233,6 +241,14 @@ void register_PyQMEngine_class()
 
             PyQMEngine_exposer.def(
                 "setIsGpuResident", setIsGpuResident_function_value, (bp::arg("is_gpu_resident")), bp::release_gil_policy(), "Set whether the callback is evaluated on GPU-resident data.\n");
+        }
+        { //::SireOpenMM::PyQMEngine::setIsEndStates
+
+            typedef void (::SireOpenMM::PyQMEngine::*setIsEndStates_function_type)(bool);
+            setIsEndStates_function_type setIsEndStates_function_value(&::SireOpenMM::PyQMEngine::setIsEndStates);
+
+            PyQMEngine_exposer.def(
+                "setIsEndStates", setIsEndStates_function_value, (bp::arg("is_end_states")), bp::release_gil_policy(), "Set whether the engine interpolates between the ML energies of two end states.\nThe GPU-resident callback then applies the lambda weights.\n");
         }
         { //::SireOpenMM::PyQMEngine::setLambda
 

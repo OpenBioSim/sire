@@ -313,6 +313,12 @@ namespace SireOpenMM
         //! Set whether the callback is evaluated on GPU-resident data.
         void setIsGpuResident(bool is_gpu_resident);
 
+        //! Get whether the force interpolates between the ML energies of two end states.
+        bool getIsEndStates() const;
+
+        //! Set whether the force interpolates between the ML energies of two end states.
+        void setIsEndStates(bool is_end_states);
+
         //! Call the device callback, holding the GIL.
         void callDevice(const DeviceQMPointers &pointers) const;
 
@@ -437,6 +443,7 @@ namespace SireOpenMM
         QVector<int> groups;
         bool is_gpu_resident = false;
         double embed_lambda = 1.0;
+        bool is_end_states = false;
     };
 
 #ifdef SIRE_USE_CUSTOMCPPFORCE
@@ -576,6 +583,13 @@ namespace SireOpenMM
 
         //! Set whether the callback is evaluated on GPU-resident data.
         void setIsGpuResident(bool is_gpu_resident);
+
+        //! Get whether the engine interpolates between the ML energies of two end states.
+        bool getIsEndStates() const;
+
+        //! Set whether the engine interpolates between the ML energies of two end
+        //! states. The GPU-resident callback then applies the lambda weights.
+        void setIsEndStates(bool is_end_states);
 
         //! Get the indices of the atoms in the QM region.
         /*! \returns
@@ -760,6 +774,7 @@ namespace SireOpenMM
         QVector<double> charges;
         QVector<int> groups;
         bool is_gpu_resident = false;
+        bool is_end_states = false;
     };
 }
 

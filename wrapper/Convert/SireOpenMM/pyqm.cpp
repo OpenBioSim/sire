@@ -345,7 +345,7 @@ QDataStream &operator<<(QDataStream &ds, const PyQMForce &pyqmforce)
         << pyqmforce.mm1_to_qm << pyqmforce.mm1_to_mm2 << pyqmforce.bond_scale_factors
         << pyqmforce.mm2_atoms << pyqmforce.numbers << pyqmforce.charges
         << pyqmforce.switch_width << pyqmforce.use_switch << pyqmforce.is_gpu_resident
-        << pyqmforce.groups << pyqmforce.embed_lambda;
+        << pyqmforce.groups << pyqmforce.embed_lambda << pyqmforce.is_end_states;
 
     return ds;
 }
@@ -358,7 +358,7 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
     {
         SharedDataStream sds(ds);
 
-        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident >> pyqmforce.groups >> pyqmforce.embed_lambda;
+        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident >> pyqmforce.groups >> pyqmforce.embed_lambda >> pyqmforce.is_end_states;
     }
     else if (v == 3)
     {
@@ -450,7 +450,8 @@ PyQMForce::PyQMForce(const PyQMForce &other) : callback(other.callback),
                                                switch_width(other.switch_width),
                                                use_switch(other.use_switch),
                                                is_gpu_resident(other.is_gpu_resident),
-                                               embed_lambda(other.embed_lambda)
+                                               embed_lambda(other.embed_lambda),
+                                               is_end_states(other.is_end_states)
 {
 }
 
@@ -473,6 +474,7 @@ PyQMForce &PyQMForce::operator=(const PyQMForce &other)
     this->use_switch = other.use_switch;
     this->is_gpu_resident = other.is_gpu_resident;
     this->embed_lambda = other.embed_lambda;
+    this->is_end_states = other.is_end_states;
     return *this;
 }
 
@@ -539,6 +541,16 @@ bool PyQMForce::getIsGpuResident() const
 void PyQMForce::setIsGpuResident(bool is_gpu_resident)
 {
     this->is_gpu_resident = is_gpu_resident;
+}
+
+bool PyQMForce::getIsEndStates() const
+{
+    return this->is_end_states;
+}
+
+void PyQMForce::setIsEndStates(bool is_end_states)
+{
+    this->is_end_states = is_end_states;
 }
 
 void PyQMForce::releaseDevice(quintptr stream) const
@@ -1261,7 +1273,8 @@ PyQMEngine::PyQMEngine(const PyQMEngine &other) : callback(other.callback),
                                                   numbers(other.numbers),
                                                   charges(other.charges),
                                                   groups(other.groups),
-                                                  is_gpu_resident(other.is_gpu_resident)
+                                                  is_gpu_resident(other.is_gpu_resident),
+                                                  is_end_states(other.is_end_states)
 {
 }
 
@@ -1283,6 +1296,7 @@ PyQMEngine &PyQMEngine::operator=(const PyQMEngine &other)
     this->charges = other.charges;
     this->groups = other.groups;
     this->is_gpu_resident = other.is_gpu_resident;
+    this->is_end_states = other.is_end_states;
     return *this;
 }
 
@@ -1358,6 +1372,16 @@ bool PyQMEngine::getIsGpuResident() const
 void PyQMEngine::setIsGpuResident(bool is_gpu_resident)
 {
     this->is_gpu_resident = is_gpu_resident;
+}
+
+bool PyQMEngine::getIsEndStates() const
+{
+    return this->is_end_states;
+}
+
+void PyQMEngine::setIsEndStates(bool is_end_states)
+{
+    this->is_end_states = is_end_states;
 }
 
 QVector<int> PyQMEngine::getAtoms() const
@@ -1493,6 +1517,7 @@ QMForce *PyQMEngine::createForce() const
 
     force->setIsGpuResident(this->is_gpu_resident);
     force->setGroups(this->groups);
+    force->setIsEndStates(this->is_end_states);
 
     return force;
 }

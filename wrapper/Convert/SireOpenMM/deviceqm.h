@@ -49,6 +49,10 @@ namespace SireOpenMM
         //! needed for electrostatic embedding and for link atoms.
         bool gather_mm;
 
+        //! Whether the callback applies the lambda weights itself, so the
+        //! energy and forces are added unscaled.
+        bool is_end_states;
+
         //! The lambda value stored on the force.
         std::function<double()> lambda;
 

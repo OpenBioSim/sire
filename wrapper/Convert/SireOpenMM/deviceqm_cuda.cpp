@@ -341,8 +341,9 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             CUdeviceptr energy = this->energy.getDevicePointer();
             CUdeviceptr weights = this->weights.getDevicePointer();
 
-            double scale = this->getLambda(context, spec);
+            double ml = this->getLambda(context, spec);
             double embed = std::min(1.0, std::max(0.0, spec.embed_lambda()));
+            double scale = spec.is_end_states ? 1.0 : ml;
 
             std::vector<void *> gather_args = {&posq};
             CUdeviceptr correction = 0;
@@ -356,7 +357,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
                 gather_args.push_back(arg);
             for (int i = 0; i < 9; ++i)
                 gather_args.push_back(&box[i]);
-            gather_args.push_back(&scale);
+            gather_args.push_back(&ml);
             gather_args.push_back(&embed);
 
             this->cu.executeKernel(this->gather_kernel, gather_args.data(), num_atoms);

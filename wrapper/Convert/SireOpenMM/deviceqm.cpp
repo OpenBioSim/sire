@@ -85,6 +85,8 @@ OpenMM::ForceImpl *SireOpenMM::createDeviceQMForceImpl(const PyQMForce &owner)
 
     spec.gather_mm = not owner.getIsMechanical() or not owner.getLinkAtoms().get<0>().isEmpty();
 
+    spec.is_end_states = owner.getIsEndStates();
+
     spec.lambda = [&owner]()
     {
         return owner.getLambda();

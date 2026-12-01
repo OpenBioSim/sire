@@ -61,6 +61,13 @@ namespace SireOpenMM
         {
         }
 
+        //! Get whether the force interpolates between the ML energies of two
+        //! end states, rather than between MM and ML.
+        virtual bool getIsEndStates() const
+        {
+            return false;
+        }
+
         //! Get the indices of the QM atoms.
         virtual QVector<int> getAtoms() const = 0;
 

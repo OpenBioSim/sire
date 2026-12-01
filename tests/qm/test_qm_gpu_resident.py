@@ -311,6 +311,44 @@ def test_gpu_resident_mm_groups(ala_mols):
     assert np.array_equal(groups, expected)
 
 
+@pytest.mark.parametrize("is_end_states, scale", [(False, 0.5), (True, 1.0)])
+def test_gpu_resident_end_states_scale(ala_mols, is_end_states, scale):
+    """The callback energy isn't scaled by lambda for an end-states engine."""
+    offset = [0.0]
+    gpu_callback = _gpu_callback(False)
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        energy, f_qm, f_mm = gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+        return energy + offset[0], f_qm, f_mm
+
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols, mols[0], callback, mechanical_embedding=True, gpu_resident=True
+    )
+    engine.set_is_end_states(is_end_states)
+
+    d = qm_mols.dynamics(
+        timestep="1 fs",
+        constraint="none",
+        qm_engine=engine,
+        platform="cuda",
+        lambda_value=0.5,
+    )
+
+    from openmm import unit
+
+    def energy():
+        state = d.context().getState(getEnergy=True)
+        return state.getPotentialEnergy().value_in_unit(unit.kilojoule_per_mole)
+
+    nrg0 = energy()
+    offset[0] = 100.0
+    nrg1 = energy()
+
+    assert nrg1 - nrg0 == pytest.approx(100.0 * scale, abs=1e-2)
+
+
 def test_gpu_resident_make_whole(ala_mols):
     """A QM region split across the box by OpenMM is passed to the callback whole."""
     mols = ala_mols.clone()
