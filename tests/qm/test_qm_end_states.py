@@ -146,6 +146,29 @@ def test_end_states_whole_perturbable_molecule(merged_ethane_methanol, ala_mols)
         sr.qm.create_engine(mols, mols[0], _callback, **kwargs)
 
 
+def test_end_states_electrostatic_charge_change(merged_ethane_methanol):
+    """
+    Make sure that electrostatic embedding is rejected with another perturbable
+    molecule whose charges change, since the model sees the charges at lambda = 0.
+    """
+
+    mols = merged_ethane_methanol.clone()
+    mols.add(mols[0].edit().renumber().commit())
+    mols = sr.morph.link_to_reference(mols)
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0],
+        _callback,
+        interpolate="end_states",
+        mechanical_embedding=False,
+        gpu_resident=True,
+    )
+
+    with pytest.raises(ValueError, match="charges"):
+        qm_mols.dynamics(qm_engine=engine, platform="cpu")
+
+
 def test_end_states_engine(merged_ethane_methanol):
     """
     Make sure that an end-states engine is created with the MM intramolecular
