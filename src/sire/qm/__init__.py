@@ -133,7 +133,8 @@ def create_engine(
         shape (2, N), zero for ghost atoms, which the model must ignore, the MM
         charges of each end state, e.g. of alchemical ions, with shape (2, M),
         QM positions with shape (2, N, 3) and MM positions with shape (2, M, 3),
-        where M is zero with mechanical embedding. The MM charges of each end
+        where M is zero with mechanical embedding. If it accepts 'mm_groups',
+        the MM groups are passed with shape (2, M). The MM charges of each end
         state are used throughout, so the charges of other perturbable molecules
         should be held at their end-state values while the embedding is on, as
         they are by sire.qm.add_embedding_stages. It should return the energy of
@@ -314,6 +315,7 @@ def create_engine(
         _configure_engine,
         _create_merged_mols,
         _get_link_atoms,
+        _residue_groups,
     )
 
     if is_end_states:
@@ -341,6 +343,7 @@ def create_engine(
         engine.set_numbers(numbers0)
         engine.set_charges(charges0)
         engine.set_charges1(charges1)
+        engine.set_groups(_residue_groups(mols))
         engine.set_link_atoms({}, {}, {})
         engine.set_is_end_states(True)
 

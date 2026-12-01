@@ -1,3 +1,4 @@
+import inspect
 import os
 
 import numpy as np
@@ -702,6 +703,31 @@ def _check_reuse(d, calls):
     assert calls[0] == num_calls + 1
 
 
+def test_gpu_resident_end_states_mm_groups(merged_ethane_methanol):
+    """
+    An end-states callback accepting 'mm_groups' is passed the residue of each
+    MM atom for both end states.
+    """
+    recorded = []
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell, mm_groups=None):
+        if xyz_mm.shape[1] > 0:
+            recorded.append(mm_groups.cpu().numpy())
+        return _end_state_energy(numbers, xyz_qm)
+
+    mols = merged_ethane_methanol.clone()
+
+    _, d = _end_states_dynamics(mols, callback, 0.5, electrostatic=True)
+    d.context().getState(getEnergy=True)
+
+    sizes = [mols[i].num_atoms() for i in range(1, mols.num_molecules())]
+    expected = np.repeat(np.arange(len(sizes)), sizes)
+
+    groups = recorded[-1]
+    assert groups.shape == (2, sum(sizes))
+    assert all(np.array_equal(row, expected) for row in groups)
+
+
 def test_gpu_resident_end_states_reuse(merged_ethane_methanol):
     """End-state energies are reused for energy-only evaluations."""
     calls = [0]
@@ -1244,6 +1270,14 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam, mechanical):
     xyz_mm = torch.tensor(xyz[n:], dtype=torch.float64, device=device)
     xyz_mm.requires_grad_(True)
 
+    # Each water is its own group.
+    kwargs = {}
+    if "mm_groups" in inspect.signature(emle_models.preprocess).parameters:
+        sizes = [m.num_atoms() for m in qm_mols.molecules()[1:]]
+        kwargs["mm_groups"] = torch.repeat_interleave(
+            torch.arange(len(sizes), device=device), torch.tensor(sizes, device=device)
+        ).unsqueeze(0)
+
     expected_nrg = 0.0
     expected_forces = np.zeros_like(forces1)
 
@@ -1269,6 +1303,7 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam, mechanical):
             7.5,
             switch_width=0.2,
             use_switching_function=True,
+            **kwargs,
         )
         energies = model(
             z,
