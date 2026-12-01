@@ -279,6 +279,7 @@ void PyQMCallback::callDevice(
     int num_qm,
     int num_mm,
     int num_weights,
+    int reuse,
     quintptr stream) const
 {
     // Acquire GIL before calling Python code.
@@ -289,10 +290,10 @@ void PyQMCallback::callDevice(
         if (this->is_method)
             bp::call_method<void>(this->py_object.ptr(), this->name.toStdString().c_str(),
                                   xyz_qm, xyz_mm, charges_mm, cell, forces_qm, forces_mm, energy,
-                                  weights, num_qm, num_mm, num_weights, stream);
+                                  weights, num_qm, num_mm, num_weights, reuse, stream);
         else
             bp::call<void>(this->py_object.ptr(), xyz_qm, xyz_mm, charges_mm, cell, forces_qm, forces_mm,
-                           energy, weights, num_qm, num_mm, num_weights, stream);
+                           energy, weights, num_qm, num_mm, num_weights, reuse, stream);
     }
     catch (const bp::error_already_set &)
     {
@@ -569,7 +570,7 @@ void PyQMForce::callDevice(const DeviceQMPointers &p) const
     SireHelpers::ScopedGILAcquire gil;
 
     this->callback.callDevice(p.xyz_qm, p.xyz_mm, p.charges_mm, p.cell, p.forces_qm, p.forces_mm,
-                              p.energy, p.weights, p.num_qm, p.num_mm, p.num_weights, p.stream);
+                              p.energy, p.weights, p.num_qm, p.num_mm, p.num_weights, p.reuse, p.stream);
 }
 
 QVector<int> PyQMForce::getAtoms() const

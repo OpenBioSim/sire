@@ -17,6 +17,7 @@ _STATE = (
     "_energy",
     "_weights",
     "_offsets",
+    "_channel_energies",
     "_charges_ext",
     "_link_tensors",
     "_numbers_tensor",
@@ -224,6 +225,7 @@ class GpuResidentCallback:
         if self._end_state_numbers is not None:
             numbers = self._end_state_numbers
             self._offsets = self._reference_energies(device)
+            self._channel_energies = torch.zeros(2, dtype=torch.float64, device=device)
 
         self._numbers_tensor = torch.tensor(numbers, dtype=torch.int64, device=device)
 
@@ -360,6 +362,7 @@ class GpuResidentCallback:
             nrg = (1.0 - lam) * energies[0] + lam * energies[1]
             (grad,) = torch.autograd.grad(nrg, [xyz_qm])
             self._forces_qm.copy_(-10.0 * grad)
+            self._channel_energies.copy_(energies.detach())
             nrg = nrg.detach()
         elif self._links is None:
             xyz_mm = empty_xyz if self._is_mechanical else self._xyz_mm
@@ -410,6 +413,19 @@ class GpuResidentCallback:
 
         self._energy.copy_(torch.as_tensor(nrg, device=self._xyz_qm.device).reshape(1))
 
+    def _reuse(self):
+        """
+        Recompute the energy from the last end-state energies with the current
+        lambda weight. Otherwise the last energy is unchanged, and is scaled by
+        lambda when it is added to OpenMM's buffer.
+        """
+        if self._end_state_numbers is not None:
+            lam = self._weights[0]
+            energies = self._channel_energies
+            self._energy.copy_(
+                ((1.0 - lam) * energies[0] + lam * energies[1]).reshape(1)
+            )
+
     def __call__(
         self,
         xyz_qm,
@@ -423,6 +439,7 @@ class GpuResidentCallback:
         num_qm,
         num_mm,
         num_weights,
+        reuse,
         stream,
     ):
         import torch
@@ -460,6 +477,11 @@ class GpuResidentCallback:
             else:
                 self.__dict__.update(state["tensors"])
             self._stream = stream
+
+            # The inputs are unchanged and only the energy is needed.
+            if reuse:
+                self._reuse()
+                return
 
             if state["graph"] is not None:
                 state["graph"].replay()

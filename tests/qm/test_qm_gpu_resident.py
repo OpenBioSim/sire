@@ -392,6 +392,7 @@ def _end_states_dynamics(mols, callback, lam, cuda_graph=False):
         qm_engine=engine,
         platform="cuda",
         precision="mixed",
+        temperature="298 K",
         lambda_value=lam,
     )
 
@@ -445,6 +446,82 @@ def test_gpu_resident_end_states(merged_ethane_methanol, lam):
     assert nrg1 - nrg0 == pytest.approx(expected.item(), abs=1e-3)
     assert np.abs((forces1 - forces0)[:n] + 10.0 * grad.numpy()).max() < 1e-2
     assert np.abs((forces1 - forces0)[n:]).max() < 1e-2
+
+
+def _check_reuse(d, calls):
+    """
+    Energy-only evaluations with unchanged positions reuse the last energies at
+    other lambda values, and match evaluations that run the callback. This needs
+    an integrator whose kinetic energy doesn't need the forces, e.g. Langevin
+    middle, otherwise OpenMM computes the forces for every energy.
+    """
+    from openmm import unit
+
+    ctx = d._d._omm_mols
+
+    def energy(forces):
+        state = ctx.getState(getEnergy=True, getForces=forces)
+        return state.getPotentialEnergy().value_in_unit(unit.kilojoule_per_mole)
+
+    energy(True)
+
+    for lam in (0.0, 0.3, 1.0):
+        ctx.set_lambda(lam)
+        num_calls = calls[0]
+        nrg = energy(False)
+        assert calls[0] == num_calls
+        assert nrg == pytest.approx(energy(True), abs=1e-3)
+
+    xyz = ctx.getState(getPositions=True).getPositions(asNumpy=True)
+    xyz = xyz.value_in_unit(unit.nanometer)
+    xyz[0, 0] += 0.01
+    ctx.setPositions(xyz * unit.nanometer)
+
+    num_calls = calls[0]
+    energy(False)
+    assert calls[0] == num_calls + 1
+
+
+def test_gpu_resident_end_states_reuse(merged_ethane_methanol):
+    """End-state energies are reused for energy-only evaluations."""
+    calls = [0]
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        calls[0] += 1
+        return _end_state_energy(numbers, xyz_qm)
+
+    _, d = _end_states_dynamics(merged_ethane_methanol.clone(), callback, 0.5)
+
+    _check_reuse(d, calls)
+
+
+def test_gpu_resident_reuse(ala_mols):
+    """The callback energy is reused for energy-only evaluations."""
+    calls = [0]
+    gpu_callback = _gpu_callback(False)
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        calls[0] += 1
+        return gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    qm_mols, engine = sr.qm.create_engine(
+        ala_mols.clone(),
+        ala_mols[0],
+        callback,
+        mechanical_embedding=True,
+        gpu_resident=True,
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1 fs",
+        constraint="none",
+        qm_engine=engine,
+        platform="cuda",
+        precision="mixed",
+        temperature="298 K",
+    )
+
+    _check_reuse(d, calls)
 
 
 def test_gpu_resident_end_states_graph(merged_ethane_methanol):

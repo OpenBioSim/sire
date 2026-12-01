@@ -166,6 +166,7 @@ namespace SireOpenMM
             int num_qm,
             int num_mm,
             int num_weights,
+            int reuse,
             quintptr stream) const;
 
         //! Ask a device callback to release what it holds for a stream.

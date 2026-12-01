@@ -31,6 +31,9 @@ namespace SireOpenMM
         int num_qm;
         int num_mm;
         int num_weights;
+        //! Whether the inputs are unchanged since the last call and only the
+        //! energy is needed, so the callback can reuse its last energies.
+        int reuse;
         std::uintptr_t stream;
     };
 
