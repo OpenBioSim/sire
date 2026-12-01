@@ -80,9 +80,13 @@ class DynamicsData:
                     )
 
                 # Check the constraints and raise a warning if the perturbable_constraint
-                # is not "none".
+                # is not "none". Constraints are expected for an engine that interpolates
+                # between the ML energies of two end states, as for an MM simulation.
+                is_end_states = getattr(qm_engine, "get_is_end_states", lambda: False)()
 
-                if map.specified("perturbable_constraint"):
+                if is_end_states:
+                    pass
+                elif map.specified("perturbable_constraint"):
                     perturbable_constraint = map["perturbable_constraint"].source()
                     if perturbable_constraint.lower() != "none":
                         warn(

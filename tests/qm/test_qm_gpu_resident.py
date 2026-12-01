@@ -805,8 +805,11 @@ def test_gpu_resident_end_states_constraints(
 ):
     """
     Only the requested bonds to hydrogen of an end-state molecule are
-    constrained, so that it isn't held rigid.
+    constrained, so that it isn't held rigid, and constraining them doesn't
+    raise the QM/MM constraint warning.
     """
+    import warnings
+
     mols = _end_states_system(name, request)
 
     qm_mols, engine = sr.qm.create_engine(
@@ -818,13 +821,17 @@ def test_gpu_resident_end_states_constraints(
         interpolate="end_states",
     )
 
-    d = qm_mols.dynamics(
-        timestep="1 fs",
-        constraint=constraint,
-        perturbable_constraint=perturbable_constraint,
-        qm_engine=engine,
-        platform="cuda",
-    )
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        d = qm_mols.dynamics(
+            timestep="1 fs",
+            constraint=constraint,
+            perturbable_constraint=perturbable_constraint,
+            qm_engine=engine,
+            platform="cuda",
+        )
+
+    assert not [w for w in caught if "constraints on the QM" in str(w.message)]
 
     mol = qm_mols[0]
     n = mol.num_atoms()
