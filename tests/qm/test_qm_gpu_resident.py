@@ -1060,12 +1060,13 @@ def test_gpu_resident_emle_engine(ala_mols):
     assert energies[1] == pytest.approx(energies[0], abs=1e-2)
 
 
+@pytest.mark.parametrize("mechanical", [False, True])
 @pytest.mark.parametrize("lam", [0.0, 0.5, 1.0])
-def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam):
+def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam, mechanical):
     """
     The ANI2xEMLE end-state energy and forces match the model evaluated on the
     real atoms of each end state, with its total charge, relative to its
-    isolated atoms.
+    isolated atoms. With mechanical embedding, only the in vacuo energy is used.
     """
     emle_models = pytest.importorskip("emle.models")
     if not hasattr(emle_models, "preprocess"):
@@ -1079,12 +1080,17 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam):
         return 0.0 * xyz_qm.sum(dim=(-2, -1))
 
     _, d0 = _end_states_dynamics(
-        merged_ethane_methanol.clone(), no_qm, lam, electrostatic=True
+        merged_ethane_methanol.clone(), no_qm, lam, electrostatic=not mechanical
     )
 
     mols = merged_ethane_methanol.clone()
     qm_mols, engine = sr.qm.emle(
-        mols, mols[0], model, gpu_resident=True, interpolate="end_states"
+        mols,
+        mols[0],
+        model,
+        gpu_resident=True,
+        interpolate="end_states",
+        mechanical_embedding=mechanical,
     )
     d1 = qm_mols.dynamics(
         timestep="1 fs",
@@ -1147,20 +1153,22 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam):
             switch_width=0.2,
             use_switching_function=True,
         )
-        nrg = (
-            HARTREE_TO_KJ_PER_MOL
-            * model(
-                z,
-                q,
-                qm,
-                mm,
-                cell=cell,
-                qm_charge=charge,
-                preprocess=False,
-                use_switching_function=False,
-            ).sum()
+        energies = model(
+            z,
+            q,
+            qm,
+            mm,
+            cell=cell,
+            qm_charge=charge,
+            preprocess=False,
+            use_switching_function=False,
         )
-        grad_qm, grad_mm = torch.autograd.grad(nrg, [xyz_qm, xyz_mm])
+        if mechanical:
+            energies = energies[0]
+        nrg = HARTREE_TO_KJ_PER_MOL * energies.sum()
+        grad_qm, grad_mm = torch.autograd.grad(
+            nrg, [xyz_qm, xyz_mm], allow_unused=True, materialize_grads=True
+        )
 
         empty_q = torch.zeros((1, 0), dtype=torch.float64, device=device)
         empty_xyz = torch.zeros((1, 0, 3), dtype=torch.float64, device=device)
@@ -1182,7 +1190,8 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam):
         expected_forces[n:] -= weight * 10.0 * grad_mm.cpu().numpy()
 
     # The embedding acts on the MM atoms.
-    assert np.abs(expected_forces[n:]).max() > 1.0
+    if not mechanical:
+        assert np.abs(expected_forces[n:]).max() > 1.0
 
     assert nrg1 - nrg0 == pytest.approx(expected_nrg, abs=1e-2)
     assert np.abs((forces1 - forces0) - expected_forces).max() < 1e-2

@@ -534,6 +534,21 @@ def test_emle_perturbable(merged_ethane_methanol):
         sr.qm.emle(mols, mols[0], EMLECalculator(device="cpu"))
 
 
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_emle_mechanical_requires_end_states(ala_mols):
+    """
+    Make sure that mechanical embedding with an EMLE engine requires
+    interpolation between end states.
+    """
+
+    mols = ala_mols.clone()
+
+    with pytest.raises(ValueError, match="end_states"):
+        sr.qm.emle(
+            mols, mols[0], EMLECalculator(device="cpu"), mechanical_embedding=True
+        )
+
+
 def test_qm_force_cleared_outside_cutoff(ala_mols):
     """
     Make sure that an MM atom leaving the QM cutoff doesn't keep its previous

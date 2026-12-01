@@ -114,6 +114,7 @@ def emle(
     gpu_resident=False,
     cuda_graph=False,
     interpolate="mm_ml",
+    mechanical_embedding=False,
     map=None,
 ):
     """
@@ -184,6 +185,11 @@ def emle(
         each end state, and its in vacuo and EMLE energies are weighted by
         the 'ml' and 'embed' levers of the 'qmff' force.
 
+    mechanical_embedding : bool, optional, default=False
+        Whether to use mechanical embedding, so that only the in vacuo energy
+        of the model is used and the electrostatics are treated at the MM
+        level. This requires 'interpolate="end_states"'.
+
     Returns
     -------
 
@@ -226,6 +232,12 @@ def emle(
 
     if interpolate == "end_states" and not gpu_resident:
         raise ValueError("'interpolate=\"end_states\"' requires 'gpu_resident'")
+
+    if not isinstance(mechanical_embedding, bool):
+        raise TypeError("'mechanical_embedding' must be of type 'bool'")
+
+    if mechanical_embedding and interpolate != "end_states":
+        raise ValueError("'mechanical_embedding' requires 'interpolate=\"end_states\"'")
 
     user_map = map
 
@@ -370,7 +382,7 @@ def emle(
             callback,
             cutoff=cutoff,
             neighbour_list_frequency=neighbour_list_frequency,
-            mechanical_embedding=False,
+            mechanical_embedding=mechanical_embedding,
             redistribute_charge=redistribute_charge,
             switch_width=switch_width,
             gpu_resident=True,
