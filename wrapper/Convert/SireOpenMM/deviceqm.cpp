@@ -83,7 +83,17 @@ OpenMM::ForceImpl *SireOpenMM::createDeviceQMForceImpl(const PyQMForce &owner)
     for (const auto &charge : owner.getCharges())
         spec.charges.push_back(charge);
 
-    for (const auto &charge : owner.getCharges1())
+    const auto charges1 = owner.getCharges1();
+
+    if (not charges1.isEmpty() and charges1.count() != owner.getCharges().count())
+        throw SireError::incompatible_error(QObject::tr(
+                                                "The QM engine has %1 charges for the perturbed end state, "
+                                                "but %2 for the reference state.")
+                                                .arg(charges1.count())
+                                                .arg(owner.getCharges().count()),
+                                            CODELOC);
+
+    for (const auto &charge : charges1)
         spec.charges1.push_back(charge);
 
     spec.gather_mm = not owner.getIsMechanical() or not owner.getLinkAtoms().get<0>().isEmpty();
