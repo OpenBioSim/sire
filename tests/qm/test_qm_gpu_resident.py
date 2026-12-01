@@ -201,8 +201,20 @@ def test_gpu_resident_matches_host(ala_mols, electrostatic, cuda_graph):
 def test_gpu_resident_link_atoms(electrostatic):
     """Link atoms and the charge-shift scheme match the host callback."""
     mols = sr.load_test_files("sulfur_link_atom.prm7", "sulfur_link_atom.rst7")
-    qm_atoms = mols[0]["atomnum 3933:3936,2075:2081,589:617,621:625"].atoms()
-    _compare(mols, qm_atoms, electrostatic)
+
+    # The residues around the QM region, which contain all of the link atoms,
+    # and the nearby waters.
+    system = sr.system.System()
+    system.add(mols[0]["residx 38:41 or residx 134:137"].extract())
+    system.add(
+        mols[
+            "water and (molecules within 10 A of (molidx 0 and (residx 39 or residx 135)))"
+        ]
+    )
+    system.set_space(mols.space())
+
+    qm_atoms = system[0]["atomnum 3933:3936,2075:2081,589:617,621:625"].atoms()
+    _compare(system, qm_atoms, electrostatic)
 
 
 def test_gpu_resident_requires_flag_types(ala_mols):
