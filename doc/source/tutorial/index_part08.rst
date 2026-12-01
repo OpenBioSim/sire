@@ -19,3 +19,4 @@ QM/MM simulations using ``sire``.
    part08/02_emle
    part08/03_adp_pmf
    part08/04_diels_alder
+   part08/05_ml_fep

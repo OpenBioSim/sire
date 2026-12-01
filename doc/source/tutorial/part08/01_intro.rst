@@ -145,7 +145,8 @@ graph, which requires a callback that doesn't synchronise with the host. For
 the best performance, set the ``SIRE_SHARED_CUDA_CONTEXT`` environment variable
 before importing ``sire``, so that ``OpenMM`` shares ``PyTorch``'s CUDA context.
 See the `next section <02_emle.html#gpu-resident-simulations>`_ for an example
-using ``emle-engine``.
+using ``emle-engine``, and `Alchemical free energies with ML <05_ml_fep.html>`_
+for alchemical free energy simulations with an ML potential.
 
 Running a QM/MM simulation
 --------------------------
