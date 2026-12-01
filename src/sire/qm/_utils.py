@@ -820,9 +820,12 @@ def _create_end_state_mol(mol, map):
     Internal helper function to remove the MM intramolecular terms that an ML
     model replaces in each end state of a perturbable molecule.
 
-    In each end state, the bonded terms between atoms that are all real in that
-    state are removed, as are the non-bonded interactions between them. Terms
-    that involve a ghost atom are kept, since they hold the ghost atoms in place.
+    In each end state, the angle and torsion terms between atoms that are all
+    real in that state are removed, as are the non-bonded interactions between
+    them. Terms that involve a ghost atom are kept, since they hold the ghost
+    atoms in place. The bond terms are kept, so that they can be constrained,
+    and the OpenMM conversion gives those between real atoms no energy when the
+    QM engine interpolates between end states.
 
     Parameters
     ----------
@@ -854,7 +857,6 @@ def _create_end_state_mol(mol, map):
         ]
 
         for prop, num_atoms in (
-            ("bond", 2),
             ("angle", 3),
             ("dihedral", 4),
             ("improper", 4),

@@ -190,6 +190,12 @@ namespace SireOpenMM
         /** The atoms that are missing any internal parameters */
         QSet<qint32> unbonded_atoms;
 
+        /** Whether each atom is a real QM atom of an end-states QM engine in
+         *  this end state, whose bonds get their energy from the QM force.
+         *  Empty if there is no such engine.
+         */
+        QVector<bool> ml_real_atoms;
+
         /** Alpha values for all of the atoms. This is equal to zero for
          *  non-ghost atoms, and one for ghost atoms
          */

@@ -6,7 +6,7 @@ from sire.base import create_map
 from sire.legacy.Mol import AtomIdx
 from sire.qm._utils import _create_end_state_mol
 
-_TERMS = (("bond", 2), ("angle", 3), ("dihedral", 4), ("improper", 4))
+_TERMS = (("angle", 3), ("dihedral", 4), ("improper", 4))
 
 
 def _is_real(mol, state):
@@ -36,8 +36,8 @@ def _end_state(mol, state):
 @pytest.mark.parametrize("fixture", ["merged_ethane_methanol", "merged_zan_ose"])
 def test_end_state_terms(fixture, request):
     """
-    Make sure that only the MM intramolecular terms between real atoms are
-    removed from each end state.
+    Make sure that only the MM angle, torsion and non-bonded terms between
+    real atoms are removed from each end state, and that the bonds are kept.
     """
 
     mol = request.getfixturevalue(fixture)[0]
@@ -46,6 +46,11 @@ def test_end_state_terms(fixture, request):
 
     for state in ("0", "1"):
         is_real = _is_real(mol, state)
+
+        assert (
+            new_mol.property(f"bond{state}").num_functions()
+            == mol.property(f"bond{state}").num_functions()
+        )
 
         for prop, num_atoms in _TERMS:
             old = [
@@ -164,8 +169,8 @@ def test_end_states_engine(merged_ethane_methanol):
     mol = qm_mols[0]
 
     # Ethane has no ghost atoms in the reference state.
-    assert mol.property("bond0").num_functions() == 0
-    assert mol.property("bond1").num_functions() > 0
+    assert mol.property("angle0").num_functions() == 0
+    assert mol.property("angle1").num_functions() > 0
     assert mol.has_property("coordinates")
 
 
@@ -246,25 +251,3 @@ def test_embedding_stages_charges(merged_ethane_methanol, openmm_platform):
             for i in real
         ]
         assert charges == pytest.approx(expected, abs=1e-6)
-
-
-def test_end_state_energy_no_ghosts(merged_ethane_methanol, openmm_platform):
-    """
-    Make sure that no MM intramolecular energy is left in an end state
-    without ghost atoms.
-    """
-
-    mol = sr.morph.link_to_reference(merged_ethane_methanol[0])
-    mol = _create_end_state_mol(mol, create_map({}))
-
-    m = {
-        "platform": openmm_platform,
-        "constraint": "none",
-        "cutoff_type": "none",
-        "space": sr.vol.Cartesian(),
-    }
-
-    omm = sr.convert.to(mol, "openmm", map=m)
-    omm.set_lambda(0.0)
-
-    assert omm.get_energy().value() == pytest.approx(0.0, abs=1e-6)

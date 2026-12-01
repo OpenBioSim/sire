@@ -99,6 +99,19 @@ namespace SireOpenMM
         //! Create a QM force object.
         virtual QMForce *createForce() const = 0;
 
+        //! Get the indices of the QM atoms.
+        virtual QVector<int> getAtoms() const
+        {
+            return QVector<int>();
+        }
+
+        //! Get whether the engine interpolates between the ML energies of two
+        //! end states, rather than between MM and ML.
+        virtual bool getIsEndStates() const
+        {
+            return false;
+        }
+
         //! Get a null QM engine.
         static const NullQMEngine &null();
     };

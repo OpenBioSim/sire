@@ -749,18 +749,156 @@ def test_gpu_resident_end_states_ani2x(merged_ethane_methanol, lam):
 
 
 @pytest.mark.skipif(not has_torchani, reason="Requires torchani")
-def test_gpu_resident_end_states_ani2x_dynamics(merged_ethane_methanol):
-    """Dynamics with ANI-2x end states at an intermediate lambda stays finite."""
-    _, d = _end_states_dynamics(
-        merged_ethane_methanol.clone(), _ani2x_callback(_ani2x()), 0.5
+def _end_states_system(name, request):
+    """An RBFE merged molecule, or a decoupled molecule for ABFE, in water."""
+    if name == "decoupled_benzene":
+        mols = sr.load_test_files("benzene.prm7", "benzene.rst")
+        mols.update(sr.morph.decouple(mols[0], as_new_molecule=False))
+        return mols
+
+    return request.getfixturevalue(name).clone()
+
+
+def _no_qm(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+    return 0.0 * xyz_qm.sum(dim=(-2, -1))
+
+
+def test_gpu_resident_end_states_no_mm_energy(merged_ethane_methanol):
+    """
+    No MM intramolecular energy is left in an end state without ghost atoms.
+    """
+    mols = merged_ethane_methanol.clone()
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0],
+        _no_qm,
+        mechanical_embedding=True,
+        gpu_resident=True,
+        interpolate="end_states",
     )
 
-    d.run("0.1 ps", energy_frequency="0.01 ps", frame_frequency=0)
+    omm = sr.convert.to(
+        qm_mols[0],
+        "openmm",
+        map={
+            "platform": "cuda",
+            "precision": "mixed",
+            "constraint": "none",
+            "cutoff_type": "none",
+            "space": sr.vol.Cartesian(),
+            "qm_engine": engine,
+        },
+    )
+    omm.set_lambda(0.0)
 
-    nrg, forces, _ = _state(d)
+    assert omm.get_energy().value() == pytest.approx(0.0, abs=1e-6)
+
+
+@pytest.mark.parametrize("name", ["merged_ethane_methanol", "decoupled_benzene"])
+@pytest.mark.parametrize(
+    "constraint, perturbable_constraint",
+    [("h_bonds", "h_bonds_not_heavy_perturbed"), ("none", "none")],
+)
+def test_gpu_resident_end_states_constraints(
+    name, constraint, perturbable_constraint, request
+):
+    """
+    Only the requested bonds to hydrogen of an end-state molecule are
+    constrained, so that it isn't held rigid.
+    """
+    mols = _end_states_system(name, request)
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0],
+        _no_qm,
+        mechanical_embedding=True,
+        gpu_resident=True,
+        interpolate="end_states",
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1 fs",
+        constraint=constraint,
+        perturbable_constraint=perturbable_constraint,
+        qm_engine=engine,
+        platform="cuda",
+    )
+
+    mol = qm_mols[0]
+    n = mol.num_atoms()
+
+    system = d.context().getSystem()
+    constrained = {
+        tuple(sorted(system.getConstraintParameters(i)[:2]))
+        for i in range(system.getNumConstraints())
+    }
+    constrained = {pair for pair in constrained if pair[1] < n}
+
+    expected = set()
+
+    if constraint != "none":
+        for bond in mol.bonds():
+            pair = tuple(
+                sorted((bond.atom0().index().value(), bond.atom1().index().value()))
+            )
+            if any(
+                mol.atoms()[i].property(f"element{state}").num_protons() == 1
+                for i in pair
+                for state in ("0", "1")
+            ):
+                expected.add(pair)
+
+        assert len(expected) > 0
+
+    assert constrained == expected
+
+
+@pytest.mark.skipif(not has_torchani, reason="Requires torchani")
+@pytest.mark.parametrize("name", ["merged_ethane_methanol", "decoupled_benzene"])
+def test_gpu_resident_end_states_ani2x_dynamics(name, request):
+    """
+    Dynamics with ANI-2x end states, using SOMD2's default constraints and
+    timestep with hydrogen mass repartitioning, stays finite and the molecule
+    isn't held rigid.
+    """
+    mols = sr.morph.repartition_hydrogen_masses(
+        _end_states_system(name, request), mass_factor=1.5
+    )
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0],
+        _ani2x_callback(_ani2x()),
+        mechanical_embedding=True,
+        gpu_resident=True,
+        interpolate="end_states",
+    )
+
+    d = qm_mols.dynamics(
+        timestep="4 fs",
+        temperature="298 K",
+        constraint="h_bonds",
+        perturbable_constraint="h_bonds_not_heavy_perturbed",
+        qm_engine=engine,
+        platform="cuda",
+        precision="mixed",
+        lambda_value=0.5,
+    )
+    d.minimise()
+
+    _, _, xyz0 = _state(d)
+    d.run("1 ps", energy_frequency="0.1 ps", frame_frequency=0)
+    nrg, forces, xyz1 = _state(d)
 
     assert np.isfinite(nrg)
     assert np.isfinite(forces).all()
+
+    # The first two atoms are bonded heavy atoms, so their bond isn't constrained.
+    r0 = np.linalg.norm(xyz0[0] - xyz0[1])
+    r1 = np.linalg.norm(xyz1[0] - xyz1[1])
+    assert abs(r1 - r0) > 1e-3
 
 
 def test_gpu_resident_make_whole(ala_mols):
