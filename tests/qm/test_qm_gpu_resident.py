@@ -995,10 +995,20 @@ def test_gpu_resident_end_states_ani2x_dynamics(name, request):
     assert np.isfinite(nrg)
     assert np.isfinite(forces).all()
 
-    # The first two atoms are bonded heavy atoms, so their bond isn't constrained.
-    r0 = np.linalg.norm(xyz0[0] - xyz0[1])
-    r1 = np.linalg.norm(xyz1[0] - xyz1[1])
-    assert abs(r1 - r0) > 1e-3
+    # The distances between the molecule's atoms, other than the constrained
+    # bonds to hydrogen, change.
+    n = qm_mols[0].num_atoms()
+    system = d.context().getSystem()
+    constrained = {
+        tuple(sorted(system.getConstraintParameters(i)[:2]))
+        for i in range(system.getNumConstraints())
+    }
+    pairs = [
+        (i, j) for i in range(n) for j in range(i + 1, n) if (i, j) not in constrained
+    ]
+    r0 = np.array([np.linalg.norm(xyz0[i] - xyz0[j]) for i, j in pairs])
+    r1 = np.array([np.linalg.norm(xyz1[i] - xyz1[j]) for i, j in pairs])
+    assert np.abs(r1 - r0).max() > 1e-3
 
 
 def test_gpu_resident_make_whole(ala_mols):
