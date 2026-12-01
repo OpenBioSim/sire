@@ -974,10 +974,14 @@ double TorchQMForceImpl::computeForce(
     // dE_dq is in Hartree/e and ds/dr in 1/Angstrom, so convert to kJ/mol/nm.
     if (dE_dq.defined())
     {
+        const auto dE_dq_double = dE_dq.to(torch::kFloat64).contiguous();
+        const double *dE_dq_data = dE_dq_double.data_ptr<double>();
+        const int num_dE_dq = dE_dq_double.numel();
+
         addQMGroupSwitchingForces(
             selection,
             [&](int j)
-            { return j < dE_dq.size(0) ? dE_dq[j].item<double>() : 0.0; },
+            { return j < num_dE_dq ? dE_dq_data[j] : 0.0; },
             switch_deriv, space, HARTREE_TO_KJ_MOL * 10.0, lambda, link_qm1_idxs, link_mm1_idxs,
             link_scales, forces);
     }
