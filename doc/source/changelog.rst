@@ -297,8 +297,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   now passed to the context rather than set as defaults on the platform, which is
   shared by the whole process.
 
-* ``sire.qm.create_engine`` now raises an error if the QM atoms are in a perturbable
-  molecule, which it previously corrupted when setting up the QM/MM interpolation.
+* ``sire.qm.create_engine`` and ``sire.qm.emle`` now raise an error if the QM atoms are
+  in a perturbable molecule, which they previously corrupted when setting up the QM/MM
+  interpolation.
 
 * Added ``interpolate="end_states"`` to ``sire.qm.create_engine`` for alchemical free
   energy calculations with an ML intramolecular potential. The energy of a perturbable

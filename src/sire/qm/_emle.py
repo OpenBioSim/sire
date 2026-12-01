@@ -295,6 +295,17 @@ def emle(
             raise TypeError("'map' must be of type 'dict'")
     map = _create_map(map)
 
+    if interpolate == "mm_ml":
+        for mol in qm_atoms.molecules():
+            if mol.has_property(map["is_perturbable"]):
+                raise ValueError(
+                    "'qm_atoms' can't be in a perturbable molecule with "
+                    "'interpolate=\"mm_ml\"', since the QM/MM interpolation is "
+                    "set up with a perturbable molecule. Use "
+                    "'interpolate=\"end_states\"' to interpolate between the ML "
+                    "energies of its end states."
+                )
+
     if gpu_resident:
         if not has_model or isinstance(calculator, _EMLECalculator):
             raise ValueError(

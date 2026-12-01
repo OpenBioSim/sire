@@ -522,6 +522,18 @@ def test_create_engine_perturbable(merged_ethane_methanol):
         sr.qm.create_engine(mols, mols[0], callback, callback=None)
 
 
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_emle_perturbable(merged_ethane_methanol):
+    """
+    Make sure that an EMLE engine can't be created for a perturbable molecule.
+    """
+
+    mols = merged_ethane_methanol.clone()
+
+    with pytest.raises(ValueError, match="perturbable"):
+        sr.qm.emle(mols, mols[0], EMLECalculator(device="cpu"))
+
+
 def test_qm_force_cleared_outside_cutoff(ala_mols):
     """
     Make sure that an MM atom leaving the QM cutoff doesn't keep its previous
