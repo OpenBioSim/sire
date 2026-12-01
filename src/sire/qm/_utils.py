@@ -815,6 +815,83 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
     return qm_mols
 
 
+def _create_end_state_mol(mol, map):
+    """
+    Internal helper function to remove the MM intramolecular terms that an ML
+    model replaces in each end state of a perturbable molecule.
+
+    In each end state, the bonded terms between atoms that are all real in that
+    state are removed, as are the non-bonded interactions between them. Terms
+    that involve a ghost atom are kept, since they hold the ghost atoms in place.
+
+    Parameters
+    ----------
+
+    mol: sire.mol.Molecule
+        The perturbable molecule.
+
+    map: sire.legacy.Base.PropertyMap
+        The property map for the system.
+
+    Returns
+    -------
+
+    mol: sire.mol.Molecule
+        The updated molecule.
+    """
+
+    from ..legacy import Mol as _Mol
+    from ..legacy import MM as _MM
+
+    info = mol.info()
+    edit_mol = mol.edit()
+
+    for state in ("0", "1"):
+        # A ghost atom has the dummy element in the end state.
+        is_real = [
+            atom.property(map["element" + state]).num_protons() > 0
+            for atom in mol.atoms()
+        ]
+
+        for prop, num_atoms in (
+            ("bond", 2),
+            ("angle", 3),
+            ("dihedral", 4),
+            ("improper", 4),
+        ):
+            name = map[prop + state]
+
+            if not mol.has_property(name):
+                continue
+
+            potentials = mol.property(name)
+            kept = type(potentials)(info)
+
+            for potential in potentials.potentials():
+                atoms = [
+                    info.atom_idx(getattr(potential, f"atom{i}")())
+                    for i in range(num_atoms)
+                ]
+
+                if not all(is_real[atom.value()] for atom in atoms):
+                    kept.set(*atoms, potential.function())
+
+            edit_mol = edit_mol.set_property(name.source(), kept).molecule()
+
+        name = map["intrascale" + state]
+        intrascale = mol.property(name)
+
+        real_idxs = [_Mol.AtomIdx(i) for i, real in enumerate(is_real) if real]
+
+        for idx0 in real_idxs:
+            for idx1 in real_idxs:
+                intrascale.set(idx0, idx1, _MM.CLJScaleFactor(0, 0))
+
+        edit_mol = edit_mol.set_property(name.source(), intrascale).molecule()
+
+    return edit_mol.commit()
+
+
 def _configure_engine(engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_lengths, map):
     """
     Internal helper function to configure a QM engine ready for dynamics.
