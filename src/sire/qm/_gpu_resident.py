@@ -1,4 +1,4 @@
-__all__ = ["GpuResidentCallback", "emle_callback"]
+__all__ = ["GpuResidentCallback", "emle_callback", "emle_end_states_callback"]
 
 _HARTREE_TO_KJ_PER_MOL = 2625.499639479
 
@@ -612,5 +612,67 @@ def emle_callback(model, cutoff, switch_width):
             -10.0 * _HARTREE_TO_KJ_PER_MOL * grad_qm.double(),
             -10.0 * _HARTREE_TO_KJ_PER_MOL * grad_mm.double(),
         )
+
+    return callback
+
+
+def emle_end_states_callback(model, cutoff, switch_width, qm_charges):
+    """
+    Return a GPU-resident end-states callback that evaluates an EMLE model for
+    both end states of a perturbable molecule as a batch, with the given total
+    charge of each end state. It returns the in vacuo, static and induced
+    energies of each end state in kJ/mol, with shape (3, 2).
+    """
+    import torch
+    from emle.models import preprocess
+
+    param = next(model.parameters(), None)
+    dtype = param.dtype if param is not None else torch.float32
+
+    use_switch = switch_width > 0.0
+    if not use_switch:
+        switch_width = 1.0
+
+    # Created on the first call, outside any CUDA graph capture.
+    qm_charge = {}
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        device = xyz_qm.device
+        if device not in qm_charge:
+            qm_charge[device] = torch.tensor(
+                qm_charges, dtype=torch.int64, device=device
+            )
+
+        # EMLE marks padding atoms with -1.
+        numbers = torch.where(numbers > 0, numbers, -1)
+        xyz_qm = xyz_qm.to(dtype)
+        xyz_mm = xyz_mm.to(dtype)
+        charges_mm = charges_mm.to(dtype)
+        cell = None if cell is None else cell.to(dtype)
+
+        if xyz_mm.shape[1] > 0:
+            xyz_qm, xyz_mm, charges_mm = preprocess(
+                numbers,
+                charges_mm,
+                xyz_qm,
+                xyz_mm,
+                cell,
+                cutoff,
+                switch_width=switch_width,
+                use_switching_function=use_switch,
+            )
+
+        energies = model(
+            numbers,
+            charges_mm,
+            xyz_qm,
+            xyz_mm,
+            cell=cell,
+            qm_charge=qm_charge[device],
+            preprocess=False,
+            use_switching_function=False,
+        )
+
+        return _HARTREE_TO_KJ_PER_MOL * energies
 
     return callback

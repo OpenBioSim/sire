@@ -919,3 +919,131 @@ def test_gpu_resident_emle_engine(ala_mols):
 
     assert np.isfinite(energies[1])
     assert energies[1] == pytest.approx(energies[0], abs=1e-2)
+
+
+@pytest.mark.parametrize("lam", [0.0, 0.5, 1.0])
+def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam):
+    """
+    The ANI2xEMLE end-state energy and forces match the model evaluated on the
+    real atoms of each end state, with its total charge, relative to its
+    isolated atoms.
+    """
+    emle_models = pytest.importorskip("emle.models")
+    if not hasattr(emle_models, "preprocess"):
+        pytest.skip("emle-engine doesn't provide emle.models.preprocess")
+
+    from openmm import unit
+
+    model = emle_models.ANI2xEMLE(device=torch.device("cuda"), dtype=torch.float64)
+
+    def no_qm(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return 0.0 * xyz_qm.sum(dim=(-2, -1))
+
+    _, d0 = _end_states_dynamics(
+        merged_ethane_methanol.clone(), no_qm, lam, electrostatic=True
+    )
+
+    mols = merged_ethane_methanol.clone()
+    qm_mols, engine = sr.qm.emle(
+        mols, mols[0], model, gpu_resident=True, interpolate="end_states"
+    )
+    d1 = qm_mols.dynamics(
+        timestep="1 fs",
+        constraint="none",
+        qm_engine=engine,
+        platform="cuda",
+        precision="mixed",
+        temperature="298 K",
+        lambda_value=lam,
+    )
+
+    nrg0, forces0, xyz = _state(d0)
+    nrg1, forces1, _ = _state(d1)
+
+    mol = qm_mols[0]
+    n = mol.num_atoms()
+
+    device = torch.device("cuda")
+    charges_mm = torch.tensor(
+        [atom.charge().value() for atom in qm_mols.atoms()][n:],
+        dtype=torch.float64,
+        device=device,
+    ).unsqueeze(0)
+    cell = torch.tensor(
+        np.asarray(
+            d1.context()
+            .getState()
+            .getPeriodicBoxVectors(asNumpy=True)
+            .value_in_unit(unit.angstrom)
+        ),
+        dtype=torch.float64,
+        device=device,
+    )
+    xyz_mm = torch.tensor(xyz[n:], dtype=torch.float64, device=device)
+    xyz_mm.requires_grad_(True)
+
+    expected_nrg = 0.0
+    expected_forces = np.zeros_like(forces1)
+
+    for state, weight in (("0", 1.0 - lam), ("1", lam)):
+        numbers = [
+            atom.property(f"element{state}").num_protons() for atom in mol.atoms()
+        ]
+        real = [i for i, number in enumerate(numbers) if number > 0]
+        charge = round(
+            sum(atom.property(f"charge{state}").value() for atom in mol.atoms())
+        )
+
+        z = torch.tensor([[numbers[i] for i in real]], device=device)
+        xyz_qm = torch.tensor(xyz[real], dtype=torch.float64, device=device)
+        xyz_qm.requires_grad_(True)
+
+        qm, mm, q = emle_models.preprocess(
+            z,
+            charges_mm,
+            xyz_qm.unsqueeze(0),
+            xyz_mm.unsqueeze(0),
+            cell,
+            7.5,
+            switch_width=0.2,
+            use_switching_function=True,
+        )
+        nrg = (
+            HARTREE_TO_KJ_PER_MOL
+            * model(
+                z,
+                q,
+                qm,
+                mm,
+                cell=cell,
+                qm_charge=charge,
+                preprocess=False,
+                use_switching_function=False,
+            ).sum()
+        )
+        grad_qm, grad_mm = torch.autograd.grad(nrg, [xyz_qm, xyz_mm])
+
+        empty_q = torch.zeros((1, 0), dtype=torch.float64, device=device)
+        empty_xyz = torch.zeros((1, 0, 3), dtype=torch.float64, device=device)
+        origin = torch.zeros((1, 1, 3), dtype=torch.float64, device=device)
+        reference = sum(
+            HARTREE_TO_KJ_PER_MOL
+            * model(
+                torch.tensor([[numbers[i]]], device=device),
+                empty_q,
+                origin,
+                empty_xyz,
+                cell=cell,
+            )[0].item()
+            for i in real
+        )
+
+        expected_nrg += weight * (nrg.item() - reference)
+        expected_forces[real] -= weight * 10.0 * grad_qm.cpu().numpy()
+        expected_forces[n:] -= weight * 10.0 * grad_mm.cpu().numpy()
+
+    # The embedding acts on the MM atoms.
+    assert np.abs(expected_forces[n:]).max() > 1.0
+
+    assert nrg1 - nrg0 == pytest.approx(expected_nrg, abs=1e-2)
+    assert np.abs((forces1 - forces0) - expected_forces).max() < 1e-2

@@ -113,6 +113,7 @@ def emle(
     switch_width=0.2,
     gpu_resident=False,
     cuda_graph=False,
+    interpolate="mm_ml",
     map=None,
 ):
     """
@@ -175,6 +176,14 @@ def emle(
         speed-up is largest when OpenMM shares PyTorch's CUDA context, i.e.
         with SIRE_SHARED_CUDA_CONTEXT=1 set before importing Sire.
 
+    interpolate : str, optional, default="mm_ml"
+        How the QM energy is interpolated with lambda, as for
+        sire.qm.create_engine. With "end_states", 'qm_atoms' must be a whole
+        perturbable molecule and 'gpu_resident' is required. The model is
+        evaluated for both end states as a batch, with the total charge of
+        each end state, and its in vacuo and EMLE energies are weighted by
+        the 'ml' and 'embed' levers of the 'qmff' force.
+
     Returns
     -------
 
@@ -211,6 +220,12 @@ def emle(
 
     if not isinstance(cuda_graph, bool):
         raise TypeError("'cuda_graph' must be of type 'bool'")
+
+    if interpolate not in ("mm_ml", "end_states"):
+        raise ValueError("'interpolate' must be 'mm_ml' or 'end_states'")
+
+    if interpolate == "end_states" and not gpu_resident:
+        raise ValueError("'interpolate=\"end_states\"' requires 'gpu_resident'")
 
     user_map = map
 
@@ -296,27 +311,52 @@ def emle(
             )
 
         from . import create_engine
-        from ._gpu_resident import emle_callback
+        from ._gpu_resident import emle_callback, emle_end_states_callback
+
+        is_end_states = interpolate == "end_states"
+
+        # The element and charge properties of each end state, or of the QM atoms.
+        states = ("0", "1") if is_end_states else ("",)
 
         # Only evaluate the networks of the QM elements, plus hydrogen for link atoms.
         if hasattr(calculator, "set_species"):
-            from ..mol import selection_to_atoms as _selection_to_atoms
-
             species = {1} | {
-                atom.property(map["element"]).num_protons()
-                for atom in _selection_to_atoms(mols, qm_atoms)
+                atom.property(map["element" + state]).num_protons()
+                for atom in qm_atoms
+                for state in states
             }
+            species.discard(0)
             if calculator.species is not None:
                 species |= set(calculator.species)
             if calculator.species is None or species != set(calculator.species):
                 calculator.set_species(sorted(species))
 
+        cutoff_angstrom = cutoff.to(_angstrom)
+        width = switch_width if use_switch else 0.0
+
+        if is_end_states:
+            qm_charges = []
+            for state in states:
+                charge = sum(
+                    atom.property(map["charge" + state]).value() for atom in qm_atoms
+                )
+                if abs(charge - round(charge)) > 1e-2:
+                    raise ValueError(
+                        f"The charge of end state {state} of the QM region "
+                        f"({charge:.4f} e) isn't an integer."
+                    )
+                qm_charges.append(round(charge))
+
+            callback = emle_end_states_callback(
+                calculator, cutoff_angstrom, width, qm_charges
+            )
+        else:
+            callback = emle_callback(calculator, cutoff_angstrom, width)
+
         return create_engine(
             mols,
             qm_atoms,
-            emle_callback(
-                calculator, cutoff.to(_angstrom), switch_width if use_switch else 0.0
-            ),
+            callback,
             cutoff=cutoff,
             neighbour_list_frequency=neighbour_list_frequency,
             mechanical_embedding=False,
@@ -324,6 +364,7 @@ def emle(
             switch_width=switch_width,
             gpu_resident=True,
             cuda_graph=cuda_graph,
+            interpolate=interpolate,
             map=user_map,
             _engine_class=EMLEEngine,
         )
