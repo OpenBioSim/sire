@@ -300,6 +300,14 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * ``sire.qm.create_engine`` now raises an error if the QM atoms are in a perturbable
   molecule, which it previously corrupted when setting up the QM/MM interpolation.
 
+* Added ``interpolate="end_states"`` to ``sire.qm.create_engine`` for alchemical free
+  energy calculations with an ML intramolecular potential. The energy of a perturbable
+  molecule is interpolated between the ML energies of its two end states, evaluated as
+  one batch by a GPU-resident callback, and the MM intramolecular terms between real
+  atoms are removed in each end state. The QM force is now controlled by the ``ml`` and
+  ``embed`` levers of the ``qmff`` force, and equations set for all ``qmff`` levers
+  apply to both.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

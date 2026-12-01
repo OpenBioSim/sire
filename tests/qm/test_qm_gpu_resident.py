@@ -349,6 +349,110 @@ def test_gpu_resident_end_states_scale(ala_mols, is_end_states, scale):
     assert nrg1 - nrg0 == pytest.approx(100.0 * scale, abs=1e-2)
 
 
+def _end_state_energy(numbers, xyz):
+    """A pair energy for each end state, in which ghost atoms (Z = 0) don't contribute."""
+    z = numbers.to(xyz.dtype)
+    d2 = ((xyz.unsqueeze(-2) - xyz.unsqueeze(-3)) ** 2).sum(dim=-1)
+    return 1e-3 * (z.unsqueeze(-1) * z.unsqueeze(-2) * d2).sum(dim=(-2, -1))
+
+
+def _end_states_dynamics(mols, callback, lam, cuda_graph=False):
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0],
+        callback,
+        mechanical_embedding=True,
+        gpu_resident=True,
+        cuda_graph=cuda_graph,
+        interpolate="end_states",
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1 fs",
+        constraint="none",
+        qm_engine=engine,
+        platform="cuda",
+        lambda_value=lam,
+    )
+
+    return qm_mols, d
+
+
+def _state(d):
+    from openmm import unit
+
+    state = d.context().getState(getEnergy=True, getForces=True, getPositions=True)
+
+    return (
+        state.getPotentialEnergy().value_in_unit(unit.kilojoule_per_mole),
+        np.asarray(
+            state.getForces(asNumpy=True).value_in_unit(
+                unit.kilojoule_per_mole / unit.nanometer
+            )
+        ),
+        np.asarray(state.getPositions(asNumpy=True).value_in_unit(unit.angstrom)),
+    )
+
+
+@pytest.mark.parametrize("lam", [0.0, 0.3, 1.0])
+def test_gpu_resident_end_states(merged_ethane_methanol, lam):
+    """The energy and forces interpolate between the ML energies of the end states."""
+    k = [0.0]
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return k[0] * _end_state_energy(numbers, xyz_qm)
+
+    qm_mols, d = _end_states_dynamics(merged_ethane_methanol.clone(), callback, lam)
+
+    nrg0, forces0, xyz = _state(d)
+    k[0] = 1.0
+    nrg1, forces1, _ = _state(d)
+
+    mol = qm_mols[0]
+    n = mol.num_atoms()
+
+    numbers = torch.tensor(
+        [
+            [atom.property(f"element{state}").num_protons() for atom in mol.atoms()]
+            for state in ("0", "1")
+        ]
+    )
+    xyz_qm = torch.tensor(xyz[:n], dtype=torch.float64).requires_grad_(True)
+    energies = _end_state_energy(numbers, torch.stack((xyz_qm, xyz_qm)))
+    expected = (1.0 - lam) * energies[0] + lam * energies[1]
+    (grad,) = torch.autograd.grad(expected, [xyz_qm])
+
+    assert nrg1 - nrg0 == pytest.approx(expected.item(), abs=1e-3)
+    assert np.abs((forces1 - forces0)[:n] + 10.0 * grad.numpy()).max() < 1e-2
+    assert np.abs((forces1 - forces0)[n:]).max() < 1e-2
+
+
+def test_gpu_resident_end_states_graph(merged_ethane_methanol):
+    """A captured CUDA graph uses the current lambda."""
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return _end_state_energy(numbers, xyz_qm)
+
+    nrgs = {}
+
+    for cuda_graph in (False, True):
+        _, d = _end_states_dynamics(
+            merged_ethane_methanol.clone(), callback, 0.0, cuda_graph=cuda_graph
+        )
+
+        for lam in (0.0, 0.5, 1.0):
+            d.set_lambda(lam)
+
+            # Evaluate several times so that a CUDA graph is captured and replayed.
+            for _ in range(5):
+                nrg, _, _ = _state(d)
+
+            nrgs[(cuda_graph, lam)] = nrg
+
+    for lam in (0.0, 0.5, 1.0):
+        assert nrgs[(True, lam)] == pytest.approx(nrgs[(False, lam)], abs=1e-3)
+
+
 def test_gpu_resident_make_whole(ala_mols):
     """A QM region split across the box by OpenMM is passed to the callback whole."""
     mols = ala_mols.clone()

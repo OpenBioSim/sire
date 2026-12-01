@@ -74,6 +74,15 @@ class GpuResidentCallback:
         self._check_box = False
         self._states = {}
         self._stream = None
+        self._end_state_numbers = None
+
+    def configure_end_states(self, numbers0, numbers1):
+        """
+        Evaluate the callback for both end states of a perturbable molecule in
+        one batch, with these atomic numbers (zero for ghost atoms).
+        """
+        self._end_state_numbers = [list(numbers0), list(numbers1)]
+        self._states = {}
 
     def configure(self, engine, mm1_to_qm, mm1_to_mm2, scale_factors):
         """Store the QM region from the engine, and the link atom information."""
@@ -211,6 +220,9 @@ class GpuResidentCallback:
             charges.index_add_(0, links["pair_mm2"], frac)
             self._charges_ext = torch.cat([charges, -frac, frac])
 
+        if self._end_state_numbers is not None:
+            numbers = self._end_state_numbers
+
         self._numbers_tensor = torch.tensor(numbers, dtype=torch.int64, device=device)
 
         # Each virtual point charge takes the group of its link.
@@ -301,7 +313,21 @@ class GpuResidentCallback:
         empty_xyz = self._xyz_mm[:0]
         empty_q = self._charges_mm[:0]
 
-        if self._links is None:
+        if self._end_state_numbers is not None:
+            xyz_qm = self._xyz_qm.detach().requires_grad_(True)
+            energies = self._func(
+                self._numbers_tensor,
+                empty_q,
+                torch.stack((xyz_qm, xyz_qm)),
+                empty_xyz,
+                self._cell,
+            ).double()
+            lam = self._weights[0]
+            nrg = (1.0 - lam) * energies[0] + lam * energies[1]
+            (grad,) = torch.autograd.grad(nrg, [xyz_qm])
+            self._forces_qm.copy_(-10.0 * grad)
+            nrg = nrg.detach()
+        elif self._links is None:
             xyz_mm = empty_xyz if self._is_mechanical else self._xyz_mm
             charges = empty_q if self._is_mechanical else self._charges_mm
             nrg, f_qm, f_mm = self._call(

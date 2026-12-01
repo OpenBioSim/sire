@@ -98,6 +98,78 @@ def test_end_state_energy(fixture, request, openmm_platform):
         assert omm.get_energy().value() == pytest.approx(nrg.value(), abs=1e-3)
 
 
+def _callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+    return 0.0 * xyz_qm.sum(dim=(1, 2))
+
+
+@pytest.mark.parametrize(
+    "kwargs, match",
+    [
+        ({"interpolate": "ml"}, "'interpolate' must be"),
+        ({"interpolate": "end_states", "mechanical_embedding": True}, "gpu_resident"),
+        ({"interpolate": "end_states", "gpu_resident": True}, "mechanical_embedding"),
+    ],
+)
+def test_end_states_options(merged_ethane_methanol, kwargs, match):
+    """Make sure that the end-states options are validated."""
+
+    mols = merged_ethane_methanol.clone()
+
+    with pytest.raises(ValueError, match=match):
+        sr.qm.create_engine(mols, mols[0], _callback, **kwargs)
+
+
+def test_end_states_whole_perturbable_molecule(merged_ethane_methanol, ala_mols):
+    """
+    Make sure that the end-states QM region must be a whole perturbable
+    molecule.
+    """
+
+    kwargs = {
+        "interpolate": "end_states",
+        "mechanical_embedding": True,
+        "gpu_resident": True,
+    }
+
+    mols = merged_ethane_methanol.clone()
+
+    with pytest.raises(ValueError, match="whole perturbable molecule"):
+        sr.qm.create_engine(mols, mols[0]["atomidx < 4"], _callback, **kwargs)
+
+    mols = ala_mols.clone()
+
+    with pytest.raises(ValueError, match="whole perturbable molecule"):
+        sr.qm.create_engine(mols, mols[0], _callback, **kwargs)
+
+
+def test_end_states_engine(merged_ethane_methanol):
+    """
+    Make sure that an end-states engine is created with the MM intramolecular
+    terms between real atoms removed.
+    """
+
+    mols = merged_ethane_methanol.clone()
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0],
+        _callback,
+        interpolate="end_states",
+        mechanical_embedding=True,
+        gpu_resident=True,
+    )
+
+    assert engine.get_is_end_states()
+    assert list(engine.get_atoms()) == list(range(mols[0].num_atoms()))
+
+    mol = qm_mols[0]
+
+    # Ethane has no ghost atoms in the reference state.
+    assert mol.property("bond0").num_functions() == 0
+    assert mol.property("bond1").num_functions() > 0
+    assert mol.has_property("coordinates")
+
+
 def test_end_state_energy_no_ghosts(merged_ethane_methanol, openmm_platform):
     """
     Make sure that no MM intramolecular energy is left in an end state
