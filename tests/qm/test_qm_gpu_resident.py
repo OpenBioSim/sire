@@ -480,22 +480,24 @@ def _end_state_electrostatic(numbers, charges_mm, xyz_qm, xyz_mm, cell):
     )
 
 
-@pytest.mark.parametrize("embed", [None, 0.25])
+def _embed_schedule(embed):
+    """A morph schedule with a constant 'embed' lever for the 'qmff' force."""
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    schedule.set_equation(stage="morph", force="qmff", lever="embed", equation=embed)
+    return schedule
+
+
+@pytest.mark.parametrize("embed", [None, 0.25, 1.0])
 @pytest.mark.parametrize("lam", [0.0, 0.3, 1.0])
 def test_gpu_resident_end_states_electrostatic(merged_ethane_methanol, lam, embed):
     """
     The energy and forces interpolate between the in vacuo and embedding
-    energies of the end states, with the embedding scaled by the embed lever.
+    energies of the end states, with the embedding scaled by the embed lever,
+    which is off by default.
     """
     from openmm import unit
 
-    schedule = None
-
-    if embed is not None:
-        schedule = sr.cas.LambdaSchedule.standard_morph()
-        schedule.set_equation(
-            stage="morph", force="qmff", lever="embed", equation=embed
-        )
+    schedule = None if embed is None else _embed_schedule(embed)
 
     def no_qm(numbers, charges_mm, xyz_qm, xyz_mm, cell):
         return 0.0 * xyz_qm.sum(dim=(-2, -1))
@@ -550,7 +552,7 @@ def test_gpu_resident_end_states_electrostatic(merged_ethane_methanol, lam, embe
         xyz_mm.expand(2, -1, -1),
         cell,
     )
-    weight = 1.0 if embed is None else embed
+    weight = 0.0 if embed is None else embed
     expected = (1.0 - lam) * (energies[0, 0] + weight * energies[1, 0]) + lam * (
         energies[0, 1] + weight * energies[1, 1]
     )
@@ -570,7 +572,11 @@ def test_gpu_resident_end_states_electrostatic_reuse(merged_ethane_methanol):
         return _end_state_electrostatic(numbers, charges_mm, xyz_qm, xyz_mm, cell)
 
     _, d = _end_states_dynamics(
-        merged_ethane_methanol.clone(), callback, 0.5, electrostatic=True
+        merged_ethane_methanol.clone(),
+        callback,
+        0.5,
+        electrostatic=True,
+        schedule=_embed_schedule(1.0),
     )
 
     _check_reuse(d, calls)
@@ -1086,8 +1092,15 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam, mechanical):
     def no_qm(numbers, charges_mm, xyz_qm, xyz_mm, cell):
         return 0.0 * xyz_qm.sum(dim=(-2, -1))
 
+    # Switch the embedding on throughout.
+    schedule = _embed_schedule(1.0)
+
     _, d0 = _end_states_dynamics(
-        merged_ethane_methanol.clone(), no_qm, lam, electrostatic=not mechanical
+        merged_ethane_methanol.clone(),
+        no_qm,
+        lam,
+        electrostatic=not mechanical,
+        schedule=schedule,
     )
 
     mols = merged_ethane_methanol.clone()
@@ -1107,6 +1120,7 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam, mechanical):
         precision="mixed",
         temperature="298 K",
         lambda_value=lam,
+        schedule=schedule,
     )
 
     nrg0, forces0, xyz = _state(d0)

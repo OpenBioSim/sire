@@ -138,13 +138,15 @@ def create_engine(
         either the in vacuo energies, with shape (2,), or the in vacuo energies
         followed by one or more rows of embedding energies, with shape (K, 2).
         The embedding energies are scaled by the 'embed' lever of the 'qmff'
-        force, which is one by default. It is also called once per element with
-        a single atom at the origin and no MM atoms, and the sum of these energies
-        over each end state's real atoms is subtracted from its energy. This
-        keeps the energy small enough for OpenMM's single precision energy
-        buffer, and only shifts the free energy by a constant that depends on
-        the composition, which cancels between the legs of a free energy cycle.
-        Lambda is set by the 'ml' lever of the 'qmff' force.
+        force. This is zero by default, since the MM charges of the molecule are
+        kept, so use sire.qm.add_embedding_stages to switch the embedding on at
+        the end states in place of the MM charges. The callback is also called
+        once per element with a single atom at the origin and no MM atoms, and
+        the sum of these energies over each end state's real atoms is subtracted
+        from its energy. This keeps the energy small enough for OpenMM's single
+        precision energy buffer, and only shifts the free energy by a constant
+        that depends on the composition, which cancels between the legs of a
+        free energy cycle. Lambda is set by the 'ml' lever of the 'qmff' force.
 
     Returns
     -------

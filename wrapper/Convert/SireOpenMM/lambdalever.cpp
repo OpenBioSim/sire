@@ -1411,9 +1411,10 @@ double LambdaLever::setLambda(OpenMM::Context &context,
     if (qmff != 0)
     {
         double lam = this->lambda_schedule.morph("qmff", "ml", 0.0, 1.0, lambda_value);
-        // The embedding follows the ML energy from MM to ML, but stays on between two ML end states.
-        const double embed0 = qmff->getIsEndStates() ? 1.0 : 0.0;
-        double embed_lam = this->lambda_schedule.morph("qmff", "embed", embed0, 1.0, lambda_value);
+        // The embedding follows the ML energy from MM to ML. Between two ML end states the MM charges
+        // are kept, so it is off unless the schedule switches it on, e.g. with add_embedding_stages.
+        const double embed1 = qmff->getIsEndStates() ? 0.0 : 1.0;
+        double embed_lam = this->lambda_schedule.morph("qmff", "embed", 0.0, embed1, lambda_value);
         last_changed_forces["qmff"] = (lam != last_qmff_lam or embed_lam != last_qmff_embed_lam);
         qmff->setLambda(lam);
         qmff->setEmbedLambda(embed_lam);
