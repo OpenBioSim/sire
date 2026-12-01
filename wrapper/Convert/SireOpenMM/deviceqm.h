@@ -48,6 +48,10 @@ namespace SireOpenMM
         //! The charge of every particle.
         std::vector<double> charges;
 
+        //! The charge of every particle in the perturbed end state, or empty if
+        //! the charges are the same as 'charges'.
+        std::vector<double> charges1;
+
         //! Whether to gather the positions of the non-QM particles, which are
         //! needed for electrostatic embedding and for link atoms.
         bool gather_mm;

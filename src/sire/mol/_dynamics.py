@@ -84,23 +84,6 @@ class DynamicsData:
                 # between the ML energies of two end states, as for an MM simulation.
                 is_end_states = getattr(qm_engine, "get_is_end_states", lambda: False)()
 
-                # The model is passed the MM charges at lambda = 0, so they can't change.
-                if is_end_states and not qm_engine.get_is_mechanical():
-                    qm_atoms = set(qm_engine.get_atoms())
-                    atoms = mols.atoms()
-
-                    for mol in mols.molecules("property is_perturbable"):
-                        if atoms.find(mol.atoms()[0]) in qm_atoms:
-                            continue
-
-                        if mol.property(map["charge0"]) != mol.property(map["charge1"]):
-                            raise ValueError(
-                                "Electrostatic embedding with 'interpolate=\"end_states\"' "
-                                "doesn't support other perturbable molecules whose charges "
-                                "change, e.g. alchemical ions, since the model is passed "
-                                "the MM charges at lambda = 0."
-                            )
-
                 if is_end_states:
                     pass
                 elif map.specified("perturbable_constraint"):

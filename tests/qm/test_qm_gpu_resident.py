@@ -582,6 +582,92 @@ def test_gpu_resident_end_states_electrostatic_reuse(merged_ethane_methanol):
     _check_reuse(d, calls)
 
 
+@pytest.mark.parametrize("lam", [0.0, 1.0])
+def test_gpu_resident_end_states_charges1(merged_ethane_methanol, lam):
+    """
+    The embedding of each end state uses the MM charges of that end state, e.g.
+    of an alchemical ion, rather than those at lambda = 0.
+    """
+    from openmm import unit
+
+    def no_qm(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return 0.0 * xyz_qm.sum(dim=(-2, -1))
+
+    # A water near the ligand that is decoupled in the perturbed state.
+    mols = sr.morph.link_to_reference(merged_ethane_methanol.clone())
+    water = mols["closest 1 waters to molidx 0"].molecules()[0]
+    mols.update(sr.morph.decouple(water, as_new_molecule=False))
+
+    schedule = _embed_schedule(1.0)
+
+    _, d0 = _end_states_dynamics(
+        mols.clone(), no_qm, lam, electrostatic=True, schedule=schedule
+    )
+    qm_mols, d1 = _end_states_dynamics(
+        mols.clone(),
+        _end_state_electrostatic,
+        lam,
+        electrostatic=True,
+        schedule=schedule,
+    )
+
+    nrg0, forces0, xyz = _state(d0)
+    nrg1, forces1, _ = _state(d1)
+
+    mol = qm_mols[0]
+    n = mol.num_atoms()
+
+    numbers = torch.tensor(
+        [
+            [atom.property(f"element{state}").num_protons() for atom in mol.atoms()]
+            for state in ("0", "1")
+        ]
+    )
+
+    def mm_charges(state):
+        charges = []
+        for m in qm_mols.molecules()[1:]:
+            name = f"charge{state}" if m.has_property("is_perturbable") else "charge"
+            charges.extend(atom.property(name).value() for atom in m.atoms())
+        return charges
+
+    charges_mm = torch.tensor([mm_charges("0"), mm_charges("1")], dtype=torch.float64)
+    cell = torch.tensor(
+        np.asarray(
+            d1.context()
+            .getState()
+            .getPeriodicBoxVectors(asNumpy=True)
+            .value_in_unit(unit.angstrom)
+        ),
+        dtype=torch.float64,
+    )
+
+    xyz_qm = torch.tensor(xyz[:n], dtype=torch.float64).requires_grad_(True)
+    xyz_mm = torch.tensor(xyz[n:], dtype=torch.float64).requires_grad_(True)
+
+    def expected_energy(charges):
+        energies = _end_state_electrostatic(
+            numbers,
+            charges,
+            torch.stack((xyz_qm, xyz_qm)),
+            xyz_mm.expand(2, -1, -1),
+            cell,
+        )
+        return (1.0 - lam) * energies[:, 0].sum() + lam * energies[:, 1].sum()
+
+    expected = expected_energy(charges_mm)
+    grad_qm, grad_mm = torch.autograd.grad(expected, [xyz_qm, xyz_mm])
+
+    # The water's charges change the embedding of the perturbed state.
+    if lam == 1.0:
+        reference = expected_energy(charges_mm[0].expand(2, -1))
+        assert abs(expected.item() - reference.item()) > 1e-2
+
+    assert nrg1 - nrg0 == pytest.approx(expected.item(), abs=1e-3)
+    assert np.abs((forces1 - forces0)[:n] + 10.0 * grad_qm.numpy()).max() < 1e-2
+    assert np.abs((forces1 - forces0)[n:] + 10.0 * grad_mm.numpy()).max() < 1e-2
+
+
 def _check_reuse(d, calls):
     """
     Energy-only evaluations with unchanged positions reuse the last energies at

@@ -146,29 +146,6 @@ def test_end_states_whole_perturbable_molecule(merged_ethane_methanol, ala_mols)
         sr.qm.create_engine(mols, mols[0], _callback, **kwargs)
 
 
-def test_end_states_electrostatic_charge_change(merged_ethane_methanol):
-    """
-    Make sure that electrostatic embedding is rejected with another perturbable
-    molecule whose charges change, since the model sees the charges at lambda = 0.
-    """
-
-    mols = merged_ethane_methanol.clone()
-    mols.add(mols[0].edit().renumber().commit())
-    mols = sr.morph.link_to_reference(mols)
-
-    qm_mols, engine = sr.qm.create_engine(
-        mols,
-        mols[0],
-        _callback,
-        interpolate="end_states",
-        mechanical_embedding=False,
-        gpu_resident=True,
-    )
-
-    with pytest.raises(ValueError, match="charges"):
-        qm_mols.dynamics(qm_engine=engine, platform="cpu")
-
-
 def test_end_states_engine(merged_ethane_methanol):
     """
     Make sure that an end-states engine is created with the MM intramolecular
@@ -195,6 +172,45 @@ def test_end_states_engine(merged_ethane_methanol):
     assert mol.property("angle0").num_functions() == 0
     assert mol.property("angle1").num_functions() > 0
     assert mol.has_property("coordinates")
+
+
+def test_end_states_charges1(merged_ethane_methanol):
+    """
+    Make sure that an end-states engine has the MM charges of each end state,
+    including those of other perturbable molecules whose charges change.
+    """
+
+    mols = sr.morph.link_to_reference(merged_ethane_methanol.clone())
+
+    # A water decoupled in the perturbed state, like an alchemical ion.
+    water = mols["closest 1 waters to molidx 0"].molecules()[0]
+    mols.update(sr.morph.decouple(water, as_new_molecule=False))
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0],
+        _callback,
+        interpolate="end_states",
+        mechanical_embedding=False,
+        gpu_resident=True,
+    )
+
+    charges0 = list(engine.get_charges())
+    charges1 = list(engine.get_charges1())
+    assert len(charges0) == len(charges1) == qm_mols.num_atoms()
+
+    water = qm_mols[water.number()]
+    water_idxs = qm_mols.atoms().find(water.atoms())
+
+    for i, atom in zip(water_idxs, water.atoms()):
+        assert charges0[i] == pytest.approx(atom.property("charge0").value())
+        assert charges1[i] == pytest.approx(0.0)
+
+    # The other MM atoms have the same charges in both end states.
+    ligand_idxs = set(range(qm_mols[0].num_atoms()))
+    for i, (q0, q1) in enumerate(zip(charges0, charges1)):
+        if i not in ligand_idxs and i not in water_idxs:
+            assert q0 == q1
 
 
 def test_add_embedding_stages():

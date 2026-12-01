@@ -130,10 +130,14 @@ def create_engine(
         terms between real atoms are removed in each end state, keeping those
         that hold the ghost atoms in place. This requires 'gpu_resident'. The
         callback is passed both end states as a batch: atomic numbers with
-        shape (2, N), zero for ghost atoms, which the model must ignore, MM
-        charges with shape (2, M), QM positions with shape (2, N, 3) and MM
-        positions with shape (2, M, 3), where M is zero with mechanical
-        embedding. It should return the energy of each end state in kJ/mol,
+        shape (2, N), zero for ghost atoms, which the model must ignore, the MM
+        charges of each end state, e.g. of alchemical ions, with shape (2, M),
+        QM positions with shape (2, N, 3) and MM positions with shape (2, M, 3),
+        where M is zero with mechanical embedding. The MM charges of each end
+        state are used throughout, so the charges of other perturbable molecules
+        should be held at their end-state values while the embedding is on, as
+        they are by sire.qm.add_embedding_stages. It should return the energy of
+        each end state in kJ/mol,
         differentiable with respect to the positions, rather than forces:
         either the in vacuo energies, with shape (2,), or the in vacuo energies
         followed by one or more rows of embedding energies, with shape (K, 2).
@@ -322,6 +326,17 @@ def create_engine(
 
         engine = _configure_engine(engine, mols, qm_atoms, {}, {}, {}, map)
         engine.set_is_end_states(True)
+
+        # The MM charges in the perturbed end state, e.g. of alchemical ions.
+        charges1 = []
+        for m in mols.molecules():
+            name = (
+                map["charge1"]
+                if m.has_property(map["is_perturbable"])
+                else map["charge"]
+            )
+            charges1.extend(atom.property(name).value() for atom in m.atoms())
+        engine.set_charges1(charges1)
 
         py_object.configure(engine, {}, {}, {})
         py_object.configure_end_states(

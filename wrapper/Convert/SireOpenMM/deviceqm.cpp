@@ -83,6 +83,9 @@ OpenMM::ForceImpl *SireOpenMM::createDeviceQMForceImpl(const PyQMForce &owner)
     for (const auto &charge : owner.getCharges())
         spec.charges.push_back(charge);
 
+    for (const auto &charge : owner.getCharges1())
+        spec.charges1.push_back(charge);
+
     spec.gather_mm = not owner.getIsMechanical() or not owner.getLinkAtoms().get<0>().isEmpty();
 
     spec.is_end_states = owner.getIsEndStates();

@@ -191,13 +191,20 @@ class GpuResidentCallback:
         # The (ml, embed) lambda weights, updated on the device before each call.
         self._weights = torch.as_tensor(_CudaArray(weights, (num_weights,), "<f8"))
 
+        # An end-states engine has a row of MM charges for each end state.
+        charges_shape = (num_mm,) if self._end_state_numbers is None else (2, num_mm)
+
         if num_mm > 0:
             self._xyz_mm = torch.as_tensor(_CudaArray(xyz_mm, (num_mm, 3), "<f8"))
-            self._charges_mm = torch.as_tensor(_CudaArray(charges_mm, (num_mm,), "<f8"))
+            self._charges_mm = torch.as_tensor(
+                _CudaArray(charges_mm, charges_shape, "<f8")
+            )
             self._forces_mm = torch.as_tensor(_CudaArray(forces_mm, (num_mm, 3), "<f8"))
         else:
             self._xyz_mm = torch.zeros((0, 3), dtype=torch.float64, device=device)
-            self._charges_mm = torch.zeros((0,), dtype=torch.float64, device=device)
+            self._charges_mm = torch.zeros(
+                charges_shape, dtype=torch.float64, device=device
+            )
             self._forces_mm = torch.zeros((0, 3), dtype=torch.float64, device=device)
 
         numbers = list(self._numbers)
@@ -377,15 +384,14 @@ class GpuResidentCallback:
             inputs = [xyz_qm]
 
             if self._is_mechanical:
-                xyz_mm, charges = empty_xyz, empty_q
+                xyz_mm = empty_xyz
             else:
                 xyz_mm = self._xyz_mm.detach().requires_grad_(True)
-                charges = self._charges_mm
                 inputs.append(xyz_mm)
 
             vac, emb = self._end_state_energies(
                 self._numbers_tensor,
-                charges.expand(2, -1),
+                self._charges_mm,
                 torch.stack((xyz_qm, xyz_qm)),
                 xyz_mm.expand(2, -1, -1),
             )

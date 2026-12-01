@@ -282,9 +282,11 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             // Every other particle is an MM atom, when these are needed.
             std::vector<int> mm_index(system.getNumParticles(), -1);
             std::vector<double> charges_mm;
+            std::vector<double> charges_mm1;
             if (spec.gather_mm)
             {
                 const auto &charges = spec.charges;
+                const auto &charges1 = spec.charges1.empty() ? spec.charges : spec.charges1;
 
                 // Restraint anchor particles follow the atoms and have no charge.
                 const int num_atoms = std::min<int>(system.getNumParticles(), charges.size());
@@ -295,6 +297,7 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
                     {
                         mm_index[i] = charges_mm.size();
                         charges_mm.push_back(charges[i]);
+                        charges_mm1.push_back(charges1[i]);
                     }
                 }
             }
@@ -308,9 +311,17 @@ extern "C" __global__ void scatterQM(unsigned long long *__restrict__ forceBuffe
             const int mm_size = std::max(1, this->num_mm);
             this->xyz_mm.initialize<double>(this->cu, 3 * mm_size, "sireMMPositions");
             this->forces_mm.initialize<double>(this->cu, 3 * mm_size, "sireMMForces");
-            this->charges_mm.initialize<double>(this->cu, mm_size, "sireMMCharges");
             this->forces_mm.upload(std::vector<double>(3 * mm_size, 0.0));
             charges_mm.resize(mm_size, 0.0);
+
+            // An end-states engine has a row of MM charges for each end state.
+            if (spec.is_end_states)
+            {
+                charges_mm1.resize(mm_size, 0.0);
+                charges_mm.insert(charges_mm.end(), charges_mm1.begin(), charges_mm1.end());
+            }
+
+            this->charges_mm.initialize<double>(this->cu, charges_mm.size(), "sireMMCharges");
             this->charges_mm.upload(charges_mm);
 
             this->xyz.initialize<double>(this->cu, 3 * this->num_qm, "sireQMPositions");

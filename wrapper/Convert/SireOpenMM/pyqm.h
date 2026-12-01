@@ -385,6 +385,13 @@ namespace SireOpenMM
          */
         void setGroups(QVector<int> groups);
 
+        //! Get the charges of all atoms in the system in the perturbed end state,
+        //! or an empty vector if they are the same as 'getCharges'.
+        QVector<double> getCharges1() const;
+
+        //! Set the charges of all atoms in the system in the perturbed end state.
+        void setCharges1(QVector<double> charges1);
+
         //! Get the switch width.
         /*! \returns
                 The switch width as a fraction of the cutoff.
@@ -445,6 +452,7 @@ namespace SireOpenMM
         bool is_gpu_resident = false;
         double embed_lambda = 1.0;
         bool is_end_states = false;
+        QVector<double> charges1;
     };
 
 #ifdef SIRE_USE_CUSTOMCPPFORCE
@@ -688,6 +696,14 @@ namespace SireOpenMM
          */
         void setGroups(QVector<int> groups);
 
+        //! Get the charges of all atoms in the system in the perturbed end state,
+        //! or an empty vector if they are the same as 'getCharges'.
+        QVector<double> getCharges1() const;
+
+        //! Set the charges of all atoms in the system in the perturbed end state,
+        //! which an end-states engine passes to the model for that end state.
+        void setCharges1(QVector<double> charges1);
+
         //! Get the switch width.
         /*! \returns
                 The switch width as a fraction of the cutoff.
@@ -776,6 +792,7 @@ namespace SireOpenMM
         QVector<int> groups;
         bool is_gpu_resident = false;
         bool is_end_states = false;
+        QVector<double> charges1;
     };
 }
 
