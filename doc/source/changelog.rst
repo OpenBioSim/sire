@@ -307,10 +307,13 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   one batch by a GPU-resident callback, and the MM intramolecular terms between real
   atoms are removed in each end state. With electrostatic embedding, the in vacuo and
   embedding energies are weighted separately, and ``sire.qm.emle`` evaluates an EMLE
-  model for both end states with their total charges. The energies of the end states'
-  isolated atoms are subtracted, so that the energy is accurate in single precision. The
-  QM force is now controlled by the ``ml`` and ``embed`` levers of the ``qmff`` force,
-  and equations set for all ``qmff`` levers apply to both.
+  model for both end states with their total charges. ``sire.qm.add_embedding_stages``
+  adds stages to a lambda schedule that switch the electrostatic embedding off and on
+  either side of the alchemical stages, which then use mechanical embedding. The
+  energies of the end states' isolated atoms are subtracted, so that the energy is
+  accurate in single precision. The QM force is now controlled by the ``ml`` and
+  ``embed`` levers of the ``qmff`` force, and equations set for all ``qmff`` levers
+  apply to both.
 
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------

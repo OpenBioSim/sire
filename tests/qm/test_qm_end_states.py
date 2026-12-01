@@ -169,6 +169,85 @@ def test_end_states_engine(merged_ethane_methanol):
     assert mol.has_property("coordinates")
 
 
+def test_add_embedding_stages():
+    """
+    Make sure that the embedding stages switch the embedding and the charges
+    on either side of the existing stages.
+    """
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    sr.qm.add_embedding_stages(schedule)
+
+    assert schedule.get_stages() == ["embedding_off", "morph", "embedding_on"]
+
+    q0, q1 = 0.4, -0.2
+
+    # lambda, embed, ml, charge, sigma
+    expected = (
+        (0.0, 1.0, 0.0, 0.0, 0.0),
+        (1 / 6, 0.5, 0.0, 0.5 * q0, 0.0),
+        (1 / 3, 0.0, 0.0, q0, 0.0),
+        (1 / 2, 0.0, 0.5, 0.5 * (q0 + q1), 0.5),
+        (2 / 3, 0.0, 1.0, q1, 1.0),
+        (5 / 6, 0.5, 1.0, 0.5 * q1, 1.0),
+        (1.0, 1.0, 1.0, 0.0, 1.0),
+    )
+
+    for lam, embed, ml, charge, sigma in expected:
+        assert schedule.morph("qmff", "embed", 1.0, 1.0, lam) == pytest.approx(embed)
+        assert schedule.morph("qmff", "ml", 0.0, 1.0, lam) == pytest.approx(ml)
+        assert schedule.morph("clj", "charge", q0, q1, lam) == pytest.approx(charge)
+        assert schedule.morph("clj", "sigma", 0.0, 1.0, lam) == pytest.approx(sigma)
+
+
+def test_embedding_stages_charges(merged_ethane_methanol, openmm_platform):
+    """
+    Make sure that the MM charges of the perturbable molecule are zero at
+    either end of a schedule with embedding stages, and at their end-state
+    values between the embedding stages.
+    """
+    import openmm
+
+    mol = sr.morph.link_to_reference(merged_ethane_methanol[0])
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    sr.qm.add_embedding_stages(schedule)
+
+    m = {
+        "platform": openmm_platform,
+        "constraint": "none",
+        "cutoff_type": "none",
+        "space": sr.vol.Cartesian(),
+        "schedule": schedule,
+    }
+
+    omm = sr.convert.to(mol, "openmm", map=m)
+
+    cljff = [
+        f for f in omm.getSystem().getForces() if isinstance(f, openmm.NonbondedForce)
+    ][0]
+
+    # Ghost atoms' charges are in the ghost forces.
+    real = [i for i in range(mol.num_atoms()) if all(_is_real(mol, s)[i] for s in "01")]
+    q0 = [mol.atoms()[i].property("charge0").value() for i in real]
+    q1 = [mol.atoms()[i].property("charge1").value() for i in real]
+
+    for lam, expected in (
+        (0.0, [0.0] * len(real)),
+        (1 / 3, q0),
+        (2 / 3, q1),
+        (1.0, [0.0] * len(real)),
+    ):
+        omm.set_lambda(lam)
+        charges = [
+            cljff.getParticleParameters(i)[0].value_in_unit(
+                openmm.unit.elementary_charge
+            )
+            for i in real
+        ]
+        assert charges == pytest.approx(expected, abs=1e-6)
+
+
 def test_end_state_energy_no_ghosts(merged_ethane_methanol, openmm_platform):
     """
     Make sure that no MM intramolecular energy is left in an end state

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-__all__ = ["create_engine", "emle", "zero_charge"]
+__all__ = ["add_embedding_stages", "create_engine", "emle", "zero_charge"]
 
 from .. import use_new_api as _use_new_api
 
@@ -9,6 +9,7 @@ _use_new_api()
 from ..legacy import Convert as _Convert
 
 from ._emle import emle
+from ._utils import _add_embedding_stages as add_embedding_stages
 from ._utils import _zero_charge as zero_charge
 
 

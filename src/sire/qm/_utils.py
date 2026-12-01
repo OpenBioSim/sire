@@ -892,6 +892,54 @@ def _create_end_state_mol(mol, map):
     return edit_mol.commit()
 
 
+def _add_embedding_stages(schedule, off_stage="embedding_off", on_stage="embedding_on"):
+    """
+    Sandwich the stages of a lambda schedule between stages that switch the
+    electrostatic embedding of an end-states QM engine off and on, so that the
+    existing stages use mechanical embedding. The schedule is updated in place.
+
+    The prepended stage scales the 'embed' lever of the 'qmff' force from one
+    to zero while the charges grow from zero to their initial values, so lambda
+    = 0 is the reference state with electrostatic embedding. The appended stage
+    does the reverse for the perturbed state, so lambda = 1 is the perturbed
+    state with electrostatic embedding. The 'embed' lever is zero in the
+    existing stages, and all other levers are held at their initial and final
+    values in the prepended and appended stages.
+
+    Parameters
+    ----------
+
+    schedule : sire.cas.LambdaSchedule
+        The lambda schedule to update.
+
+    off_stage : str, optional, default="embedding_off"
+        The name of the prepended stage.
+
+    on_stage : str, optional, default="embedding_on"
+        The name of the appended stage.
+    """
+
+    for stage in schedule.get_stages():
+        schedule.set_equation(stage=stage, force="qmff", lever="embed", equation=0)
+
+    schedule.prepend_stage(off_stage, schedule.initial())
+    schedule.append_stage(on_stage, schedule.final())
+
+    lam = schedule.lam()
+
+    schedule.set_equation(
+        stage=off_stage, force="qmff", lever="embed", equation=1 - lam
+    )
+    schedule.set_equation(stage=on_stage, force="qmff", lever="embed", equation=lam)
+
+    schedule.set_equation(
+        stage=off_stage, lever="charge", equation=lam * schedule.initial()
+    )
+    schedule.set_equation(
+        stage=on_stage, lever="charge", equation=(1 - lam) * schedule.final()
+    )
+
+
 def _configure_engine(engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_lengths, map):
     """
     Internal helper function to configure a QM engine ready for dynamics.
