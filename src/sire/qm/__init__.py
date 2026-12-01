@@ -133,7 +133,13 @@ def create_engine(
         the model must ignore, and QM positions with shape (2, N, 3). It
         should return the energy of each end state in kJ/mol, with shape (2,),
         differentiable with respect to the positions, rather than forces.
-        Lambda is set by the 'ml' lever of the 'qmff' force.
+        It is also called once per element with a single atom at the origin,
+        and the sum of these energies over each end state's real atoms is
+        subtracted from its energy. This keeps the energy small enough for
+        OpenMM's single precision energy buffer, and only shifts the free
+        energy by a constant that depends on the composition, which cancels
+        between the legs of a free energy cycle. Lambda is set by the 'ml'
+        lever of the 'qmff' force.
 
     Returns
     -------

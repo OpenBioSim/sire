@@ -483,23 +483,28 @@ def _ani2x_callback(model):
 def test_gpu_resident_end_states_ani2x(merged_ethane_methanol, lam):
     """
     The ANI-2x energy and forces match the model evaluated on the real atoms of
-    each end state.
+    each end state, relative to its isolated atoms.
     """
     model = _ani2x()
-    ani2x = _ani2x_callback(model)
-    k = [0.0]
 
-    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
-        return k[0] * ani2x(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+    def no_qm(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return 0.0 * xyz_qm.sum(dim=(-2, -1))
 
-    qm_mols, d = _end_states_dynamics(merged_ethane_methanol.clone(), callback, lam)
+    _, d0 = _end_states_dynamics(merged_ethane_methanol.clone(), no_qm, lam)
+    qm_mols, d1 = _end_states_dynamics(
+        merged_ethane_methanol.clone(), _ani2x_callback(model), lam
+    )
 
-    nrg0, forces0, xyz = _state(d)
-    k[0] = 1.0
-    nrg1, forces1, _ = _state(d)
+    nrg0, forces0, xyz = _state(d0)
+    nrg1, forces1, _ = _state(d1)
 
     mol = qm_mols[0]
     n = mol.num_atoms()
+
+    def ani2x(numbers, xyz_qm):
+        species = torch.tensor([numbers], device="cuda")
+        energies = model((species, xyz_qm.unsqueeze(0))).energies
+        return HARTREE_TO_KJ_PER_MOL * energies.sum()
 
     expected_nrg = 0.0
     expected_forces = np.zeros((n, 3))
@@ -510,17 +515,17 @@ def test_gpu_resident_end_states_ani2x(merged_ethane_methanol, lam):
         ]
         real = [i for i, number in enumerate(numbers) if number > 0]
 
-        species = torch.tensor([[numbers[i] for i in real]], device="cuda")
-        xyz_qm = torch.tensor(xyz[real], dtype=torch.float64, device="cuda").unsqueeze(
-            0
-        )
+        xyz_qm = torch.tensor(xyz[real], dtype=torch.float64, device="cuda")
         xyz_qm.requires_grad_(True)
 
-        nrg = HARTREE_TO_KJ_PER_MOL * model((species, xyz_qm)).energies.sum()
+        nrg = ani2x([numbers[i] for i in real], xyz_qm)
         (grad,) = torch.autograd.grad(nrg, [xyz_qm])
 
-        expected_nrg += weight * nrg.item()
-        expected_forces[real] -= weight * 10.0 * grad[0].cpu().numpy()
+        origin = torch.zeros((1, 3), dtype=torch.float64, device="cuda")
+        reference = sum(ani2x([numbers[i]], origin).item() for i in real)
+
+        expected_nrg += weight * (nrg.item() - reference)
+        expected_forces[real] -= weight * 10.0 * grad.cpu().numpy()
 
     assert nrg1 - nrg0 == pytest.approx(expected_nrg, abs=1e-2)
     assert np.abs((forces1 - forces0)[:n] - expected_forces).max() < 1e-2

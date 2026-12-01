@@ -16,6 +16,7 @@ _STATE = (
     "_forces_mm",
     "_energy",
     "_weights",
+    "_offsets",
     "_charges_ext",
     "_link_tensors",
     "_numbers_tensor",
@@ -222,6 +223,7 @@ class GpuResidentCallback:
 
         if self._end_state_numbers is not None:
             numbers = self._end_state_numbers
+            self._offsets = self._reference_energies(device)
 
         self._numbers_tensor = torch.tensor(numbers, dtype=torch.int64, device=device)
 
@@ -237,6 +239,35 @@ class GpuResidentCallback:
         if self._check_box and self._cell is not None:
             self._check_box = False
             self._warn_if_box_too_small()
+
+    def _reference_energies(self, device):
+        """
+        Return the energy of the isolated real atoms of each end state. This is
+        subtracted so that the energy added to OpenMM's buffer, which is float32
+        in single precision, is small. It only depends on the composition, so it
+        cancels between the legs of a free energy cycle.
+        """
+        import torch
+
+        elements = sorted({z for numbers in self._end_state_numbers for z in numbers})
+
+        empty_q = torch.zeros((0,), dtype=torch.float64, device=device)
+        empty_xyz = torch.zeros((0, 3), dtype=torch.float64, device=device)
+
+        reference = {0: 0.0}
+
+        for z in elements:
+            if z > 0:
+                numbers = torch.full((2, 1), z, dtype=torch.int64, device=device)
+                xyz = torch.zeros((2, 1, 3), dtype=torch.float64, device=device)
+                nrg = self._func(numbers, empty_q, xyz, empty_xyz, self._cell)
+                reference[z] = nrg[0].item()
+
+        return torch.tensor(
+            [sum(reference[z] for z in numbers) for numbers in self._end_state_numbers],
+            dtype=torch.float64,
+            device=device,
+        )
 
     def _warn_if_box_too_small(self):
         """Match the host engines' box check. Only run at setup, since it syncs."""
@@ -315,13 +346,16 @@ class GpuResidentCallback:
 
         if self._end_state_numbers is not None:
             xyz_qm = self._xyz_qm.detach().requires_grad_(True)
-            energies = self._func(
-                self._numbers_tensor,
-                empty_q,
-                torch.stack((xyz_qm, xyz_qm)),
-                empty_xyz,
-                self._cell,
-            ).double()
+            energies = (
+                self._func(
+                    self._numbers_tensor,
+                    empty_q,
+                    torch.stack((xyz_qm, xyz_qm)),
+                    empty_xyz,
+                    self._cell,
+                ).double()
+                - self._offsets
+            )
             lam = self._weights[0]
             nrg = (1.0 - lam) * energies[0] + lam * energies[1]
             (grad,) = torch.autograd.grad(nrg, [xyz_qm])
