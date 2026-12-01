@@ -127,6 +127,19 @@ class GpuResidentCallback:
                 "pair_count": [len(mm1_to_mm2[mm1]) for mm1, _ in pairs],
             }
 
+            # Each link's MM1 and MM2 atoms form their own group, since the host
+            # engines handle them separately from their residues.
+            if self._groups is not None:
+                group = len(renumber)
+                for mm1 in sorted(mm1_to_mm2.keys()):
+                    for atom in [mm1] + list(mm1_to_mm2[mm1]):
+                        self._groups[mm_slot(atom)] = group
+                    group += 1
+                renumber = {}
+                self._groups = [
+                    renumber.setdefault(g, len(renumber)) for g in self._groups
+                ]
+
         self._states = {}
 
     def release(self, stream=None):
@@ -195,7 +208,7 @@ class GpuResidentCallback:
 
         self._numbers_tensor = torch.tensor(numbers, dtype=torch.int64, device=device)
 
-        # Each virtual point charge takes the group of its MM2 atom.
+        # Each virtual point charge takes the group of its link.
         self._mm_groups = None
         if self._groups is not None and len(self._groups) == num_mm:
             groups = torch.tensor(self._groups, dtype=torch.int64, device=device)
