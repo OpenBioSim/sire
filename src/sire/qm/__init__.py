@@ -192,6 +192,13 @@ def create_engine(
             raise TypeError("'map' must be of type 'dict'")
     map = _create_map(map)
 
+    for mol in qm_atoms.molecules():
+        if mol.has_property(map["is_perturbable"]):
+            raise ValueError(
+                "'qm_atoms' can't be in a perturbable molecule, since the QM/MM "
+                "interpolation is set up with a perturbable molecule."
+            )
+
     if not isinstance(gpu_resident, bool):
         raise TypeError("'gpu_resident' must be of type 'bool'")
 

@@ -508,6 +508,20 @@ def test_create_engine(ala_mols):
     assert nrg == 42
 
 
+def test_create_engine_perturbable(merged_ethane_methanol):
+    """
+    Make sure that a QM/MM engine can't be created for a perturbable molecule.
+    """
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        return (42, xyz_qm, xyz_mm)
+
+    mols = merged_ethane_methanol.clone()
+
+    with pytest.raises(ValueError, match="perturbable"):
+        sr.qm.create_engine(mols, mols[0], callback, callback=None)
+
+
 def test_qm_force_cleared_outside_cutoff(ala_mols):
     """
     Make sure that an MM atom leaving the QM cutoff doesn't keep its previous

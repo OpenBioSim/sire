@@ -297,6 +297,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   now passed to the context rather than set as defaults on the platform, which is
   shared by the whole process.
 
+* ``sire.qm.create_engine`` now raises an error if the QM atoms are in a perturbable
+  molecule, which it previously corrupted when setting up the QM/MM interpolation.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
