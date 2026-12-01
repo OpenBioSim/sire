@@ -831,8 +831,8 @@ double PyQMForceImpl::computeForce(
     unsigned int num_mm = 0;
 
     // ds/dr of the quintic switching function (zero outside the switching region).
-    // Defined at outer scope so the chain-rule correction loop can use it after
-    // the electrostatic-embedding block closes.
+    // Defined at outer scope so the switching forces can use it after the
+    // electrostatic-embedding block closes.
     auto switch_deriv = [&](double r) -> double
     {
         if (not this->use_switch or r <= this->r_switch or r >= this->cutoff)

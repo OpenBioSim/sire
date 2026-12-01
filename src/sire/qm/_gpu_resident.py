@@ -86,7 +86,7 @@ class GpuResidentCallback:
         atoms = list(engine.get_atoms())
 
         # The group of each MM atom, in the order the MM atoms are gathered, i.e.
-        # all non-QM atoms with a charge, renumbered from zero.
+        # all non-QM atoms, excluding restraint anchors, renumbered from zero.
         groups = list(engine.get_groups())
         if groups:
             qm = set(atoms)
