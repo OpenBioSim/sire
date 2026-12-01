@@ -894,7 +894,12 @@ def _create_end_state_mol(mol, map):
     return edit_mol.commit()
 
 
-def _add_embedding_stages(schedule, off_stage="embedding_off", on_stage="embedding_on"):
+def _add_embedding_stages(
+    schedule,
+    off_stage="embedding_off",
+    on_stage="embedding_on",
+    scale_charges=True,
+):
     """
     Sandwich the stages of a lambda schedule between stages that switch the
     electrostatic embedding of an end-states QM engine off and on, so that the
@@ -906,7 +911,9 @@ def _add_embedding_stages(schedule, off_stage="embedding_off", on_stage="embeddi
     does the reverse for the perturbed state, so lambda = 1 is the perturbed
     state with electrostatic embedding. The 'embed' lever is zero in the
     existing stages, and all other levers are held at their initial and final
-    values in the prepended and appended stages.
+    values in the prepended and appended stages. Each of the two stages takes
+    a third of the lambda range, whatever the stages of the schedule, so the
+    stages line up between a schedule and the schedules of its molecules.
 
     Parameters
     ----------
@@ -919,13 +926,21 @@ def _add_embedding_stages(schedule, off_stage="embedding_off", on_stage="embeddi
 
     on_stage : str, optional, default="embedding_on"
         The name of the appended stage.
+
+    scale_charges : bool, optional, default=True
+        Whether to scale the charges in the prepended and appended stages.
+        This should be False for the schedule of any perturbable molecule
+        that isn't the QM molecule, so that its charges are held at their
+        initial and final values.
     """
 
     for stage in schedule.get_stages():
         schedule.set_equation(stage=stage, force="qmff", lever="embed", equation=0)
 
-    schedule.prepend_stage(off_stage, schedule.initial())
-    schedule.append_stage(on_stage, schedule.final())
+    weight = sum(schedule.get_stage_weights()) or 1.0
+
+    schedule.prepend_stage(off_stage, schedule.initial(), weight)
+    schedule.append_stage(on_stage, schedule.final(), weight)
 
     lam = schedule.lam()
 
@@ -934,12 +949,13 @@ def _add_embedding_stages(schedule, off_stage="embedding_off", on_stage="embeddi
     )
     schedule.set_equation(stage=on_stage, force="qmff", lever="embed", equation=lam)
 
-    schedule.set_equation(
-        stage=off_stage, lever="charge", equation=lam * schedule.initial()
-    )
-    schedule.set_equation(
-        stage=on_stage, lever="charge", equation=(1 - lam) * schedule.final()
-    )
+    if scale_charges:
+        schedule.set_equation(
+            stage=off_stage, lever="charge", equation=lam * schedule.initial()
+        )
+        schedule.set_equation(
+            stage=on_stage, lever="charge", equation=(1 - lam) * schedule.final()
+        )
 
 
 def _configure_engine(engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_lengths, map):

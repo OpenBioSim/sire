@@ -205,6 +205,43 @@ def test_add_embedding_stages():
         assert schedule.morph("clj", "sigma", 0.0, 1.0, lam) == pytest.approx(sigma)
 
 
+@pytest.mark.parametrize("scale_charges", [True, False])
+def test_add_embedding_stages_weights(scale_charges):
+    """
+    Make sure that each embedding stage takes a third of the lambda range for
+    a schedule with several stages, and that the charges are only scaled when
+    requested.
+    """
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    schedule.add_charge_scale_stages()
+    sr.qm.add_embedding_stages(schedule, scale_charges=scale_charges)
+
+    assert schedule.get_stages() == [
+        "embedding_off",
+        "decharge",
+        "morph",
+        "recharge",
+        "embedding_on",
+    ]
+
+    q0, q1 = 0.4, -0.2
+
+    # lambda, embed, charge
+    expected = (
+        (0.0, 1.0, 0.0 if scale_charges else q0),
+        (1 / 6, 0.5, 0.5 * q0 if scale_charges else q0),
+        (1 / 3, 0.0, q0),
+        (2 / 3, 0.0, q1),
+        (5 / 6, 0.5, 0.5 * q1 if scale_charges else q1),
+        (1.0, 1.0, 0.0 if scale_charges else q1),
+    )
+
+    for lam, embed, charge in expected:
+        assert schedule.morph("qmff", "embed", 1.0, 1.0, lam) == pytest.approx(embed)
+        assert schedule.morph("clj", "charge", q0, q1, lam) == pytest.approx(charge)
+
+
 def test_embedding_stages_charges(merged_ethane_methanol, openmm_platform):
     """
     Make sure that the MM charges of the perturbable molecule are zero at
