@@ -371,6 +371,8 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident;
 
         pyqmforce.embed_lambda = pyqmforce.lambda;
+        pyqmforce.is_end_states = false;
+        pyqmforce.charges1.clear();
     }
     else if (v == 2)
     {
@@ -381,6 +383,8 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         pyqmforce.is_gpu_resident = false;
         pyqmforce.groups.clear();
         pyqmforce.embed_lambda = pyqmforce.lambda;
+        pyqmforce.is_end_states = false;
+        pyqmforce.charges1.clear();
     }
     else if (v == 1)
     {
@@ -393,6 +397,8 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         pyqmforce.is_gpu_resident = false;
         pyqmforce.groups.clear();
         pyqmforce.embed_lambda = pyqmforce.lambda;
+        pyqmforce.is_end_states = false;
+        pyqmforce.charges1.clear();
     }
     else
         throw version_error(v, "1, 2, 3, 4", r_pyqmforce, CODELOC);
