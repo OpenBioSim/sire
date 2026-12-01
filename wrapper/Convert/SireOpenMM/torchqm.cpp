@@ -43,6 +43,7 @@
 #include "SireVol/triclinicbox.h"
 
 #include "qmbox.h"
+#include "qmgroups.h"
 #include "torchqm.h"
 
 using namespace SireMaths;
@@ -65,7 +66,7 @@ static const RegisterMetaType<TorchQMForce> r_torchqmforce(NO_ROOT);
 
 QDataStream &operator<<(QDataStream &ds, const TorchQMForce &torchqmforce)
 {
-    writeHeader(ds, r_torchqmforce, 2);
+    writeHeader(ds, r_torchqmforce, 3);
 
     SharedDataStream sds(ds);
 
@@ -73,7 +74,7 @@ QDataStream &operator<<(QDataStream &ds, const TorchQMForce &torchqmforce)
         << torchqmforce.is_mechanical << torchqmforce.lambda << torchqmforce.atoms
         << torchqmforce.mm1_to_qm << torchqmforce.mm1_to_mm2 << torchqmforce.bond_scale_factors
         << torchqmforce.mm2_atoms << torchqmforce.numbers << torchqmforce.charges
-        << torchqmforce.switch_width << torchqmforce.use_switch;
+        << torchqmforce.switch_width << torchqmforce.use_switch << torchqmforce.groups;
 
     return ds;
 }
@@ -82,9 +83,20 @@ QDataStream &operator>>(QDataStream &ds, TorchQMForce &torchqmforce)
 {
     VersionID v = readHeader(ds, r_torchqmforce);
 
-    if (v == 2)
+    if (v == 3)
     {
         SharedDataStream sds(ds);
+
+        sds >> torchqmforce.module_path >> torchqmforce.cutoff >> torchqmforce.neighbour_list_frequency >> torchqmforce.is_mechanical >> torchqmforce.lambda >> torchqmforce.atoms >> torchqmforce.mm1_to_qm >> torchqmforce.mm1_to_mm2 >> torchqmforce.bond_scale_factors >> torchqmforce.mm2_atoms >> torchqmforce.numbers >> torchqmforce.charges >> torchqmforce.switch_width >> torchqmforce.use_switch >> torchqmforce.groups;
+
+        // Re-load the Torch module.
+        torchqmforce.setModulePath(torchqmforce.getModulePath());
+    }
+    else if (v == 2)
+    {
+        SharedDataStream sds(ds);
+
+        torchqmforce.groups.clear();
 
         sds >> torchqmforce.module_path >> torchqmforce.cutoff >> torchqmforce.neighbour_list_frequency >> torchqmforce.is_mechanical >> torchqmforce.lambda >> torchqmforce.atoms >> torchqmforce.mm1_to_qm >> torchqmforce.mm1_to_mm2 >> torchqmforce.bond_scale_factors >> torchqmforce.mm2_atoms >> torchqmforce.numbers >> torchqmforce.charges >> torchqmforce.switch_width >> torchqmforce.use_switch;
 
@@ -99,12 +111,13 @@ QDataStream &operator>>(QDataStream &ds, TorchQMForce &torchqmforce)
 
         torchqmforce.switch_width = 0.2;
         torchqmforce.use_switch = true;
+        torchqmforce.groups.clear();
 
         // Re-load the Torch module.
         torchqmforce.setModulePath(torchqmforce.getModulePath());
     }
     else
-        throw version_error(v, "2", r_torchqmforce, CODELOC);
+        throw version_error(v, "1, 2, 3", r_torchqmforce, CODELOC);
 
     return ds;
 }
@@ -158,6 +171,7 @@ TorchQMForce::TorchQMForce(const TorchQMForce &other) : module_path(other.module
                                                         bond_scale_factors(other.bond_scale_factors),
                                                         numbers(other.numbers),
                                                         charges(other.charges),
+                                                        groups(other.groups),
                                                         switch_width(other.switch_width),
                                                         use_switch(other.use_switch)
 {
@@ -178,6 +192,7 @@ TorchQMForce &TorchQMForce::operator=(const TorchQMForce &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
+    this->groups = other.groups;
     this->switch_width = other.switch_width;
     this->use_switch = other.use_switch;
     return *this;
@@ -279,6 +294,16 @@ QVector<int> TorchQMForce::getNumbers() const
 QVector<double> TorchQMForce::getCharges() const
 {
     return this->charges;
+}
+
+QVector<int> TorchQMForce::getGroups() const
+{
+    return this->groups;
+}
+
+void TorchQMForce::setGroups(QVector<int> groups)
+{
+    this->groups = groups;
 }
 
 double TorchQMForce::getSwitchWidth() const
@@ -540,12 +565,9 @@ double TorchQMForceImpl::computeForce(
         return -30.0 * x * x * (x - 1.0) * (x - 1.0) / (this->cutoff - this->r_switch);
     };
 
-    // Unscaled charges and chain-rule data for accepted MM atoms.
-    // Declared at outer scope for the same reason as switch_deriv above.
-    QVector<double> charges_unscaled;
-    QVector<double> min_dists;
-    QVector<Vector> nearest_qm_vecs;
-    QVector<int> nearest_qm_atom_idxs;
+    // The MM atoms within the cutoff, selected and switched by group. Declared at
+    // outer scope for the same reason as switch_deriv above.
+    QMGroupSelection selection;
 
     // The QM1 and MM1 indices and bond scale factor for each link atom.
     QVector<int> link_qm1_idxs;
@@ -642,131 +664,52 @@ double TorchQMForceImpl::computeForce(
             return 1.0 - x * x * x * (6.0 * x * x - 15.0 * x + 10.0);
         };
 
-        // Manually work out the MM point charges and build the neighbour list.
+        // Work out the MM point charges, and rebuild the neighbour list if needed.
+        QVector<int> candidates;
+        QSet<int> *neighbour_list = nullptr;
+
         if (not this->is_neighbour_list or this->step_count % this->neighbour_list_frequency == 0)
         {
-            // Clear the neighbour list.
             if (this->is_neighbour_list)
             {
                 this->neighbour_list.clear();
+                neighbour_list = &this->neighbour_list;
             }
 
-            i = 0;
-            // Loop over all of the OpenMM positions.
             // Restraint anchor particles follow the atoms and have no charge.
-            const int num_atoms = this->owner.getCharges().size();
+            const int num_atoms = std::min<int>(positions.size(), this->owner.getCharges().size());
 
-            for (const auto &pos : positions)
+            // Exclude QM atoms or link atoms, which are handled later.
+            for (int j = 0; j < num_atoms; ++j)
             {
-                // Exclude QM atoms or link atoms, which are handled later.
-                if (i < num_atoms and
-                    not qm_atoms.contains(i) and
-                    not mm1_to_mm2.contains(i) and
-                    not mm2_atoms.contains(i))
+                if (not qm_atoms.contains(j) and
+                    not mm1_to_mm2.contains(j) and
+                    not mm2_atoms.contains(j))
                 {
-                    // Store the MM atom position in Sire Vector format.
-                    Vector mm_vec(10 * pos[0], 10 * pos[1], 10 * pos[2]);
-
-                    // Find the minimum distance to any QM atom.
-                    double min_dist = std::numeric_limits<double>::max();
-                    Vector nearest_qm_vec;
-                    int nearest_qm_atom_idx = -1;
-
-                    // Loop over all of the QM atoms.
-                    for (int qm_j = 0; qm_j < cutoff_qm_vecs.size(); ++qm_j)
-                    {
-                        const auto &qm_vec = cutoff_qm_vecs[qm_j];
-
-                        // Work out the distance between the current MM atom and QM atom.
-                        const auto dist = space.calcDist(mm_vec, qm_vec);
-
-                        if (dist < min_dist)
-                        {
-                            min_dist = dist;
-                            nearest_qm_vec = qm_vec;
-                            nearest_qm_atom_idx = cutoff_qm_idxs[qm_j];
-                        }
-
-                        // The current MM atom is within the neighbour list cutoff.
-                        if (this->is_neighbour_list and dist < this->neighbour_list_cutoff)
-                        {
-                            // Insert the MM atom index into the neighbour list.
-                            this->neighbour_list.insert(i);
-                        }
-                    }
-
-                    // The current MM atom is within the cutoff: add it.
-                    if (min_dist < cutoff)
-                    {
-                        // Work out the minimum image position with respect to the
-                        // reference position and add to the vector.
-                        mm_vec = space.getMinimumImage(mm_vec, center);
-                        xyz_mm.push_back(mm_vec[0]);
-                        xyz_mm.push_back(mm_vec[1]);
-                        xyz_mm.push_back(mm_vec[2]);
-
-                        const double q = this->owner.getCharges()[i];
-                        charges_unscaled.append(q);
-                        min_dists.append(min_dist);
-                        nearest_qm_vecs.append(nearest_qm_vec);
-                        nearest_qm_atom_idxs.append(nearest_qm_atom_idx);
-
-                        // Scale charge by switching function.
-                        charges_mm.append(q * switching_function(min_dist));
-                        idx_mm.append(i);
-                    }
+                    candidates.append(j);
                 }
-
-                // Update the atom index.
-                i++;
             }
         }
-        // Use the neighbour list.
         else
         {
-            // Loop over the MM atoms in the neighbour list.
-            for (const auto &idx : this->neighbour_list)
-            {
-                // Store the MM atom position in Sire Vector format.
-                Vector mm_vec(10 * positions[idx][0], 10 * positions[idx][1], 10 * positions[idx][2]);
-
-                // Find the minimum distance to any QM atom.
-                double min_dist = std::numeric_limits<double>::max();
-                Vector nearest_qm_vec;
-                int nearest_qm_atom_idx = -1;
-
-                for (int qm_j = 0; qm_j < cutoff_qm_vecs.size(); ++qm_j)
-                {
-                    const auto &qm_vec = cutoff_qm_vecs[qm_j];
-                    const auto dist = space.calcDist(mm_vec, qm_vec);
-                    if (dist < min_dist)
-                    {
-                        min_dist = dist;
-                        nearest_qm_vec = qm_vec;
-                        nearest_qm_atom_idx = cutoff_qm_idxs[qm_j];
-                    }
-                }
-
-                // The current MM atom is within the cutoff: add it.
-                if (min_dist < cutoff)
-                {
-                    mm_vec = space.getMinimumImage(mm_vec, center);
-                    xyz_mm.push_back(mm_vec[0]);
-                    xyz_mm.push_back(mm_vec[1]);
-                    xyz_mm.push_back(mm_vec[2]);
-
-                    const double q = this->owner.getCharges()[idx];
-                    charges_unscaled.append(q);
-                    min_dists.append(min_dist);
-                    nearest_qm_vecs.append(nearest_qm_vec);
-                    nearest_qm_atom_idxs.append(nearest_qm_atom_idx);
-
-                    // Scale charge by switching function.
-                    charges_mm.append(q * switching_function(min_dist));
-                    idx_mm.append(idx);
-                }
-            }
+            for (const auto j : this->neighbour_list)
+                candidates.append(j);
+            std::sort(candidates.begin(), candidates.end());
         }
+
+        selection = selectQMGroups(positions, candidates, this->owner.getCharges(),
+                                   this->owner.getGroups(), space, center, cutoff_qm_vecs,
+                                   cutoff_qm_idxs, cutoff, switching_function, neighbour_list,
+                                   this->neighbour_list_cutoff);
+
+        for (const auto &v : selection.xyz)
+        {
+            xyz_mm.push_back(v[0]);
+            xyz_mm.push_back(v[1]);
+            xyz_mm.push_back(v[2]);
+        }
+        charges_mm = selection.charges;
+        idx_mm = selection.idxs;
 
         // Handle link atoms via the Charge Shift method.
         // See: https://www.ks.uiuc.edu/Research/qmmm
@@ -1025,42 +968,18 @@ double TorchQMForceImpl::computeForce(
 
         // Update the force vector.
         forces[idx] = lambda * omm_force;
+    }
 
-        // Chain-rule correction for the positional dependence of the switching function.
-        // F_correction = -(dE/dq_eff) * q_unscaled * (ds/dr) * r_hat
-        if (dE_dq.defined() and i < charges_unscaled.size())
-        {
-            const double dsdr = switch_deriv(min_dists[i]);
-            if (dsdr != 0.0)
-            {
-                // r_hat points from the nearest QM atom to the MM atom.
-                const Vector mm_vec(xyz_mm[3 * i], xyz_mm[3 * i + 1], xyz_mm[3 * i + 2]);
-                const Vector r_hat =
-                    (space.getMinimumImage(mm_vec, nearest_qm_vecs[i]) - nearest_qm_vecs[i]).normalise();
-                // dE_dq is in Hartree/e; dsdr is in 1/Å; multiply by HARTREE_TO_KJ_MOL*10
-                // to convert to kJ/mol/nm, matching the units of forces_qm/forces_mm.
-                const double correction = -dE_dq[i].item<float>() * HARTREE_TO_KJ_MOL * 10.0 * charges_unscaled[i] * dsdr;
-                const OpenMM::Vec3 f_corr(correction * r_hat[0],
-                                          correction * r_hat[1],
-                                          correction * r_hat[2]);
-                // Apply to MM atom.
-                forces[idx] += lambda * f_corr;
-                // Apply an equal and opposite force to the nearest QM atom. For a
-                // link atom, split it between the QM1 and MM1 atoms.
-                const int nearest = nearest_qm_atom_idxs[i];
-                if (nearest >= 0)
-                {
-                    forces[nearest] -= lambda * f_corr;
-                }
-                else
-                {
-                    const int k = -nearest - 1;
-                    const double g = link_scales[k];
-                    forces[link_qm1_idxs[k]] -= lambda * (1.0 - g) * f_corr;
-                    forces[link_mm1_idxs[k]] -= lambda * g * f_corr;
-                }
-            }
-        }
+    // Add the forces from the positional dependence of the switching function.
+    // dE_dq is in Hartree/e and ds/dr in 1/Angstrom, so convert to kJ/mol/nm.
+    if (dE_dq.defined())
+    {
+        addQMGroupSwitchingForces(
+            selection,
+            [&](int j)
+            { return j < dE_dq.size(0) ? dE_dq[j].item<double>() : 0.0; },
+            switch_deriv, space, HARTREE_TO_KJ_MOL * 10.0, lambda, link_qm1_idxs, link_mm1_idxs,
+            link_scales, forces);
     }
 
     // Project the virtual point charge forces onto the MM1 and MM2 atoms, since
@@ -1160,7 +1079,8 @@ TorchQMEngine::TorchQMEngine(const TorchQMEngine &other) : module_path(other.mod
                                                            mm2_atoms(other.mm2_atoms),
                                                            bond_scale_factors(other.bond_scale_factors),
                                                            numbers(other.numbers),
-                                                           charges(other.charges)
+                                                           charges(other.charges),
+                                                           groups(other.groups)
 {
 }
 
@@ -1180,6 +1100,7 @@ TorchQMEngine &TorchQMEngine::operator=(const TorchQMEngine &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
+    this->groups = other.groups;
     return *this;
 }
 
@@ -1304,6 +1225,16 @@ void TorchQMEngine::setCharges(QVector<double> charges)
     this->charges = charges;
 }
 
+QVector<int> TorchQMEngine::getGroups() const
+{
+    return this->groups;
+}
+
+void TorchQMEngine::setGroups(QVector<int> groups)
+{
+    this->groups = groups;
+}
+
 double TorchQMEngine::getSwitchWidth() const
 {
     return this->switch_width;
@@ -1340,7 +1271,7 @@ const char *TorchQMEngine::what() const
 
 QMForce *TorchQMEngine::createForce() const
 {
-    return new TorchQMForce(
+    auto *force = new TorchQMForce(
         this->module_path,
         this->cutoff,
         this->neighbour_list_frequency,
@@ -1355,4 +1286,8 @@ QMForce *TorchQMEngine::createForce() const
         this->charges,
         this->switch_width,
         this->use_switch);
+
+    force->setGroups(this->groups);
+
+    return force;
 }

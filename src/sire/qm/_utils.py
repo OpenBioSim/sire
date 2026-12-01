@@ -873,6 +873,31 @@ def _configure_engine(engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_length
     except:
         raise Exception("Unable to set atomic charges for the system.")
 
+    # Use each atom's residue as its group, so that MM residues are included
+    # or excluded by the cutoff, and switched, as a whole.
+    try:
+        groups = [0] * len(charges)
+        group = 0
+        offset = 0
+        for mol in mols.molecules():
+            try:
+                residues = mol.residues()
+            except Exception:
+                residues = []
+            if len(residues) == 0:
+                for i in range(mol.num_atoms()):
+                    groups[offset + i] = group
+                group += 1
+            else:
+                for residue in residues:
+                    for atom in residue.atoms():
+                        groups[offset + atom.index().value()] = group
+                    group += 1
+            offset += mol.num_atoms()
+        engine.set_groups(groups)
+    except:
+        raise Exception("Unable to set the atom groups for the system.")
+
     # Set the link atom information.
     try:
         engine.set_link_atoms(mm1_to_qm, mm1_to_mm2, bond_lengths)

@@ -68,6 +68,9 @@ default 0.2). (Shown are the default values.) The switching function smoothly
 scales the MM charges to zero between ``(1 - switch_width) * cutoff`` and
 ``cutoff``, which avoids force discontinuities as MM atoms enter or leave the
 cutoff sphere. This is particularly important for systems with a charged ML region.
+The cutoff and switching are applied by residue, using the distance from each MM
+residue's centroid to the nearest QM atom, so that neutral residues such as water
+molecules remain neutral.
 Setting ``switch_width=0`` disables switching. The function returns a
 modified version of the molecules containing a "merged" dipeptide that can be
 interpolated between MM and QM levels of theory, along with an engine. The
@@ -468,8 +471,8 @@ The engine can then be used with the ``CUDA`` platform:
 
 All MM atoms are passed to the model, which uses ``emle.models.preprocess`` to
 re-image them around the QM region, apply the cutoff, and scale their charges
-with the switching function, using the ``cutoff`` and ``switch_width`` passed
-to ``sr.qm.emle``. The model therefore doesn't need to be created with a
+with the switching function by residue, using the ``cutoff`` and ``switch_width``
+passed to ``sr.qm.emle``. The model therefore doesn't need to be created with a
 cutoff, and the ``neighbour_list_frequency`` option isn't used. Link atoms are
 supported, using the same charge-shift scheme as the default engines.
 
