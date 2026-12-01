@@ -107,7 +107,6 @@ def _callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
     [
         ({"interpolate": "ml"}, "'interpolate' must be"),
         ({"interpolate": "end_states", "mechanical_embedding": True}, "gpu_resident"),
-        ({"interpolate": "end_states", "gpu_resident": True}, "mechanical_embedding"),
     ],
 )
 def test_end_states_options(merged_ethane_methanol, kwargs, match):

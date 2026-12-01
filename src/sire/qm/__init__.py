@@ -127,19 +127,23 @@ def create_engine(
         and the energy is (1 - lambda) * E_0 + lambda * E_1, where E_0 and
         E_1 are the ML energies of the two end states. The MM intramolecular
         terms between real atoms are removed in each end state, keeping those
-        that hold the ghost atoms in place. This requires 'gpu_resident' and
-        'mechanical_embedding'. The callback is passed both end states as a
-        batch: atomic numbers with shape (2, N), zero for ghost atoms, which
-        the model must ignore, and QM positions with shape (2, N, 3). It
-        should return the energy of each end state in kJ/mol, with shape (2,),
-        differentiable with respect to the positions, rather than forces.
-        It is also called once per element with a single atom at the origin,
-        and the sum of these energies over each end state's real atoms is
-        subtracted from its energy. This keeps the energy small enough for
-        OpenMM's single precision energy buffer, and only shifts the free
-        energy by a constant that depends on the composition, which cancels
-        between the legs of a free energy cycle. Lambda is set by the 'ml'
-        lever of the 'qmff' force.
+        that hold the ghost atoms in place. This requires 'gpu_resident'. The
+        callback is passed both end states as a batch: atomic numbers with
+        shape (2, N), zero for ghost atoms, which the model must ignore, MM
+        charges with shape (2, M), QM positions with shape (2, N, 3) and MM
+        positions with shape (2, M, 3), where M is zero with mechanical
+        embedding. It should return the energy of each end state in kJ/mol,
+        differentiable with respect to the positions, rather than forces:
+        either the in vacuo energies, with shape (2,), or the in vacuo energies
+        followed by one or more rows of embedding energies, with shape (K, 2).
+        The embedding energies are scaled by the 'embed' lever of the 'qmff'
+        force, which is one by default. It is also called once per element with
+        a single atom at the origin and no MM atoms, and the sum of these energies
+        over each end state's real atoms is subtracted from its energy. This
+        keeps the energy small enough for OpenMM's single precision energy
+        buffer, and only shifts the free energy by a constant that depends on
+        the composition, which cancels between the legs of a free energy cycle.
+        Lambda is set by the 'ml' lever of the 'qmff' force.
 
     Returns
     -------
@@ -234,11 +238,6 @@ def create_engine(
 
         if not gpu_resident:
             raise ValueError("'interpolate=\"end_states\"' requires 'gpu_resident'")
-
-        if not mechanical_embedding:
-            raise ValueError(
-                "'interpolate=\"end_states\"' requires 'mechanical_embedding'"
-            )
     else:
         for mol in qm_atoms.molecules():
             if mol.has_property(map["is_perturbable"]):

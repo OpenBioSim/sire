@@ -375,12 +375,14 @@ def _end_state_energy(numbers, xyz):
     return 1e-3 * (z.unsqueeze(-1) * z.unsqueeze(-2) * d2).sum(dim=(-2, -1))
 
 
-def _end_states_dynamics(mols, callback, lam, cuda_graph=False):
+def _end_states_dynamics(
+    mols, callback, lam, cuda_graph=False, electrostatic=False, schedule=None
+):
     qm_mols, engine = sr.qm.create_engine(
         mols,
         mols[0],
         callback,
-        mechanical_embedding=True,
+        mechanical_embedding=not electrostatic,
         gpu_resident=True,
         cuda_graph=cuda_graph,
         interpolate="end_states",
@@ -394,6 +396,7 @@ def _end_states_dynamics(mols, callback, lam, cuda_graph=False):
         precision="mixed",
         temperature="298 K",
         lambda_value=lam,
+        schedule=schedule,
     )
 
     return qm_mols, d
@@ -446,6 +449,131 @@ def test_gpu_resident_end_states(merged_ethane_methanol, lam):
     assert nrg1 - nrg0 == pytest.approx(expected.item(), abs=1e-3)
     assert np.abs((forces1 - forces0)[:n] + 10.0 * grad.numpy()).max() < 1e-2
     assert np.abs((forces1 - forces0)[n:]).max() < 1e-2
+
+
+def _end_state_embedding(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+    """
+    A Coulomb energy for each end state between QM charges of Z / 10 and the
+    MM charges within the cutoff, so ghost atoms don't contribute.
+    """
+    energies = []
+
+    for z, q_mm, qm, mm in zip(numbers, charges_mm, xyz_qm, xyz_mm):
+        r = torch.linalg.norm(
+            _min_image(mm.unsqueeze(0) - qm.unsqueeze(1), cell), dim=2
+        )
+        q_qm = 0.1 * z.to(r.dtype)
+        mask = (r < CUTOFF).to(r.dtype)
+        energies.append(
+            COULOMB * (mask * q_qm.unsqueeze(1) * q_mm.unsqueeze(0) / r).sum()
+        )
+
+    return torch.stack(energies)
+
+
+def _end_state_electrostatic(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+    return torch.stack(
+        (
+            _end_state_energy(numbers, xyz_qm),
+            _end_state_embedding(numbers, charges_mm, xyz_qm, xyz_mm, cell),
+        )
+    )
+
+
+@pytest.mark.parametrize("embed", [None, 0.25])
+@pytest.mark.parametrize("lam", [0.0, 0.3, 1.0])
+def test_gpu_resident_end_states_electrostatic(merged_ethane_methanol, lam, embed):
+    """
+    The energy and forces interpolate between the in vacuo and embedding
+    energies of the end states, with the embedding scaled by the embed lever.
+    """
+    from openmm import unit
+
+    schedule = None
+
+    if embed is not None:
+        schedule = sr.cas.LambdaSchedule.standard_morph()
+        schedule.set_equation(
+            stage="morph", force="qmff", lever="embed", equation=embed
+        )
+
+    def no_qm(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return 0.0 * xyz_qm.sum(dim=(-2, -1))
+
+    _, d0 = _end_states_dynamics(
+        merged_ethane_methanol.clone(),
+        no_qm,
+        lam,
+        electrostatic=True,
+        schedule=schedule,
+    )
+    qm_mols, d1 = _end_states_dynamics(
+        merged_ethane_methanol.clone(),
+        _end_state_electrostatic,
+        lam,
+        electrostatic=True,
+        schedule=schedule,
+    )
+
+    nrg0, forces0, xyz = _state(d0)
+    nrg1, forces1, _ = _state(d1)
+
+    mol = qm_mols[0]
+    n = mol.num_atoms()
+
+    numbers = torch.tensor(
+        [
+            [atom.property(f"element{state}").num_protons() for atom in mol.atoms()]
+            for state in ("0", "1")
+        ]
+    )
+    charges_mm = torch.tensor(
+        [atom.charge().value() for atom in qm_mols.atoms()][n:], dtype=torch.float64
+    )
+    cell = torch.tensor(
+        np.asarray(
+            d1.context()
+            .getState()
+            .getPeriodicBoxVectors(asNumpy=True)
+            .value_in_unit(unit.angstrom)
+        ),
+        dtype=torch.float64,
+    )
+
+    xyz_qm = torch.tensor(xyz[:n], dtype=torch.float64).requires_grad_(True)
+    xyz_mm = torch.tensor(xyz[n:], dtype=torch.float64).requires_grad_(True)
+
+    energies = _end_state_electrostatic(
+        numbers,
+        charges_mm.expand(2, -1),
+        torch.stack((xyz_qm, xyz_qm)),
+        xyz_mm.expand(2, -1, -1),
+        cell,
+    )
+    weight = 1.0 if embed is None else embed
+    expected = (1.0 - lam) * (energies[0, 0] + weight * energies[1, 0]) + lam * (
+        energies[0, 1] + weight * energies[1, 1]
+    )
+    grad_qm, grad_mm = torch.autograd.grad(expected, [xyz_qm, xyz_mm])
+
+    assert nrg1 - nrg0 == pytest.approx(expected.item(), abs=1e-3)
+    assert np.abs((forces1 - forces0)[:n] + 10.0 * grad_qm.numpy()).max() < 1e-2
+    assert np.abs((forces1 - forces0)[n:] + 10.0 * grad_mm.numpy()).max() < 1e-2
+
+
+def test_gpu_resident_end_states_electrostatic_reuse(merged_ethane_methanol):
+    """Electrostatic end-state energies are reused for energy-only evaluations."""
+    calls = [0]
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        calls[0] += 1
+        return _end_state_electrostatic(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    _, d = _end_states_dynamics(
+        merged_ethane_methanol.clone(), callback, 0.5, electrostatic=True
+    )
+
+    _check_reuse(d, calls)
 
 
 def _check_reuse(d, calls):

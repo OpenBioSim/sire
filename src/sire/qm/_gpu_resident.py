@@ -225,7 +225,9 @@ class GpuResidentCallback:
         if self._end_state_numbers is not None:
             numbers = self._end_state_numbers
             self._offsets = self._reference_energies(device)
-            self._channel_energies = torch.zeros(2, dtype=torch.float64, device=device)
+            self._channel_energies = torch.zeros(
+                (2, 2), dtype=torch.float64, device=device
+            )
 
         self._numbers_tensor = torch.tensor(numbers, dtype=torch.int64, device=device)
 
@@ -253,8 +255,8 @@ class GpuResidentCallback:
 
         elements = sorted({z for numbers in self._end_state_numbers for z in numbers})
 
-        empty_q = torch.zeros((0,), dtype=torch.float64, device=device)
-        empty_xyz = torch.zeros((0, 3), dtype=torch.float64, device=device)
+        empty_q = torch.zeros((2, 0), dtype=torch.float64, device=device)
+        empty_xyz = torch.zeros((2, 0, 3), dtype=torch.float64, device=device)
 
         reference = {0: 0.0}
 
@@ -262,14 +264,38 @@ class GpuResidentCallback:
             if z > 0:
                 numbers = torch.full((2, 1), z, dtype=torch.int64, device=device)
                 xyz = torch.zeros((2, 1, 3), dtype=torch.float64, device=device)
-                nrg = self._func(numbers, empty_q, xyz, empty_xyz, self._cell)
-                reference[z] = nrg[0].item()
+                nrg = self._end_state_energies(numbers, empty_q, xyz, empty_xyz)
+                reference[z] = nrg[0, 0].item()
 
         return torch.tensor(
             [sum(reference[z] for z in numbers) for numbers in self._end_state_numbers],
             dtype=torch.float64,
             device=device,
         )
+
+    def _end_state_energies(self, numbers, charges_mm, xyz_qm, xyz_mm):
+        """
+        Return the in vacuo and embedding energies of each end state, with
+        shape (2, 2). The callback returns the in vacuo energies, with shape (2,),
+        or the in vacuo energies followed by the embedding terms, which are summed.
+        """
+        import torch
+
+        energies = self._func(numbers, charges_mm, xyz_qm, xyz_mm, self._cell).double()
+
+        if energies.ndim == 1:
+            energies = energies.unsqueeze(0)
+
+        return torch.stack((energies[0], energies[1:].sum(dim=0)))
+
+    def _combine(self, energies):
+        """Weight the end-state energies by the ml and embed lambda values."""
+        import torch
+
+        lam, embed = self._weights[0], self._weights[1]
+        weights = torch.stack((1.0 - lam, lam))
+
+        return (weights * (energies[0] + embed * energies[1])).sum()
 
     def _warn_if_box_too_small(self):
         """Match the host engines' box check. Only run at setup, since it syncs."""
@@ -348,20 +374,31 @@ class GpuResidentCallback:
 
         if self._end_state_numbers is not None:
             xyz_qm = self._xyz_qm.detach().requires_grad_(True)
-            energies = (
-                self._func(
-                    self._numbers_tensor,
-                    empty_q,
-                    torch.stack((xyz_qm, xyz_qm)),
-                    empty_xyz,
-                    self._cell,
-                ).double()
-                - self._offsets
+            inputs = [xyz_qm]
+
+            if self._is_mechanical:
+                xyz_mm, charges = empty_xyz, empty_q
+            else:
+                xyz_mm = self._xyz_mm.detach().requires_grad_(True)
+                charges = self._charges_mm
+                inputs.append(xyz_mm)
+
+            vac, emb = self._end_state_energies(
+                self._numbers_tensor,
+                charges.expand(2, -1),
+                torch.stack((xyz_qm, xyz_qm)),
+                xyz_mm.expand(2, -1, -1),
             )
-            lam = self._weights[0]
-            nrg = (1.0 - lam) * energies[0] + lam * energies[1]
-            (grad,) = torch.autograd.grad(nrg, [xyz_qm])
-            self._forces_qm.copy_(-10.0 * grad)
+            energies = torch.stack((vac - self._offsets, emb))
+            nrg = self._combine(energies)
+
+            grads = torch.autograd.grad(
+                nrg, inputs, allow_unused=True, materialize_grads=True
+            )
+            self._forces_qm.copy_(-10.0 * grads[0])
+            if not self._is_mechanical:
+                self._forces_mm.copy_(-10.0 * grads[1])
+
             self._channel_energies.copy_(energies.detach())
             nrg = nrg.detach()
         elif self._links is None:
@@ -416,15 +453,11 @@ class GpuResidentCallback:
     def _reuse(self):
         """
         Recompute the energy from the last end-state energies with the current
-        lambda weight. Otherwise the last energy is unchanged, and is scaled by
+        lambda weights. Otherwise the last energy is unchanged, and is scaled by
         lambda when it is added to OpenMM's buffer.
         """
         if self._end_state_numbers is not None:
-            lam = self._weights[0]
-            energies = self._channel_energies
-            self._energy.copy_(
-                ((1.0 - lam) * energies[0] + lam * energies[1]).reshape(1)
-            )
+            self._energy.copy_(self._combine(self._channel_energies).reshape(1))
 
     def __call__(
         self,

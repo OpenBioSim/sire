@@ -304,10 +304,11 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   energy calculations with an ML intramolecular potential. The energy of a perturbable
   molecule is interpolated between the ML energies of its two end states, evaluated as
   one batch by a GPU-resident callback, and the MM intramolecular terms between real
-  atoms are removed in each end state. The energies of the end states' isolated atoms
-  are subtracted, so that the energy is accurate in single precision. The QM force is
-  now controlled by the ``ml`` and ``embed`` levers of the ``qmff`` force, and equations
-  set for all ``qmff`` levers apply to both.
+  atoms are removed in each end state. With electrostatic embedding, the in vacuo and
+  embedding energies are weighted separately. The energies of the end states' isolated
+  atoms are subtracted, so that the energy is accurate in single precision. The QM force
+  is now controlled by the ``ml`` and ``embed`` levers of the ``qmff`` force, and
+  equations set for all ``qmff`` levers apply to both.
 
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
