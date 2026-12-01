@@ -17,8 +17,7 @@
 
 namespace SireOpenMM
 {
-    // The MM atoms within the QM/MM cutoff, selected and switched by group (residue),
-    // so that neutral groups such as water molecules remain neutral.
+    // The MM atoms within the QM/MM cutoff, selected and switched by group (residue).
     struct QMGroupSelection
     {
         // Per accepted MM atom, in group order.
@@ -36,11 +35,8 @@ namespace SireOpenMM
         QVector<int> sizes;
     };
 
-    /** Select the groups of the 'candidates' MM atoms whose centroids (Angstrom) are
-        within 'cutoff' of the nearest QM atom, imaging each atom about 'center' and
-        scaling its charge by the switching function at its group's distance. Atoms
-        with no group, i.e. an empty 'groups', form their own groups. If 'neighbour_list'
-        is not null, it is filled with the atoms of groups within 'neighbour_list_cutoff'. */
+    // Select the MM groups whose centroids are within the cutoff of the nearest QM atom,
+    // scaling their charges by the switching function at that distance.
     inline QMGroupSelection selectQMGroups(const std::vector<OpenMM::Vec3> &positions,
                                            const QVector<int> &candidates,
                                            const QVector<double> &charges,
@@ -56,14 +52,14 @@ namespace SireOpenMM
     {
         using SireMaths::Vector;
 
-        // The imaged positions of each group's atoms, in candidate order.
+        // Each group is made whole about its first atom, which is imaged about the centre.
         QHash<int, int> group_index;
         QVector<QVector<int>> members;
         QVector<QVector<Vector>> member_xyz;
 
         for (const auto i : candidates)
         {
-            const int group = groups.isEmpty() ? -(i + 1) : groups[i];
+            const int group = i < groups.size() ? groups[i] : -(i + 1);
 
             auto it = group_index.constFind(group);
             int slot;
@@ -78,8 +74,9 @@ namespace SireOpenMM
                 slot = it.value();
 
             const Vector mm_vec(10 * positions[i][0], 10 * positions[i][1], 10 * positions[i][2]);
+            const Vector reference = member_xyz[slot].isEmpty() ? center : member_xyz[slot][0];
             members[slot].append(i);
-            member_xyz[slot].append(space.getMinimumImage(mm_vec, center));
+            member_xyz[slot].append(space.getMinimumImage(mm_vec, reference));
         }
 
         QMGroupSelection selection;
@@ -138,12 +135,8 @@ namespace SireOpenMM
         return selection;
     }
 
-    /** Add the forces from the positional dependence of the switching function. Each
-        group's charges depend on the distance of its centroid from the nearest QM atom,
-        so the force is shared equally by the group's atoms, with an equal and opposite
-        force on the nearest QM atom, or split between QM1 and MM1 for a link atom.
-        'dE_dq(i)' is the derivative of the energy with respect to the switched charge
-        of accepted atom i, and 'scale' converts dE/dq * q * ds/dr to kJ/mol/nm. */
+    // Add the switching function forces: each group's share goes equally to its atoms, with
+    // the opposite force on the nearest QM atom. 'scale' converts dE/dq * q * ds/dr to kJ/mol/nm.
     inline void addQMGroupSwitchingForces(const QMGroupSelection &selection,
                                           const std::function<double(int)> &dE_dq,
                                           const std::function<double(double)> &switch_deriv,

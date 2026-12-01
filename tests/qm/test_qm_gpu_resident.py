@@ -48,8 +48,14 @@ def _coulomb_energy(xyz_qm, xyz_mm, charges_mm, cell, mm_groups=None):
     xyz_mm = centre + _min_image(xyz_mm - centre, cell)
     points = xyz_mm
     if mm_groups is not None:
+        # Make each group whole about its first atom before taking its centroid.
+        first = torch.full_like(mm_groups, len(mm_groups)).scatter_reduce(
+            0, mm_groups, torch.arange(len(mm_groups), device=mm_groups.device), "amin"
+        )
+        reference = xyz_mm[first[mm_groups]]
+        whole = reference + _min_image(xyz_mm - reference, cell)
         index = mm_groups.unsqueeze(-1).expand_as(xyz_mm)
-        sums = torch.zeros_like(xyz_mm).scatter_add(0, index, xyz_mm)
+        sums = torch.zeros_like(xyz_mm).scatter_add(0, index, whole)
         counts = torch.zeros_like(xyz_mm[:, 0]).scatter_add(
             0, mm_groups, torch.ones_like(xyz_mm[:, 0])
         )
