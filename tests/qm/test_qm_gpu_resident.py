@@ -12,6 +12,13 @@ try:
 except Exception:
     has_cuda = False
 
+try:
+    import torchani
+
+    has_torchani = True
+except Exception:
+    has_torchani = False
+
 _library = os.path.join(
     os.path.dirname(sr.__file__), "legacy", "Convert", "libSireOpenMMCUDA.so"
 )
@@ -372,6 +379,7 @@ def _end_states_dynamics(mols, callback, lam, cuda_graph=False):
         constraint="none",
         qm_engine=engine,
         platform="cuda",
+        precision="mixed",
         lambda_value=lam,
     )
 
@@ -451,6 +459,86 @@ def test_gpu_resident_end_states_graph(merged_ethane_methanol):
 
     for lam in (0.0, 0.5, 1.0):
         assert nrgs[(True, lam)] == pytest.approx(nrgs[(False, lam)], abs=1e-3)
+
+
+HARTREE_TO_KJ_PER_MOL = 2625.499639479
+
+
+def _ani2x():
+    return torchani.models.ANI2x(
+        periodic_table_index=True, device="cuda", dtype=torch.float64
+    )
+
+
+def _ani2x_callback(model):
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        species = torch.where(numbers > 0, numbers, -1)
+        return HARTREE_TO_KJ_PER_MOL * model((species, xyz_qm)).energies
+
+    return callback
+
+
+@pytest.mark.skipif(not has_torchani, reason="Requires torchani")
+@pytest.mark.parametrize("lam", [0.0, 0.5, 1.0])
+def test_gpu_resident_end_states_ani2x(merged_ethane_methanol, lam):
+    """
+    The ANI-2x energy and forces match the model evaluated on the real atoms of
+    each end state.
+    """
+    model = _ani2x()
+    ani2x = _ani2x_callback(model)
+    k = [0.0]
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return k[0] * ani2x(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    qm_mols, d = _end_states_dynamics(merged_ethane_methanol.clone(), callback, lam)
+
+    nrg0, forces0, xyz = _state(d)
+    k[0] = 1.0
+    nrg1, forces1, _ = _state(d)
+
+    mol = qm_mols[0]
+    n = mol.num_atoms()
+
+    expected_nrg = 0.0
+    expected_forces = np.zeros((n, 3))
+
+    for state, weight in (("0", 1.0 - lam), ("1", lam)):
+        numbers = [
+            atom.property(f"element{state}").num_protons() for atom in mol.atoms()
+        ]
+        real = [i for i, number in enumerate(numbers) if number > 0]
+
+        species = torch.tensor([[numbers[i] for i in real]], device="cuda")
+        xyz_qm = torch.tensor(xyz[real], dtype=torch.float64, device="cuda").unsqueeze(
+            0
+        )
+        xyz_qm.requires_grad_(True)
+
+        nrg = HARTREE_TO_KJ_PER_MOL * model((species, xyz_qm)).energies.sum()
+        (grad,) = torch.autograd.grad(nrg, [xyz_qm])
+
+        expected_nrg += weight * nrg.item()
+        expected_forces[real] -= weight * 10.0 * grad[0].cpu().numpy()
+
+    assert nrg1 - nrg0 == pytest.approx(expected_nrg, abs=1e-2)
+    assert np.abs((forces1 - forces0)[:n] - expected_forces).max() < 1e-2
+
+
+@pytest.mark.skipif(not has_torchani, reason="Requires torchani")
+def test_gpu_resident_end_states_ani2x_dynamics(merged_ethane_methanol):
+    """Dynamics with ANI-2x end states at an intermediate lambda stays finite."""
+    _, d = _end_states_dynamics(
+        merged_ethane_methanol.clone(), _ani2x_callback(_ani2x()), 0.5
+    )
+
+    d.run("0.1 ps", energy_frequency="0.01 ps", frame_frequency=0)
+
+    nrg, forces, _ = _state(d)
+
+    assert np.isfinite(nrg)
+    assert np.isfinite(forces).all()
 
 
 def test_gpu_resident_make_whole(ala_mols):
