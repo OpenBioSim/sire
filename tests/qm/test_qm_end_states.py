@@ -174,17 +174,22 @@ def test_end_states_engine(merged_ethane_methanol):
     assert mol.has_property("coordinates")
 
 
-def test_end_states_charges1(merged_ethane_methanol):
+@pytest.mark.parametrize("linked_to", ["reference", "perturbed"])
+def test_end_states_charges1(merged_ethane_methanol, linked_to):
     """
     Make sure that an end-states engine has the MM charges of each end state,
-    including those of other perturbable molecules whose charges change.
+    including those of other perturbable molecules whose charges change,
+    whichever end state they are linked to.
     """
 
     mols = sr.morph.link_to_reference(merged_ethane_methanol.clone())
 
     # A water decoupled in the perturbed state, like an alchemical ion.
     water = mols["closest 1 waters to molidx 0"].molecules()[0]
-    mols.update(sr.morph.decouple(water, as_new_molecule=False))
+    water = sr.morph.decouple(water, as_new_molecule=False)
+    if linked_to == "perturbed":
+        water = sr.morph.link_to_perturbed(water)
+    mols.update(water)
 
     qm_mols, engine = sr.qm.create_engine(
         mols,

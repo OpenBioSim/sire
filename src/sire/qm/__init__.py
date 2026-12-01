@@ -324,25 +324,28 @@ def create_engine(
         mols.update(mol)
         qm_atoms = _selection_to_atoms(mols, mol)
 
-        engine = _configure_engine(engine, mols, qm_atoms, {}, {}, {}, map)
+        numbers0 = [atom.property(map["element0"]).num_protons() for atom in qm_atoms]
+        numbers1 = [atom.property(map["element1"]).num_protons() for atom in qm_atoms]
+
+        # The MM charges of each end state, e.g. of alchemical ions.
+        charges0, charges1 = [], []
+        for m in mols.molecules():
+            if m.has_property(map["is_perturbable"]):
+                names = (map["charge0"], map["charge1"])
+            else:
+                names = (map["charge"], map["charge"])
+            for charges, name in zip((charges0, charges1), names):
+                charges.extend(q.value() for q in m.property(name).to_list())
+
+        engine.set_atoms(mols.atoms().find(qm_atoms))
+        engine.set_numbers(numbers0)
+        engine.set_charges(charges0)
+        engine.set_charges1(charges1)
+        engine.set_link_atoms({}, {}, {})
         engine.set_is_end_states(True)
 
-        # The MM charges in the perturbed end state, e.g. of alchemical ions.
-        charges1 = []
-        for m in mols.molecules():
-            name = (
-                map["charge1"]
-                if m.has_property(map["is_perturbable"])
-                else map["charge"]
-            )
-            charges1.extend(atom.property(name).value() for atom in m.atoms())
-        engine.set_charges1(charges1)
-
         py_object.configure(engine, {}, {}, {})
-        py_object.configure_end_states(
-            [atom.property(map["element0"]).num_protons() for atom in qm_atoms],
-            [atom.property(map["element1"]).num_protons() for atom in qm_atoms],
-        )
+        py_object.configure_end_states(numbers0, numbers1)
 
         engine._mols = mols
 
