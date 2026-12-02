@@ -310,6 +310,25 @@ def test_openmm_options(ala_mols, openmm_platform):
     "openmm" not in sr.convert.supported_formats(),
     reason="openmm support is not available",
 )
+def test_openmm_platform_defaults_unchanged(ala_mols):
+    import openmm
+
+    mol = ala_mols[0]
+
+    platform = openmm.Platform.getPlatformByName("CPU")
+    default = platform.getPropertyDefaultValue("Threads")
+    threads = "1" if default != "1" else "2"
+
+    omm = sr.convert.to(mol, "openmm", map={"platform": "CPU", "threads": threads})
+
+    assert omm.getPlatform().getPropertyValue(omm, "Threads") == threads
+    assert platform.getPropertyDefaultValue("Threads") == default
+
+
+@pytest.mark.skipif(
+    "openmm" not in sr.convert.supported_formats(),
+    reason="openmm support is not available",
+)
 def test_openmm_ignore_constrained(ala_mols, openmm_platform):
     mols = ala_mols
 
