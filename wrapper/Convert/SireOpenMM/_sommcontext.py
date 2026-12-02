@@ -24,6 +24,7 @@ class SOMMContext(_Context):
         platform=None,
         metadata=None,
         map=None,
+        properties=None,
     ):
         """
         Construct from a passed OpenMM Context, the
@@ -64,7 +65,7 @@ class SOMMContext(_Context):
             # more than worth it. Note that this is why minimisations
             # start running more quickly than dynamics jobs. There
             # are no constraints in minimisations
-            super().__init__(system, integrator, platform)
+            super().__init__(system, integrator, platform, properties or {})
 
             # place the coordinates and velocities into the context
             set_openmm_coordinates_and_velocities(self, metadata)
