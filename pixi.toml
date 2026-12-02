@@ -159,10 +159,12 @@ ambertools = ">=22"
 [feature.emle.target.osx-arm64.dependencies]
 ambertools = ">=22"
 
-# Dev-only EMLE extras: the CUDA compiler for the fused operators, and MACE.
-# Kept out of the 'emle' feature, which is used to generate the conda recipe.
+# Dev-only EMLE extras: the CUDA compiler for the fused operators, a CUDA build
+# of PyTorch, and MACE. Kept out of the 'emle' feature, which is used to
+# generate the conda recipe.
 [feature.emle-cuda.target.linux-64.dependencies]
 cuda-nvcc = "*"
+pytorch = { version = "*", build = "cuda*" }
 
 [feature.emle-cuda.target.linux-64.pypi-dependencies]
 mace-torch = "*"
