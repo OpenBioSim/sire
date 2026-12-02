@@ -292,6 +292,11 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   previously wrapped into the finite box given to OpenMM, and pass ``None`` rather than
   the box vectors as the cell to the callback or Torch model.
 
+* Fixed OpenMM contexts being created on the wrong GPU when dynamics objects are created
+  concurrently from several threads. The platform properties, such as the device, are
+  now passed to the context rather than set as defaults on the platform, which is
+  shared by the whole process.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

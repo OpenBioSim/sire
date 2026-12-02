@@ -670,9 +670,13 @@ try:
 
         supported_properties = platform.getPropertyNames()
 
+        # Passed to the context, since the platform's defaults are shared between
+        # threads.
+        properties = {}
+
         if "Precision" in supported_properties and map.specified("precision"):
             precision = map.get_string("precision")
-            platform.setPropertyDefaultValue("Precision", precision)
+            properties["Precision"] = precision
 
         if "Threads" in supported_properties and map.specified("threads"):
             try:
@@ -680,7 +684,7 @@ try:
             except Exception:
                 threads = map["threads"].source()
 
-            platform.setPropertyDefaultValue("Threads", str(threads))
+            properties["Threads"] = str(threads)
 
         if "DeviceIndex" in supported_properties and map.specified("device"):
             try:
@@ -688,11 +692,11 @@ try:
             except Exception:
                 device_index = map["device"].source()
 
-            platform.setPropertyDefaultValue("DeviceIndex", str(device_index))
+            properties["DeviceIndex"] = str(device_index)
 
         if map.specified("cpu_pme") and "UseCpuPme" in supported_properties:
             usecpu = int(map["cpu_pme"].value().as_boolean())
-            platform.setPropertyDefaultValue("UseCpuPme", str(usecpu).lower())
+            properties["UseCpuPme"] = str(usecpu).lower()
 
         if "OpenCLPlatformIndex" in supported_properties and map.specified(
             "opencl_platform_index"
@@ -704,9 +708,7 @@ try:
             except Exception:
                 opencl_platform_index = map["opencl_platform_index"].source()
 
-            platform.setPropertyDefaultValue(
-                "OpenCLPlatformIndex", str(opencl_platform_index)
-            )
+            properties["OpenCLPlatformIndex"] = str(opencl_platform_index)
 
         try:
             from ._sommcontext import SOMMContext
@@ -715,6 +717,7 @@ try:
                 system=system,
                 integrator=integrator,
                 platform=platform,
+                properties=properties,
                 metadata=openmm_metadata,
                 map=map,
             )
