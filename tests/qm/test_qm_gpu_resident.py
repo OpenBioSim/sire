@@ -37,18 +37,32 @@ def _pair_energy(xyz_qm):
     return 0.01 * ((xyz_qm[i] - xyz_qm[j]) ** 2).sum()
 
 
-def _coulomb_energy(xyz_qm, xyz_mm, charges_mm, cell):
+def _coulomb_energy(xyz_qm, xyz_mm, charges_mm, cell, mm_groups=None):
     """
-    Unit QM charges interacting with MM charges within the cutoff of the nearest
-    QM atom, including link atoms, with the MM atoms re-imaged about the QM
-    centre, as on the host.
+    Unit QM charges interacting with MM charges whose group centroid is within
+    the cutoff of the nearest QM atom, including link atoms, with the MM atoms
+    re-imaged about the QM centre, as on the host.
     """
     xyz_qm = xyz_qm[0] + _min_image(xyz_qm - xyz_qm[0], cell)
     centre = xyz_qm.mean(dim=0)
     xyz_mm = centre + _min_image(xyz_mm - centre, cell)
+    points = xyz_mm
+    if mm_groups is not None:
+        # Make each group whole about its first atom before taking its centroid.
+        first = torch.full_like(mm_groups, len(mm_groups)).scatter_reduce(
+            0, mm_groups, torch.arange(len(mm_groups), device=mm_groups.device), "amin"
+        )
+        reference = xyz_mm[first[mm_groups]]
+        whole = reference + _min_image(xyz_mm - reference, cell)
+        index = mm_groups.unsqueeze(-1).expand_as(xyz_mm)
+        sums = torch.zeros_like(xyz_mm).scatter_add(0, index, whole)
+        counts = torch.zeros_like(xyz_mm[:, 0]).scatter_add(
+            0, mm_groups, torch.ones_like(xyz_mm[:, 0])
+        )
+        points = (sums / counts.clamp(min=1.0).unsqueeze(-1)).gather(0, index)
     r_min = (
         torch.linalg.norm(
-            _min_image(xyz_mm.unsqueeze(0) - xyz_qm.unsqueeze(1), cell), dim=2
+            _min_image(points.unsqueeze(0) - xyz_qm.unsqueeze(1), cell), dim=2
         )
         .min(dim=0)
         .values
@@ -64,12 +78,14 @@ def _forces(energy, tensors):
 
 
 def _gpu_callback(electrostatic):
-    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell, mm_groups=None):
         xyz_qm = xyz_qm.detach().requires_grad_(True)
         xyz_mm = xyz_mm.detach().requires_grad_(True)
         energy = _pair_energy(xyz_qm)
         if electrostatic:
-            energy = energy + _coulomb_energy(xyz_qm, xyz_mm, charges_mm, cell)
+            energy = energy + _coulomb_energy(
+                xyz_qm, xyz_mm, charges_mm, cell, mm_groups
+            )
         f_qm, f_mm = (
             _forces(energy, [xyz_qm, xyz_mm])
             if electrostatic
@@ -267,6 +283,32 @@ def test_gpu_resident_non_periodic(ala_mols):
 
     assert len(cells) > 0
     assert all(cell is None for cell in cells)
+
+
+def test_gpu_resident_mm_groups(ala_mols):
+    """A callback accepting 'mm_groups' is passed the residue of each MM atom."""
+    recorded = []
+    gpu_callback = _gpu_callback(True)
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell, mm_groups=None):
+        recorded.append(mm_groups.cpu().numpy())
+        return gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, gpu_resident=True)
+
+    d = qm_mols.dynamics(
+        timestep="1 fs", constraint="none", qm_engine=engine, platform="cuda"
+    )
+    d.context().getState(getEnergy=True)
+
+    groups = recorded[-1]
+    sizes = [mols[i].num_atoms() for i in range(1, mols.num_molecules())]
+    assert len(groups) == sum(sizes)
+
+    expected = np.repeat(np.arange(len(sizes)), sizes)
+    assert np.array_equal(groups, expected)
 
 
 def test_gpu_resident_make_whole(ala_mols):

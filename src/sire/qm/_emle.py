@@ -134,7 +134,9 @@ def emle(
         calculations.
 
     cutoff : str or sire.legacy.Units.GeneralUnit, optional, default="7.5A"
-        The cutoff to use for the QM/MM calculation.
+        The cutoff to use for the QM/MM calculation. MM residues are included
+        or excluded as a whole, using the distance from their centroid to the
+        nearest QM atom.
 
     neighbour_list_frequency : int, optional, default=0
         The frequency with which to update the neighbour list. A value of
@@ -152,8 +154,10 @@ def emle(
         The width of the switching region as a fraction of the cutoff (0 to 1).
         A quintic switching function is applied to the MM charges over the last
         ``switch_width * cutoff`` angstroms before the cutoff, smoothly scaling
-        them to zero. Set to 0 or None to disable switching (not recommended
-        for production MD with charged ML regions).
+        them to zero. All charges in an MM residue are scaled by the same value,
+        at the distance of the residue's centroid, so that neutral residues such
+        as water molecules remain neutral. Set to 0 or None to disable switching
+        (not recommended for production MD with charged ML regions).
 
     gpu_resident : bool, optional, default=False
         Whether to evaluate the model on GPU-resident data with the OpenMM

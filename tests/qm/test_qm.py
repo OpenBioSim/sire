@@ -572,6 +572,168 @@ def test_qm_force_cleared_outside_cutoff(ala_mols):
     assert force_x(outside) == 0.0
 
 
+def _coulomb_callback(qm_charge):
+    """
+    A callback for a uniform QM charge interacting with the MM charges, which
+    returns dE/dq so that Sire applies the switching function forces.
+    """
+
+    coulomb = 1389.35458  # kJ/mol Angstrom / e^2
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        xyz_qm = np.array(xyz_qm)
+        forces_qm = np.zeros_like(xyz_qm)
+        if len(xyz_mm) == 0:
+            return 0.0, forces_qm.tolist(), [], []
+
+        xyz_mm = np.array(xyz_mm)
+        q = np.array(charges_mm)
+        delta = xyz_mm[:, None, :] - xyz_qm[None, :, :]
+        r = np.linalg.norm(delta, axis=2)
+        phi = (coulomb * qm_charge / r).sum(axis=1)
+        grad = -coulomb * qm_charge * delta / r[..., None] ** 3
+
+        energy = (q * phi).sum()
+        forces_mm = -q[:, None] * grad.sum(axis=1)
+        forces_qm = (q[:, None, None] * grad).sum(axis=0)
+
+        # Convert the forces from kJ/mol/A to kJ/mol/nm.
+        return (
+            energy,
+            (10 * forces_qm).tolist(),
+            (10 * forces_mm).tolist(),
+            phi.tolist(),
+        )
+
+    return callback
+
+
+def _shell_water(mols, qm_atoms, inner, outer):
+    """Return the index of the water whose centroid is nearest the middle of a shell."""
+    box = np.array([x.value() for x in mols.space().dimensions()])
+    qm = sr.io.get_coords_array(qm_atoms)
+
+    best, water = None, None
+    for i in range(1, mols.num_molecules()):
+        delta = qm - sr.io.get_coords_array(mols[i]).mean(axis=0)
+        r = np.linalg.norm(delta - box * np.round(delta / box), axis=1).min()
+        if inner < r < outer:
+            score = abs(r - 0.5 * (inner + outer))
+            if best is None or score < best:
+                best, water = score, i
+
+    assert water is not None
+    return water
+
+
+def test_qm_switching_by_residue(ala_mols):
+    """
+    Make sure that MM residues are included or excluded whole and that all of
+    their charges are scaled by the same switching function value.
+    """
+
+    recorded = {}
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        recorded["charges"] = list(charges_mm)
+        recorded["idx"] = list(idx_mm)
+        return (
+            0.0,
+            np.zeros((len(xyz_qm), 3)).tolist(),
+            np.zeros((len(xyz_mm), 3)).tolist(),
+        )
+
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, cutoff="7.5 A")
+
+    d = qm_mols.dynamics(
+        timestep="1fs", constraint="none", qm_engine=engine, platform="reference"
+    )
+    d.context().getState(getEnergy=True)
+
+    charges = [atom.charge().value() for atom in mols.atoms()]
+    scaled = dict(zip(recorded["idx"], recorded["charges"]))
+
+    num_switched = 0
+    offset = mols[0].num_atoms()
+    for i in range(1, mols.num_molecules()):
+        water = range(offset, offset + mols[i].num_atoms())
+        offset += mols[i].num_atoms()
+
+        present = [idx in scaled for idx in water]
+        assert all(present) or not any(present)
+        if not any(present):
+            continue
+
+        factors = [scaled[idx] / charges[idx] for idx in water]
+        assert np.allclose(factors, factors[0])
+        assert np.isclose(sum(scaled[idx] for idx in water), 0.0, atol=1e-6)
+
+        if factors[0] < 1.0:
+            num_switched += 1
+
+    assert num_switched > 0
+
+
+def test_qm_switching_forces(ala_mols):
+    """
+    Make sure that the switching function forces on a water in the switching
+    region, and on the QM atoms, are the negative gradient of the QM energy.
+    """
+
+    import openmm
+
+    mols = ala_mols.clone()
+
+    # A charged QM region, as for the spurious torque on waters at the cutoff.
+    qm_mols, engine = sr.qm.create_engine(
+        mols, mols[0], _coulomb_callback(-0.1), cutoff="7.5 A", switch_width=0.2
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1fs", constraint="none", qm_engine=engine, platform="reference"
+    )
+    context = d.context()
+
+    group = next(
+        f.getForceGroup()
+        for f in context.getSystem().getForces()
+        if f.getName() == "QMForce"
+    )
+
+    nm = openmm.unit.nanometer
+    kj = openmm.unit.kilojoule_per_mole
+
+    state = context.getState(getPositions=True, getForces=True, groups={group})
+    positions = state.getPositions(asNumpy=True).value_in_unit(nm)
+    forces = state.getForces(asNumpy=True).value_in_unit(kj / nm)
+
+    def energy(pos):
+        context.setPositions(pos * nm)
+        state = context.getState(getEnergy=True, groups={group})
+        return state.getPotentialEnergy().value_in_unit(kj)
+
+    # A water whose centroid is in the switching region, 6.0 to 7.5 A.
+    water = _shell_water(mols, mols[0], 6.2, 7.3)
+    start = sum(mols[i].num_atoms() for i in range(water))
+    indices = list(range(start, start + mols[water].num_atoms()))
+    indices += list(range(mols[0].num_atoms()))
+
+    delta = 1e-5
+    for idx in indices:
+        fd_force = np.zeros(3)
+        for k in range(3):
+            pos = positions.copy()
+            pos[idx, k] += delta
+            e_plus = energy(pos)
+            pos[idx, k] -= 2 * delta
+            e_minus = energy(pos)
+            fd_force[k] = -(e_plus - e_minus) / (2 * delta)
+
+        assert np.allclose(forces[idx], fd_force, rtol=1e-4, atol=1e-2)
+
+
 def _check_link_atom_forces(qm_mols, engine, atol, indices=None):
     """
     Compare the forces on the atoms around the link atoms of the alanine

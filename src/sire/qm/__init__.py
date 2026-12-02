@@ -61,7 +61,9 @@ def create_engine(
             - forces_mm: A list of forces on the atoms in the MM region in kJ/mol/nm.
 
     cutoff : str or sire.legacy.Units.GeneralUnit, optional, default="7.5A"
-        The cutoff to use for the QM/MM calculation.
+        The cutoff to use for the QM/MM calculation. MM residues are included
+        or excluded as a whole, using the distance from their centroid to the
+        nearest QM atom.
 
     neighbour_list_frequency : int, optional, default=0
         The frequency with which to update the neighbour list. A value of
@@ -86,7 +88,9 @@ def create_engine(
         The width of the switching region as a fraction of the cutoff (0 to 1).
         A quintic switching function is applied to the MM charges over the last
         ``switch_width * cutoff`` angstroms before the cutoff, smoothly scaling
-        them to zero. Set to 0 or None to disable switching (not recommended
+        them to zero. All charges in an MM residue are scaled by the same value,
+        at the distance of the residue's centroid, so that neutral residues such
+        as water molecules remain neutral. Set to 0 or None to disable switching (not recommended
         for production MD with charged ML regions).
 
     gpu_resident : bool, optional, default=False
@@ -99,8 +103,11 @@ def create_engine(
         None for non-periodic systems. All MM atoms are passed (none with
         mechanical embedding), so the callback applies its own cutoff, e.g. with
         emle.models.preprocess, and 'cutoff', 'switch_width' and
-        'neighbour_list_frequency' aren't used. It should return the energy in
-        kJ/mol, and the QM and MM forces in kJ/mol/nm, as torch tensors.
+        'neighbour_list_frequency' aren't used. If the callback accepts an
+        'mm_groups' keyword argument, it is also passed the group (residue)
+        index of each MM atom, numbered from zero, so that it can apply the
+        cutoff and switching by group. It should return the energy in kJ/mol,
+        and the QM and MM forces in kJ/mol/nm, as torch tensors.
 
         On its own this gives little speed-up, since the model usually
         dominates. The gain comes with a capturable model and 'cuda_graph',

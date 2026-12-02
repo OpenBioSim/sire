@@ -47,6 +47,7 @@
 #include "deviceqm.h"
 #include "pyqm.h"
 #include "qmbox.h"
+#include "qmgroups.h"
 
 using namespace SireMaths;
 using namespace SireOpenMM;
@@ -333,7 +334,7 @@ static const RegisterMetaType<PyQMForce> r_pyqmforce(NO_ROOT);
 
 QDataStream &operator<<(QDataStream &ds, const PyQMForce &pyqmforce)
 {
-    writeHeader(ds, r_pyqmforce, 3);
+    writeHeader(ds, r_pyqmforce, 4);
 
     SharedDataStream sds(ds);
 
@@ -341,7 +342,8 @@ QDataStream &operator<<(QDataStream &ds, const PyQMForce &pyqmforce)
         << pyqmforce.is_mechanical << pyqmforce.lambda << pyqmforce.atoms
         << pyqmforce.mm1_to_qm << pyqmforce.mm1_to_mm2 << pyqmforce.bond_scale_factors
         << pyqmforce.mm2_atoms << pyqmforce.numbers << pyqmforce.charges
-        << pyqmforce.switch_width << pyqmforce.use_switch << pyqmforce.is_gpu_resident;
+        << pyqmforce.switch_width << pyqmforce.use_switch << pyqmforce.is_gpu_resident
+        << pyqmforce.groups;
 
     return ds;
 }
@@ -350,9 +352,17 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
 {
     VersionID v = readHeader(ds, r_pyqmforce);
 
-    if (v == 3)
+    if (v == 4)
     {
         SharedDataStream sds(ds);
+
+        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident >> pyqmforce.groups;
+    }
+    else if (v == 3)
+    {
+        SharedDataStream sds(ds);
+
+        pyqmforce.groups.clear();
 
         sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident;
     }
@@ -363,6 +373,7 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch;
 
         pyqmforce.is_gpu_resident = false;
+        pyqmforce.groups.clear();
     }
     else if (v == 1)
     {
@@ -373,9 +384,10 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         pyqmforce.switch_width = 0.2;
         pyqmforce.use_switch = true;
         pyqmforce.is_gpu_resident = false;
+        pyqmforce.groups.clear();
     }
     else
-        throw version_error(v, "1, 2, 3", r_pyqmforce, CODELOC);
+        throw version_error(v, "1, 2, 3, 4", r_pyqmforce, CODELOC);
 
     return ds;
 }
@@ -427,6 +439,7 @@ PyQMForce::PyQMForce(const PyQMForce &other) : callback(other.callback),
                                                bond_scale_factors(other.bond_scale_factors),
                                                numbers(other.numbers),
                                                charges(other.charges),
+                                               groups(other.groups),
                                                switch_width(other.switch_width),
                                                use_switch(other.use_switch),
                                                is_gpu_resident(other.is_gpu_resident)
@@ -447,6 +460,7 @@ PyQMForce &PyQMForce::operator=(const PyQMForce &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
+    this->groups = other.groups;
     this->switch_width = other.switch_width;
     this->use_switch = other.use_switch;
     this->is_gpu_resident = other.is_gpu_resident;
@@ -550,6 +564,16 @@ QVector<int> PyQMForce::getNumbers() const
 QVector<double> PyQMForce::getCharges() const
 {
     return this->charges;
+}
+
+QVector<int> PyQMForce::getGroups() const
+{
+    return this->groups;
+}
+
+void PyQMForce::setGroups(QVector<int> groups)
+{
+    this->groups = groups;
 }
 
 double PyQMForce::getSwitchWidth() const
@@ -807,8 +831,8 @@ double PyQMForceImpl::computeForce(
     unsigned int num_mm = 0;
 
     // ds/dr of the quintic switching function (zero outside the switching region).
-    // Defined at outer scope so the chain-rule correction loop can use it after
-    // the electrostatic-embedding block closes.
+    // Defined at outer scope so the switching forces can use it after the
+    // electrostatic-embedding block closes.
     auto switch_deriv = [&](double r) -> double
     {
         if (not this->use_switch or r <= this->r_switch or r >= this->cutoff)
@@ -817,12 +841,9 @@ double PyQMForceImpl::computeForce(
         return -30.0 * x * x * (x - 1.0) * (x - 1.0) / (this->cutoff - this->r_switch);
     };
 
-    // Unscaled charges and chain-rule data for accepted MM atoms.
-    // Declared at outer scope for the same reason as switch_deriv above.
-    QVector<double> charges_unscaled;
-    QVector<double> min_dists;
-    QVector<Vector> nearest_qm_vecs;
-    QVector<int> nearest_qm_atom_idxs;
+    // The MM atoms within the cutoff, selected and switched by group. Declared at
+    // outer scope for the same reason as switch_deriv above.
+    QMGroupSelection selection;
 
     // The QM1 and MM1 indices and bond scale factor for each link atom.
     QVector<int> link_qm1_idxs;
@@ -917,127 +938,51 @@ double PyQMForceImpl::computeForce(
             return 1.0 - x * x * x * (6.0 * x * x - 15.0 * x + 10.0);
         };
 
-        // Manually work out the MM point charges and build the neighbour list.
+        // Work out the MM point charges, and rebuild the neighbour list if needed.
+        QVector<int> candidates;
+        QSet<int> *neighbour_list = nullptr;
+
         if (not this->is_neighbour_list or this->step_count % this->neighbour_list_frequency == 0)
         {
-            // Clear the neighbour list.
             if (this->is_neighbour_list)
             {
                 this->neighbour_list.clear();
+                neighbour_list = &this->neighbour_list;
             }
 
             // Restraint anchor particles follow the atoms and have no charge.
-            const int num_atoms = this->owner.getCharges().size();
+            const int num_atoms = std::min<int>(positions.size(), this->owner.getCharges().size());
 
-            i = 0;
-            // Loop over all of the OpenMM positions.
-            for (const auto &pos : positions)
+            // Exclude QM atoms or link atoms, which are handled later.
+            for (int j = 0; j < num_atoms; ++j)
             {
-                // Exclude QM atoms or link atoms, which are handled later.
-                if (i < num_atoms and
-                    not qm_atoms.contains(i) and
-                    not mm1_to_mm2.contains(i) and
-                    not mm2_atoms.contains(i))
+                if (not qm_atoms.contains(j) and
+                    not mm1_to_mm2.contains(j) and
+                    not mm2_atoms.contains(j))
                 {
-                    // Store the MM atom position in Sire Vector format.
-                    Vector mm_vec(10 * pos[0], 10 * pos[1], 10 * pos[2]);
-
-                    // Find the minimum distance to any QM atom.
-                    double min_dist = std::numeric_limits<double>::max();
-                    Vector nearest_qm_vec;
-                    int nearest_qm_atom_idx = -1;
-
-                    // Loop over all of the QM atoms.
-                    for (int qm_j = 0; qm_j < cutoff_qm_vecs.size(); ++qm_j)
-                    {
-                        const auto &qm_vec = cutoff_qm_vecs[qm_j];
-
-                        // Work out the distance between the current MM atom and QM atom.
-                        const auto dist = space.calcDist(mm_vec, qm_vec);
-
-                        if (dist < min_dist)
-                        {
-                            min_dist = dist;
-                            nearest_qm_vec = qm_vec;
-                            nearest_qm_atom_idx = cutoff_qm_idxs[qm_j];
-                        }
-
-                        // The current MM atom is within the neighbour list cutoff.
-                        if (this->is_neighbour_list and dist < this->neighbour_list_cutoff)
-                        {
-                            // Insert the MM atom index into the neighbour list.
-                            this->neighbour_list.insert(i);
-                        }
-                    }
-
-                    // The current MM atom is within the cutoff: add it.
-                    if (min_dist < cutoff)
-                    {
-                        // Work out the minimum image position with respect to the
-                        // reference position and add to the vector.
-                        mm_vec = space.getMinimumImage(mm_vec, center);
-                        xyz_mm.append(QVector<double>({mm_vec[0], mm_vec[1], mm_vec[2]}));
-
-                        const double q = this->owner.getCharges()[i];
-                        charges_unscaled.append(q);
-                        min_dists.append(min_dist);
-                        nearest_qm_vecs.append(nearest_qm_vec);
-                        nearest_qm_atom_idxs.append(nearest_qm_atom_idx);
-
-                        // Scale charge by switching function.
-                        charges_mm.append(q * switching_function(min_dist));
-                        idx_mm.append(i);
-                    }
+                    candidates.append(j);
                 }
-
-                // Update the atom index.
-                i++;
             }
         }
-        // Use the neighbour list.
         else
         {
-            // Loop over the MM atoms in the neighbour list.
-            for (const auto &idx : this->neighbour_list)
-            {
-                // Store the MM atom position in Sire Vector format.
-                Vector mm_vec(10 * positions[idx][0], 10 * positions[idx][1], 10 * positions[idx][2]);
-
-                // Find the minimum distance to any QM atom.
-                double min_dist = std::numeric_limits<double>::max();
-                Vector nearest_qm_vec;
-                int nearest_qm_atom_idx = -1;
-
-                for (int qm_j = 0; qm_j < cutoff_qm_vecs.size(); ++qm_j)
-                {
-                    const auto &qm_vec = cutoff_qm_vecs[qm_j];
-                    const auto dist = space.calcDist(mm_vec, qm_vec);
-                    if (dist < min_dist)
-                    {
-                        min_dist = dist;
-                        nearest_qm_vec = qm_vec;
-                        nearest_qm_atom_idx = cutoff_qm_idxs[qm_j];
-                    }
-                }
-
-                // The current MM atom is within the cutoff: add it.
-                if (min_dist < cutoff)
-                {
-                    mm_vec = space.getMinimumImage(mm_vec, center);
-                    xyz_mm.append(QVector<double>({mm_vec[0], mm_vec[1], mm_vec[2]}));
-
-                    const double q = this->owner.getCharges()[idx];
-                    charges_unscaled.append(q);
-                    min_dists.append(min_dist);
-                    nearest_qm_vecs.append(nearest_qm_vec);
-                    nearest_qm_atom_idxs.append(nearest_qm_atom_idx);
-
-                    // Scale charge by switching function.
-                    charges_mm.append(q * switching_function(min_dist));
-                    idx_mm.append(idx);
-                }
-            }
+            for (const auto j : this->neighbour_list)
+                candidates.append(j);
+            std::sort(candidates.begin(), candidates.end());
         }
+
+        selection = selectQMGroups(positions, candidates, this->owner.getCharges(),
+                                   this->owner.getGroups(), space, center, cutoff_qm_vecs,
+                                   cutoff_qm_idxs, cutoff, switching_function, neighbour_list,
+                                   this->neighbour_list_cutoff);
+
+        for (int j = 0; j < selection.idxs.size(); ++j)
+        {
+            const auto &v = selection.xyz[j];
+            xyz_mm.append(QVector<double>({v[0], v[1], v[2]}));
+        }
+        charges_mm = selection.charges;
+        idx_mm = selection.idxs;
 
         // Handle link atoms via the Charge Shift method.
         // See: https://www.ks.uiuc.edu/Research/qmmm
@@ -1197,44 +1142,17 @@ double PyQMForceImpl::computeForce(
 
         // Update the force vector.
         forces[idx] = lambda * omm_force;
+    }
 
-        // Chain-rule correction for the positional dependence of the switching function.
-        // F_correction = -(dE/dq_eff) * q_unscaled * (ds/dr) * r_hat
-        if (not dE_dcharges_mm.isEmpty() and i < dE_dcharges_mm.size() and
-            i < charges_unscaled.size())
-        {
-            const double dsdr = switch_deriv(min_dists[i]);
-            if (dsdr != 0.0)
-            {
-                // r_hat points from the nearest QM atom to the MM atom.
-                const Vector mm_vec(xyz_mm[i][0], xyz_mm[i][1], xyz_mm[i][2]);
-                const Vector r_hat =
-                    (space.getMinimumImage(mm_vec, nearest_qm_vecs[i]) - nearest_qm_vecs[i]).normalise();
-                // dE_dcharges_mm is in kJ/mol/e (converted in Python); dsdr is in 1/Å;
-                // multiply by 10 to convert kJ/mol/Å → kJ/mol/nm (OpenMM units).
-                const double correction =
-                    -dE_dcharges_mm[i] * 10.0 * charges_unscaled[i] * dsdr;
-                const OpenMM::Vec3 f_corr(correction * r_hat[0],
-                                          correction * r_hat[1],
-                                          correction * r_hat[2]);
-                // Apply to MM atom.
-                forces[idx] += lambda * f_corr;
-                // Apply an equal and opposite force to the nearest QM atom. For a
-                // link atom, split it between the QM1 and MM1 atoms.
-                const int nearest = nearest_qm_atom_idxs[i];
-                if (nearest >= 0)
-                {
-                    forces[nearest] -= lambda * f_corr;
-                }
-                else
-                {
-                    const int k = -nearest - 1;
-                    const double g = link_scales[k];
-                    forces[link_qm1_idxs[k]] -= lambda * (1.0 - g) * f_corr;
-                    forces[link_mm1_idxs[k]] -= lambda * g * f_corr;
-                }
-            }
-        }
+    // Add the forces from the positional dependence of the switching function.
+    // dE_dcharges_mm is in kJ/mol/e and ds/dr in 1/Angstrom, so scale by 10 for kJ/mol/nm.
+    if (not dE_dcharges_mm.isEmpty())
+    {
+        addQMGroupSwitchingForces(
+            selection,
+            [&](int j)
+            { return j < dE_dcharges_mm.size() ? dE_dcharges_mm[j] : 0.0; },
+            switch_deriv, space, 10.0, lambda, link_qm1_idxs, link_mm1_idxs, link_scales, forces);
     }
 
     // Project the virtual point charge forces onto the MM1 and MM2 atoms, since
@@ -1323,6 +1241,7 @@ PyQMEngine::PyQMEngine(const PyQMEngine &other) : callback(other.callback),
                                                   bond_scale_factors(other.bond_scale_factors),
                                                   numbers(other.numbers),
                                                   charges(other.charges),
+                                                  groups(other.groups),
                                                   is_gpu_resident(other.is_gpu_resident)
 {
 }
@@ -1343,6 +1262,7 @@ PyQMEngine &PyQMEngine::operator=(const PyQMEngine &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
+    this->groups = other.groups;
     this->is_gpu_resident = other.is_gpu_resident;
     return *this;
 }
@@ -1478,6 +1398,16 @@ void PyQMEngine::setCharges(QVector<double> charges)
     this->charges = charges;
 }
 
+QVector<int> PyQMEngine::getGroups() const
+{
+    return this->groups;
+}
+
+void PyQMEngine::setGroups(QVector<int> groups)
+{
+    this->groups = groups;
+}
+
 double PyQMEngine::getSwitchWidth() const
 {
     return this->switch_width;
@@ -1543,6 +1473,7 @@ QMForce *PyQMEngine::createForce() const
         this->use_switch);
 
     force->setIsGpuResident(this->is_gpu_resident);
+    force->setGroups(this->groups);
 
     return force;
 }
