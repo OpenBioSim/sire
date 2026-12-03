@@ -100,22 +100,6 @@ void register_PyQMForce_class()
             PyQMForce_exposer.def(
                 "getCharges", getCharges_function_value, bp::release_gil_policy(), "Get the atomic charges of all atoms in the system.\nReturn:s\nA vector of atomic charges for all atoms in the system.\n");
         }
-        { //::SireOpenMM::PyQMForce::getGroups
-
-            typedef ::QVector<int> (::SireOpenMM::PyQMForce::*getGroups_function_type)() const;
-            getGroups_function_type getGroups_function_value(&::SireOpenMM::PyQMForce::getGroups);
-
-            PyQMForce_exposer.def(
-                "getGroups", getGroups_function_value, bp::release_gil_policy(), "Get the group (residue) index of each atom in the system.\nReturn:s\nA vector of group indices for all atoms in the system. MM atoms are\nincluded or excluded by the cutoff, and switched, by group.\n");
-        }
-        { //::SireOpenMM::PyQMForce::setGroups
-
-            typedef void (::SireOpenMM::PyQMForce::*setGroups_function_type)(::QVector<int>);
-            setGroups_function_type setGroups_function_value(&::SireOpenMM::PyQMForce::setGroups);
-
-            PyQMForce_exposer.def(
-                "setGroups", setGroups_function_value, (bp::arg("groups")), bp::release_gil_policy(), "Set the group (residue) index of each atom in the system.\nPar:am groups\nA vector of group indices for all atoms in the system.\n");
-        }
         { //::SireOpenMM::PyQMForce::getCutoff
 
             typedef ::SireUnits::Dimension::Length (::SireOpenMM::PyQMForce::*getCutoff_function_type)() const;

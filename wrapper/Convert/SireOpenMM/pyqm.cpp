@@ -47,7 +47,7 @@
 #include "deviceqm.h"
 #include "pyqm.h"
 #include "qmbox.h"
-#include "qmgroups.h"
+#include "qmselection.h"
 
 using namespace SireMaths;
 using namespace SireOpenMM;
@@ -337,7 +337,7 @@ static const RegisterMetaType<PyQMForce> r_pyqmforce(NO_ROOT);
 
 QDataStream &operator<<(QDataStream &ds, const PyQMForce &pyqmforce)
 {
-    writeHeader(ds, r_pyqmforce, 4);
+    writeHeader(ds, r_pyqmforce, 3);
 
     SharedDataStream sds(ds);
 
@@ -346,8 +346,7 @@ QDataStream &operator<<(QDataStream &ds, const PyQMForce &pyqmforce)
         << pyqmforce.mm1_to_qm << pyqmforce.mm1_to_mm2 << pyqmforce.bond_scale_factors
         << pyqmforce.mm2_atoms << pyqmforce.numbers << pyqmforce.charges
         << pyqmforce.switch_width << pyqmforce.use_switch << pyqmforce.is_gpu_resident
-        << pyqmforce.groups << pyqmforce.embed_lambda << pyqmforce.is_end_states
-        << pyqmforce.charges1;
+        << pyqmforce.embed_lambda << pyqmforce.is_end_states << pyqmforce.charges1;
 
     return ds;
 }
@@ -356,23 +355,11 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
 {
     VersionID v = readHeader(ds, r_pyqmforce);
 
-    if (v == 4)
+    if (v == 3)
     {
         SharedDataStream sds(ds);
 
-        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident >> pyqmforce.groups >> pyqmforce.embed_lambda >> pyqmforce.is_end_states >> pyqmforce.charges1;
-    }
-    else if (v == 3)
-    {
-        SharedDataStream sds(ds);
-
-        pyqmforce.groups.clear();
-
-        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident;
-
-        pyqmforce.embed_lambda = pyqmforce.lambda;
-        pyqmforce.is_end_states = false;
-        pyqmforce.charges1.clear();
+        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident >> pyqmforce.embed_lambda >> pyqmforce.is_end_states >> pyqmforce.charges1;
     }
     else if (v == 2)
     {
@@ -381,7 +368,6 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch;
 
         pyqmforce.is_gpu_resident = false;
-        pyqmforce.groups.clear();
         pyqmforce.embed_lambda = pyqmforce.lambda;
         pyqmforce.is_end_states = false;
         pyqmforce.charges1.clear();
@@ -395,13 +381,12 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         pyqmforce.switch_width = 0.2;
         pyqmforce.use_switch = true;
         pyqmforce.is_gpu_resident = false;
-        pyqmforce.groups.clear();
         pyqmforce.embed_lambda = pyqmforce.lambda;
         pyqmforce.is_end_states = false;
         pyqmforce.charges1.clear();
     }
     else
-        throw version_error(v, "1, 2, 3, 4", r_pyqmforce, CODELOC);
+        throw version_error(v, "1, 2, 3", r_pyqmforce, CODELOC);
 
     return ds;
 }
@@ -454,7 +439,6 @@ PyQMForce::PyQMForce(const PyQMForce &other) : callback(other.callback),
                                                bond_scale_factors(other.bond_scale_factors),
                                                numbers(other.numbers),
                                                charges(other.charges),
-                                               groups(other.groups),
                                                switch_width(other.switch_width),
                                                use_switch(other.use_switch),
                                                is_gpu_resident(other.is_gpu_resident),
@@ -478,7 +462,6 @@ PyQMForce &PyQMForce::operator=(const PyQMForce &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
-    this->groups = other.groups;
     this->switch_width = other.switch_width;
     this->use_switch = other.use_switch;
     this->is_gpu_resident = other.is_gpu_resident;
@@ -617,16 +600,6 @@ QVector<int> PyQMForce::getNumbers() const
 QVector<double> PyQMForce::getCharges() const
 {
     return this->charges;
-}
-
-QVector<int> PyQMForce::getGroups() const
-{
-    return this->groups;
-}
-
-void PyQMForce::setGroups(QVector<int> groups)
-{
-    this->groups = groups;
 }
 
 QVector<double> PyQMForce::getCharges1() const
@@ -904,9 +877,9 @@ double PyQMForceImpl::computeForce(
         return -30.0 * x * x * (x - 1.0) * (x - 1.0) / (this->cutoff - this->r_switch);
     };
 
-    // The MM atoms within the cutoff, selected and switched by group. Declared at
+    // The MM atoms within the cutoff, with their switched charges. Declared at
     // outer scope for the same reason as switch_deriv above.
-    QMGroupSelection selection;
+    QMSelection selection;
 
     // The QM1 and MM1 indices and bond scale factor for each link atom.
     QVector<int> link_qm1_idxs;
@@ -1034,10 +1007,10 @@ double PyQMForceImpl::computeForce(
             std::sort(candidates.begin(), candidates.end());
         }
 
-        selection = selectQMGroups(positions, candidates, this->owner.getCharges(),
-                                   this->owner.getGroups(), space, center, cutoff_qm_vecs,
-                                   cutoff_qm_idxs, cutoff, switching_function, neighbour_list,
-                                   this->neighbour_list_cutoff);
+        selection = selectQMAtoms(positions, candidates, this->owner.getCharges(), space,
+                                  center, cutoff_qm_vecs, cutoff_qm_idxs, cutoff,
+                                  switching_function, neighbour_list,
+                                  this->neighbour_list_cutoff);
 
         for (int j = 0; j < selection.idxs.size(); ++j)
         {
@@ -1211,7 +1184,7 @@ double PyQMForceImpl::computeForce(
     // dE_dcharges_mm is in kJ/mol/e and ds/dr in 1/Angstrom, so scale by 10 for kJ/mol/nm.
     if (not dE_dcharges_mm.isEmpty())
     {
-        addQMGroupSwitchingForces(
+        addQMSwitchingForces(
             selection,
             [&](int j)
             { return j < dE_dcharges_mm.size() ? dE_dcharges_mm[j] : 0.0; },
@@ -1304,7 +1277,6 @@ PyQMEngine::PyQMEngine(const PyQMEngine &other) : callback(other.callback),
                                                   bond_scale_factors(other.bond_scale_factors),
                                                   numbers(other.numbers),
                                                   charges(other.charges),
-                                                  groups(other.groups),
                                                   is_gpu_resident(other.is_gpu_resident),
                                                   is_end_states(other.is_end_states),
                                                   charges1(other.charges1)
@@ -1327,7 +1299,6 @@ PyQMEngine &PyQMEngine::operator=(const PyQMEngine &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
-    this->groups = other.groups;
     this->is_gpu_resident = other.is_gpu_resident;
     this->is_end_states = other.is_end_states;
     this->charges1 = other.charges1;
@@ -1485,16 +1456,6 @@ void PyQMEngine::setCharges(QVector<double> charges)
     this->charges = charges;
 }
 
-QVector<int> PyQMEngine::getGroups() const
-{
-    return this->groups;
-}
-
-void PyQMEngine::setGroups(QVector<int> groups)
-{
-    this->groups = groups;
-}
-
 double PyQMEngine::getSwitchWidth() const
 {
     return this->switch_width;
@@ -1560,7 +1521,6 @@ QMForce *PyQMEngine::createForce() const
         this->use_switch);
 
     force->setIsGpuResident(this->is_gpu_resident);
-    force->setGroups(this->groups);
     force->setIsEndStates(this->is_end_states);
     force->setCharges1(this->charges1);
 

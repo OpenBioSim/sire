@@ -22,7 +22,6 @@ _STATE = (
     "_link_tensors",
     "_link_scales",
     "_numbers_tensor",
-    "_mm_groups",
 )
 
 
@@ -62,15 +61,8 @@ class GpuResidentCallback:
     _num_warmup = 3
 
     def __init__(self, func, cuda_graph=False):
-        import inspect
-
         self._func = func
         self._cuda_graph = cuda_graph
-        try:
-            self._pass_groups = "mm_groups" in inspect.signature(func).parameters
-        except (TypeError, ValueError):
-            self._pass_groups = False
-        self._groups = None
         self._numbers = None
         self._is_mechanical = False
         self._links = None
@@ -106,20 +98,6 @@ class GpuResidentCallback:
 
         atoms = list(engine.get_atoms())
 
-        # The group of each MM atom, in the order the MM atoms are gathered, i.e.
-        # all non-QM atoms, excluding restraint anchors, renumbered from zero.
-        groups = list(engine.get_groups())
-        if groups:
-            qm = set(atoms)
-            renumber = {}
-            self._groups = [
-                renumber.setdefault(group, len(renumber))
-                for i, group in enumerate(groups)
-                if i not in qm
-            ]
-        else:
-            self._groups = None
-
         if len(mm1_to_qm) == 0:
             self._links = None
         else:
@@ -147,19 +125,6 @@ class GpuResidentCallback:
                 "pair_mm2": [mm_slot(mm2) for _, mm2 in pairs],
                 "pair_count": [len(mm1_to_mm2[mm1]) for mm1, _ in pairs],
             }
-
-            # Each link's MM1 and MM2 atoms form their own group, since the host
-            # engines handle them separately from their residues.
-            if self._groups is not None:
-                group = len(renumber)
-                for mm1 in sorted(mm1_to_mm2.keys()):
-                    for atom in [mm1] + list(mm1_to_mm2[mm1]):
-                        self._groups[mm_slot(atom)] = group
-                    group += 1
-                renumber = {}
-                self._groups = [
-                    renumber.setdefault(g, len(renumber)) for g in self._groups
-                ]
 
         self._states = {}
 
@@ -253,15 +218,6 @@ class GpuResidentCallback:
 
         self._numbers_tensor = torch.tensor(numbers, dtype=torch.int64, device=device)
 
-        # Each virtual point charge takes the group of its link.
-        self._mm_groups = None
-        if self._groups is not None and len(self._groups) == num_mm:
-            groups = torch.tensor(self._groups, dtype=torch.int64, device=device)
-            if self._links is not None:
-                pair_groups = groups[self._link_tensors["pair_mm2"]]
-                groups = torch.cat([groups, pair_groups, pair_groups])
-            self._mm_groups = groups
-
         if self._check_box and self._cell is not None:
             self._check_box = False
             self._warn_if_box_too_small()
@@ -286,7 +242,7 @@ class GpuResidentCallback:
             if z > 0:
                 numbers = torch.full((2, 1), z, dtype=torch.int64, device=device)
                 xyz = torch.zeros((2, 1, 3), dtype=torch.float64, device=device)
-                nrg = self._end_state_energies(numbers, empty_q, xyz, empty_xyz, None)
+                nrg = self._end_state_energies(numbers, empty_q, xyz, empty_xyz)
                 reference[z] = nrg[0, 0].item()
 
         return torch.tensor(
@@ -295,7 +251,7 @@ class GpuResidentCallback:
             device=device,
         )
 
-    def _end_state_energies(self, numbers, charges_mm, xyz_qm, xyz_mm, mm_groups):
+    def _end_state_energies(self, numbers, charges_mm, xyz_qm, xyz_mm):
         """
         Return the in vacuo and embedding energies of each end state, with
         shape (2, 2). The callback returns the in vacuo energies, with shape (2,),
@@ -303,7 +259,7 @@ class GpuResidentCallback:
         """
         import torch
 
-        energies = self._call(numbers, charges_mm, xyz_qm, xyz_mm, mm_groups).double()
+        energies = self._func(numbers, charges_mm, xyz_qm, xyz_mm, self._cell).double()
 
         if energies.ndim == 1:
             energies = energies.unsqueeze(0)
@@ -381,13 +337,6 @@ class GpuResidentCallback:
             ),
         )
 
-    def _call(self, numbers, charges, xyz_qm, xyz_mm, mm_groups):
-        if self._pass_groups:
-            return self._func(
-                numbers, charges, xyz_qm, xyz_mm, self._cell, mm_groups=mm_groups
-            )
-        return self._func(numbers, charges, xyz_qm, xyz_mm, self._cell)
-
     def _run(self):
         import torch
 
@@ -416,19 +365,15 @@ class GpuResidentCallback:
                     xyz_qm_states.append(xyz_qm_ext)
                 charges = self._charges_ext
 
-            mm_groups = None
             if self._is_mechanical:
                 xyz_mm_ext = empty_xyz
                 charges = charges[..., :0]
-            elif self._mm_groups is not None:
-                mm_groups = self._mm_groups.expand(2, -1)
 
             vac, emb = self._end_state_energies(
                 self._numbers_tensor,
                 charges,
                 torch.stack(xyz_qm_states),
                 xyz_mm_ext.expand(2, -1, -1),
-                mm_groups,
             )
             energies = torch.stack((vac - self._offsets, emb))
             nrg = self._combine(energies)
@@ -445,12 +390,8 @@ class GpuResidentCallback:
         elif self._links is None:
             xyz_mm = empty_xyz if self._is_mechanical else self._xyz_mm
             charges = empty_q if self._is_mechanical else self._charges_mm
-            nrg, f_qm, f_mm = self._call(
-                self._numbers_tensor,
-                charges,
-                self._xyz_qm,
-                xyz_mm,
-                None if self._is_mechanical else self._mm_groups,
+            nrg, f_qm, f_mm = self._func(
+                self._numbers_tensor, charges, self._xyz_qm, xyz_mm, self._cell
             )
             self._forces_qm.copy_(f_qm)
             if not self._is_mechanical:
@@ -461,21 +402,21 @@ class GpuResidentCallback:
             xyz_qm_ext, xyz_mm_ext = self._extend(xyz_qm, xyz_mm, self._link_scales[0])
 
             if self._is_mechanical:
-                nrg, f_qm, _ = self._call(
+                nrg, f_qm, _ = self._func(
                     self._numbers_tensor,
                     empty_q,
                     xyz_qm_ext.detach(),
                     empty_xyz,
-                    None,
+                    self._cell,
                 )
                 outputs, grads = [xyz_qm_ext], [-f_qm]
             else:
-                nrg, f_qm, f_mm = self._call(
+                nrg, f_qm, f_mm = self._func(
                     self._numbers_tensor,
                     self._charges_ext,
                     xyz_qm_ext.detach(),
                     xyz_mm_ext.detach(),
-                    self._mm_groups,
+                    self._cell,
                 )
                 outputs, grads = [xyz_qm_ext, xyz_mm_ext], [-f_qm, -f_mm]
 
@@ -589,38 +530,14 @@ class GpuResidentCallback:
         state["calls"] += 1
 
 
-def _preprocess_supports_groups():
-    """
-    Whether EMLE's preprocessing can switch the MM charges by group, warning
-    if it can't.
-    """
-    import inspect
-    from emle.models import preprocess
-
-    supports_groups = "mm_groups" in inspect.signature(preprocess).parameters
-    if not supports_groups:
-        import warnings
-
-        warnings.warn(
-            "This version of emle-engine can't switch the MM charges by residue, so "
-            "each MM atom is switched by its own distance from the QM region, which "
-            "can cause spurious forces on molecules at the cutoff."
-        )
-
-    return supports_groups
-
-
 def emle_callback(model, cutoff, switch_width):
     """
     Return a GPU-resident callback that evaluates an EMLE model, using EMLE's
     preprocessing to select and re-image the MM atoms with the given cutoff (in
-    Angstrom) and switch width, by MM group if supported. A switch width of zero
-    disables switching.
+    Angstrom) and switch width. A switch width of zero disables switching.
     """
     import torch
     from emle.models import preprocess
-
-    supports_groups = _preprocess_supports_groups()
 
     param = next(model.parameters(), None)
     dtype = param.dtype if param is not None else torch.float32
@@ -629,12 +546,11 @@ def emle_callback(model, cutoff, switch_width):
     if not use_switch:
         switch_width = 1.0
 
-    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell, mm_groups=None):
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
         xyz_qm = xyz_qm.to(dtype).detach().requires_grad_(True)
         xyz_mm = xyz_mm.to(dtype).detach().requires_grad_(True)
         cell = None if cell is None else cell.to(dtype)
 
-        kwargs = {"mm_groups": mm_groups} if supports_groups else {}
         qm, mm, charges = preprocess(
             numbers,
             charges_mm.to(dtype),
@@ -644,7 +560,6 @@ def emle_callback(model, cutoff, switch_width):
             cutoff,
             switch_width=switch_width,
             use_switching_function=use_switch,
-            **kwargs,
         )
 
         energy = model(
@@ -673,14 +588,11 @@ def emle_end_states_callback(model, cutoff, switch_width, qm_charges):
     """
     Return a GPU-resident end-states callback that evaluates an EMLE model for
     both end states of a perturbable molecule as a batch, with the given total
-    charge of each end state, switching the MM charges by group if supported.
-    It returns the in vacuo, static and induced energies of each end state in
-    kJ/mol, with shape (3, 2).
+    charge of each end state. It returns the in vacuo, static and induced
+    energies of each end state in kJ/mol, with shape (3, 2).
     """
     import torch
     from emle.models import preprocess
-
-    supports_groups = _preprocess_supports_groups()
 
     param = next(model.parameters(), None)
     dtype = param.dtype if param is not None else torch.float32
@@ -692,7 +604,7 @@ def emle_end_states_callback(model, cutoff, switch_width, qm_charges):
     # Created on the first call, outside any CUDA graph capture.
     qm_charge = {}
 
-    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell, mm_groups=None):
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
         device = xyz_qm.device
         if device not in qm_charge:
             qm_charge[device] = torch.tensor(
@@ -707,7 +619,6 @@ def emle_end_states_callback(model, cutoff, switch_width, qm_charges):
         cell = None if cell is None else cell.to(dtype)
 
         if xyz_mm.shape[1] > 0:
-            kwargs = {"mm_groups": mm_groups} if supports_groups else {}
             xyz_qm, xyz_mm, charges_mm = preprocess(
                 numbers,
                 charges_mm,
@@ -717,7 +628,6 @@ def emle_end_states_callback(model, cutoff, switch_width, qm_charges):
                 cutoff,
                 switch_width=switch_width,
                 use_switching_function=use_switch,
-                **kwargs,
             )
 
         energies = model(

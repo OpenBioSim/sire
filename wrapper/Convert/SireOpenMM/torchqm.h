@@ -243,19 +243,6 @@ namespace SireOpenMM
          */
         QVector<double> getCharges() const;
 
-        //! Get the group (residue) index of each atom in the system.
-        /*! \returns
-                A vector of group indices for all atoms in the system. MM atoms are
-                included or excluded by the cutoff, and switched, by group.
-         */
-        QVector<int> getGroups() const;
-
-        //! Set the group (residue) index of each atom in the system.
-        /*! \param groups
-                A vector of group indices for all atoms in the system.
-         */
-        void setGroups(QVector<int> groups);
-
         //! Get the switch width.
         /*! \returns
                 The switch width as a fraction of the cutoff.
@@ -295,7 +282,6 @@ namespace SireOpenMM
         QVector<int> mm2_atoms;
         QVector<int> numbers;
         QVector<double> charges;
-        QVector<int> groups;
         double switch_width;
         bool use_switch;
     };
@@ -513,19 +499,6 @@ namespace SireOpenMM
          */
         void setCharges(QVector<double> charges);
 
-        //! Get the group (residue) index of each atom in the system.
-        /*! \returns
-                A vector of group indices for all atoms in the system. MM atoms are
-                included or excluded by the cutoff, and switched, by group.
-         */
-        QVector<int> getGroups() const;
-
-        //! Set the group (residue) index of each atom in the system.
-        /*! \param groups
-                A vector of group indices for all atoms in the system.
-         */
-        void setGroups(QVector<int> groups);
-
         //! Get the switch width.
         /*! \returns
                 The switch width as a fraction of the cutoff.
@@ -574,7 +547,6 @@ namespace SireOpenMM
         QVector<int> mm2_atoms;
         QVector<int> numbers;
         QVector<double> charges;
-        QVector<int> groups;
     };
 }
 

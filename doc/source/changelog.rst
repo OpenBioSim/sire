@@ -17,13 +17,6 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 
 * Please add an item to this CHANGELOG for any new features or bug fixes when creating a PR.
 
-* Apply the QM/MM cutoff and charge switching by MM residue, using the distance from
-  each residue's centroid to the nearest QM atom, rather than by atom. Switching each
-  atom by its own distance gave neutral molecules at the cutoff a net charge, so that
-  water molecules were rotated by the switching forces, particularly for charged QM
-  regions. The GPU-resident engine passes the residues to ``emle.models.preprocess``
-  when supported by emle-engine.
-
 * Run each ``Dynamics.run()`` block through to the next frame or energy save rather than
   in fixed blocks of 50 steps, which cost a force evaluation and a GPU sync each. The 50
   step blocks are kept when a progress bar is shown, since they only exist to update it.

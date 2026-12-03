@@ -655,56 +655,6 @@ def _shell_water(mols, qm_atoms, inner, outer):
     return water
 
 
-def test_qm_switching_by_residue(ala_mols):
-    """
-    Make sure that MM residues are included or excluded whole and that all of
-    their charges are scaled by the same switching function value.
-    """
-
-    recorded = {}
-
-    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
-        recorded["charges"] = list(charges_mm)
-        recorded["idx"] = list(idx_mm)
-        return (
-            0.0,
-            np.zeros((len(xyz_qm), 3)).tolist(),
-            np.zeros((len(xyz_mm), 3)).tolist(),
-        )
-
-    mols = ala_mols.clone()
-
-    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, cutoff="7.5 A")
-
-    d = qm_mols.dynamics(
-        timestep="1fs", constraint="none", qm_engine=engine, platform="reference"
-    )
-    d.context().getState(getEnergy=True)
-
-    charges = [atom.charge().value() for atom in mols.atoms()]
-    scaled = dict(zip(recorded["idx"], recorded["charges"]))
-
-    num_switched = 0
-    offset = mols[0].num_atoms()
-    for i in range(1, mols.num_molecules()):
-        water = range(offset, offset + mols[i].num_atoms())
-        offset += mols[i].num_atoms()
-
-        present = [idx in scaled for idx in water]
-        assert all(present) or not any(present)
-        if not any(present):
-            continue
-
-        factors = [scaled[idx] / charges[idx] for idx in water]
-        assert np.allclose(factors, factors[0])
-        assert np.isclose(sum(scaled[idx] for idx in water), 0.0, atol=1e-6)
-
-        if factors[0] < 1.0:
-            num_switched += 1
-
-    assert num_switched > 0
-
-
 def test_qm_switching_forces(ala_mols):
     """
     Make sure that the switching function forces on a water in the switching
@@ -715,7 +665,6 @@ def test_qm_switching_forces(ala_mols):
 
     mols = ala_mols.clone()
 
-    # A charged QM region, as for the spurious torque on waters at the cutoff.
     qm_mols, engine = sr.qm.create_engine(
         mols, mols[0], _coulomb_callback(-0.1), cutoff="7.5 A", switch_width=0.2
     )

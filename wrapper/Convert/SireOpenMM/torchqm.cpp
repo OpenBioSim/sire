@@ -43,7 +43,7 @@
 #include "SireVol/triclinicbox.h"
 
 #include "qmbox.h"
-#include "qmgroups.h"
+#include "qmselection.h"
 #include "torchqm.h"
 
 using namespace SireMaths;
@@ -66,7 +66,7 @@ static const RegisterMetaType<TorchQMForce> r_torchqmforce(NO_ROOT);
 
 QDataStream &operator<<(QDataStream &ds, const TorchQMForce &torchqmforce)
 {
-    writeHeader(ds, r_torchqmforce, 3);
+    writeHeader(ds, r_torchqmforce, 2);
 
     SharedDataStream sds(ds);
 
@@ -74,7 +74,7 @@ QDataStream &operator<<(QDataStream &ds, const TorchQMForce &torchqmforce)
         << torchqmforce.is_mechanical << torchqmforce.lambda << torchqmforce.atoms
         << torchqmforce.mm1_to_qm << torchqmforce.mm1_to_mm2 << torchqmforce.bond_scale_factors
         << torchqmforce.mm2_atoms << torchqmforce.numbers << torchqmforce.charges
-        << torchqmforce.switch_width << torchqmforce.use_switch << torchqmforce.groups;
+        << torchqmforce.switch_width << torchqmforce.use_switch;
 
     return ds;
 }
@@ -83,20 +83,9 @@ QDataStream &operator>>(QDataStream &ds, TorchQMForce &torchqmforce)
 {
     VersionID v = readHeader(ds, r_torchqmforce);
 
-    if (v == 3)
+    if (v == 2)
     {
         SharedDataStream sds(ds);
-
-        sds >> torchqmforce.module_path >> torchqmforce.cutoff >> torchqmforce.neighbour_list_frequency >> torchqmforce.is_mechanical >> torchqmforce.lambda >> torchqmforce.atoms >> torchqmforce.mm1_to_qm >> torchqmforce.mm1_to_mm2 >> torchqmforce.bond_scale_factors >> torchqmforce.mm2_atoms >> torchqmforce.numbers >> torchqmforce.charges >> torchqmforce.switch_width >> torchqmforce.use_switch >> torchqmforce.groups;
-
-        // Re-load the Torch module.
-        torchqmforce.setModulePath(torchqmforce.getModulePath());
-    }
-    else if (v == 2)
-    {
-        SharedDataStream sds(ds);
-
-        torchqmforce.groups.clear();
 
         sds >> torchqmforce.module_path >> torchqmforce.cutoff >> torchqmforce.neighbour_list_frequency >> torchqmforce.is_mechanical >> torchqmforce.lambda >> torchqmforce.atoms >> torchqmforce.mm1_to_qm >> torchqmforce.mm1_to_mm2 >> torchqmforce.bond_scale_factors >> torchqmforce.mm2_atoms >> torchqmforce.numbers >> torchqmforce.charges >> torchqmforce.switch_width >> torchqmforce.use_switch;
 
@@ -111,13 +100,12 @@ QDataStream &operator>>(QDataStream &ds, TorchQMForce &torchqmforce)
 
         torchqmforce.switch_width = 0.2;
         torchqmforce.use_switch = true;
-        torchqmforce.groups.clear();
 
         // Re-load the Torch module.
         torchqmforce.setModulePath(torchqmforce.getModulePath());
     }
     else
-        throw version_error(v, "1, 2, 3", r_torchqmforce, CODELOC);
+        throw version_error(v, "1, 2", r_torchqmforce, CODELOC);
 
     return ds;
 }
@@ -171,7 +159,6 @@ TorchQMForce::TorchQMForce(const TorchQMForce &other) : module_path(other.module
                                                         bond_scale_factors(other.bond_scale_factors),
                                                         numbers(other.numbers),
                                                         charges(other.charges),
-                                                        groups(other.groups),
                                                         switch_width(other.switch_width),
                                                         use_switch(other.use_switch)
 {
@@ -192,7 +179,6 @@ TorchQMForce &TorchQMForce::operator=(const TorchQMForce &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
-    this->groups = other.groups;
     this->switch_width = other.switch_width;
     this->use_switch = other.use_switch;
     return *this;
@@ -294,16 +280,6 @@ QVector<int> TorchQMForce::getNumbers() const
 QVector<double> TorchQMForce::getCharges() const
 {
     return this->charges;
-}
-
-QVector<int> TorchQMForce::getGroups() const
-{
-    return this->groups;
-}
-
-void TorchQMForce::setGroups(QVector<int> groups)
-{
-    this->groups = groups;
 }
 
 double TorchQMForce::getSwitchWidth() const
@@ -565,9 +541,9 @@ double TorchQMForceImpl::computeForce(
         return -30.0 * x * x * (x - 1.0) * (x - 1.0) / (this->cutoff - this->r_switch);
     };
 
-    // The MM atoms within the cutoff, selected and switched by group. Declared at
+    // The MM atoms within the cutoff, with their switched charges. Declared at
     // outer scope for the same reason as switch_deriv above.
-    QMGroupSelection selection;
+    QMSelection selection;
 
     // The QM1 and MM1 indices and bond scale factor for each link atom.
     QVector<int> link_qm1_idxs;
@@ -697,10 +673,10 @@ double TorchQMForceImpl::computeForce(
             std::sort(candidates.begin(), candidates.end());
         }
 
-        selection = selectQMGroups(positions, candidates, this->owner.getCharges(),
-                                   this->owner.getGroups(), space, center, cutoff_qm_vecs,
-                                   cutoff_qm_idxs, cutoff, switching_function, neighbour_list,
-                                   this->neighbour_list_cutoff);
+        selection = selectQMAtoms(positions, candidates, this->owner.getCharges(), space,
+                                  center, cutoff_qm_vecs, cutoff_qm_idxs, cutoff,
+                                  switching_function, neighbour_list,
+                                  this->neighbour_list_cutoff);
 
         for (const auto &v : selection.xyz)
         {
@@ -978,7 +954,7 @@ double TorchQMForceImpl::computeForce(
         const double *dE_dq_data = dE_dq_double.data_ptr<double>();
         const int num_dE_dq = dE_dq_double.numel();
 
-        addQMGroupSwitchingForces(
+        addQMSwitchingForces(
             selection,
             [&](int j)
             { return j < num_dE_dq ? dE_dq_data[j] : 0.0; },
@@ -1083,8 +1059,7 @@ TorchQMEngine::TorchQMEngine(const TorchQMEngine &other) : module_path(other.mod
                                                            mm2_atoms(other.mm2_atoms),
                                                            bond_scale_factors(other.bond_scale_factors),
                                                            numbers(other.numbers),
-                                                           charges(other.charges),
-                                                           groups(other.groups)
+                                                           charges(other.charges)
 {
 }
 
@@ -1104,7 +1079,6 @@ TorchQMEngine &TorchQMEngine::operator=(const TorchQMEngine &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
-    this->groups = other.groups;
     return *this;
 }
 
@@ -1229,16 +1203,6 @@ void TorchQMEngine::setCharges(QVector<double> charges)
     this->charges = charges;
 }
 
-QVector<int> TorchQMEngine::getGroups() const
-{
-    return this->groups;
-}
-
-void TorchQMEngine::setGroups(QVector<int> groups)
-{
-    this->groups = groups;
-}
-
 double TorchQMEngine::getSwitchWidth() const
 {
     return this->switch_width;
@@ -1290,8 +1254,6 @@ QMForce *TorchQMEngine::createForce() const
         this->charges,
         this->switch_width,
         this->use_switch);
-
-    force->setGroups(this->groups);
 
     return force;
 }

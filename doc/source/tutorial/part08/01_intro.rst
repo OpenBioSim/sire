@@ -86,10 +86,7 @@ list update frequency, whether the electrostatics should be treated with mechani
 embedding, and the width of the switching region as a fraction of the cutoff
 (``switch_width``, default 0.2). The switching function smoothly scales the MM
 charges to zero between ``(1 - switch_width) * cutoff`` and ``cutoff``, which
-avoids force discontinuities as MM atoms enter or leave the cutoff sphere. The
-cutoff and switching are applied by residue, using the distance from each MM
-residue's centroid to the nearest QM atom, so that neutral residues such as water
-molecules remain neutral and aren't rotated by the switching forces. Setting
+avoids force discontinuities as MM atoms enter or leave the cutoff sphere. Setting
 ``switch_width=0`` disables switching (not recommended for charged ML regions). When mechanical embedding is used, the electrostatics are treated
 at the MM level by ``OpenMM``. Note that this doesn't change the signature of
 the callback function, i.e. it will be passed empty lists for the MM specific

@@ -375,19 +375,6 @@ namespace SireOpenMM
          */
         QVector<double> getCharges() const;
 
-        //! Get the group (residue) index of each atom in the system.
-        /*! \returns
-                A vector of group indices for all atoms in the system. MM atoms are
-                included or excluded by the cutoff, and switched, by group.
-         */
-        QVector<int> getGroups() const;
-
-        //! Set the group (residue) index of each atom in the system.
-        /*! \param groups
-                A vector of group indices for all atoms in the system.
-         */
-        void setGroups(QVector<int> groups);
-
         //! Get the charges of all atoms in the system in the perturbed end state,
         //! or an empty vector if they are the same as 'getCharges'.
         QVector<double> getCharges1() const;
@@ -451,7 +438,6 @@ namespace SireOpenMM
         QVector<int> mm2_atoms;
         QVector<int> numbers;
         QVector<double> charges;
-        QVector<int> groups;
         bool is_gpu_resident = false;
         double embed_lambda = 1.0;
         bool is_end_states = false;
@@ -686,19 +672,6 @@ namespace SireOpenMM
          */
         void setCharges(QVector<double> charges);
 
-        //! Get the group (residue) index of each atom in the system.
-        /*! \returns
-                A vector of group indices for all atoms in the system. MM atoms are
-                included or excluded by the cutoff, and switched, by group.
-         */
-        QVector<int> getGroups() const;
-
-        //! Set the group (residue) index of each atom in the system.
-        /*! \param groups
-                A vector of group indices for all atoms in the system.
-         */
-        void setGroups(QVector<int> groups);
-
         //! Get the charges of all atoms in the system in the perturbed end state,
         //! or an empty vector if they are the same as 'getCharges'.
         QVector<double> getCharges1() const;
@@ -792,7 +765,6 @@ namespace SireOpenMM
         QVector<int> mm2_atoms;
         QVector<int> numbers;
         QVector<double> charges;
-        QVector<int> groups;
         bool is_gpu_resident = false;
         bool is_end_states = false;
         QVector<double> charges1;

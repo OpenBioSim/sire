@@ -63,9 +63,7 @@ def create_engine(
             - forces_mm: A list of forces on the atoms in the MM region in kJ/mol/nm.
 
     cutoff : str or sire.legacy.Units.GeneralUnit, optional, default="7.5A"
-        The cutoff to use for the QM/MM calculation. MM residues are included
-        or excluded as a whole, using the distance from their centroid to the
-        nearest QM atom.
+        The cutoff to use for the QM/MM calculation.
 
     neighbour_list_frequency : int, optional, default=0
         The frequency with which to update the neighbour list. A value of
@@ -90,9 +88,7 @@ def create_engine(
         The width of the switching region as a fraction of the cutoff (0 to 1).
         A quintic switching function is applied to the MM charges over the last
         ``switch_width * cutoff`` angstroms before the cutoff, smoothly scaling
-        them to zero. All charges in an MM residue are scaled by the same value,
-        at the distance of the residue's centroid, so that neutral residues such
-        as water molecules remain neutral. Set to 0 or None to disable switching (not recommended
+        them to zero. Set to 0 or None to disable switching (not recommended
         for production MD with charged ML regions).
 
     gpu_resident : bool, optional, default=False
@@ -105,11 +101,8 @@ def create_engine(
         None for non-periodic systems. All MM atoms are passed (none with
         mechanical embedding), so the callback applies its own cutoff, e.g. with
         emle.models.preprocess, and 'cutoff', 'switch_width' and
-        'neighbour_list_frequency' aren't used. If the callback accepts an
-        'mm_groups' keyword argument, it is also passed the group (residue)
-        index of each MM atom, numbered from zero, so that it can apply the
-        cutoff and switching by group. It should return the energy in kJ/mol,
-        and the QM and MM forces in kJ/mol/nm, as torch tensors.
+        'neighbour_list_frequency' aren't used. It should return the energy in
+        kJ/mol, and the QM and MM forces in kJ/mol/nm, as torch tensors.
 
         On its own this gives little speed-up, since the model usually
         dominates. The gain comes with a capturable model and 'cuda_graph',
@@ -136,8 +129,7 @@ def create_engine(
         shape (2, N), zero for ghost atoms, which the model must ignore, the MM
         charges of each end state, e.g. of alchemical ions, with shape (2, M),
         QM positions with shape (2, N, 3) and MM positions with shape (2, M, 3),
-        where M is zero with mechanical embedding. If it accepts 'mm_groups',
-        the MM groups are passed with shape (2, M). The MM charges of each end
+        where M is zero with mechanical embedding. The MM charges of each end
         state are used throughout, so the charges of other atoms should be held
         at their end-state values while the embedding is on, as they are by
         sire.qm.add_embedding_stages. It should return the energy of
@@ -316,7 +308,6 @@ def create_engine(
         _configure_engine,
         _create_merged_mols,
         _get_link_atoms,
-        _residue_groups,
     )
 
     if is_end_states:
@@ -379,7 +370,6 @@ def create_engine(
         engine.set_numbers(numbers0)
         engine.set_charges(charges0)
         engine.set_charges1(charges1)
-        engine.set_groups(_residue_groups(mols))
         engine.set_link_atoms(mm1_to_qm, mm1_to_mm2, scale_factors0)
         engine.set_is_end_states(True)
 
