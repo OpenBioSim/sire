@@ -347,3 +347,59 @@ def test_add_embedding_stages_weights():
     for lam, embed, charge in expected:
         assert schedule.morph("qmff", "embed", 1.0, 1.0, lam) == pytest.approx(embed)
         assert schedule.morph("clj", "charge", q0, q1, lam) == pytest.approx(charge)
+
+
+def test_ring_breaking_coulomb_scales(ring_break_constraints):
+    """
+    The excluded and scaled QM-MM pairs of each end state of a molecule with a
+    broken bond, which has a connectivity for each end state, match its
+    intrascale.
+    """
+    from sire.qm._utils import _get_coulomb_scales
+
+    mols = ring_break_constraints.clone()
+    mol = mols[0]
+    map = create_map({})
+
+    # Atoms next to the bond between atoms 27 and 28, which is broken in the
+    # perturbed state.
+    qm = [22, 23, 26, 46]
+    qm_atoms = mol.atoms(qm)
+
+    pairs = []
+    for state in ("0", "1"):
+        intrascale = mol.property(f"intrascale{state}")
+        expected = set()
+        for i in qm:
+            for j in range(mol.num_atoms()):
+                if j not in qm:
+                    scale = intrascale.get(AtomIdx(i), AtomIdx(j)).coulomb()
+                    if scale != 1.0:
+                        expected.add((i, j, scale))
+
+        qm_idxs, mm_idxs, scales = _get_coulomb_scales(mols, qm_atoms, map, state)
+        assert set(zip(qm_idxs, mm_idxs, scales)) == expected
+        pairs.append(expected)
+
+    assert pairs[0] != pairs[1]
+
+
+def test_ring_breaking_boundary(ring_break_constraints):
+    """
+    The atoms bonded across the boundary of the QM region in either end state
+    of a molecule with a broken bond must be real, with the same element.
+    """
+    from sire.qm._utils import _check_end_state_boundary
+
+    mol = ring_break_constraints[0]
+    map = create_map({})
+
+    # The benzene ring and the ring that is broken, bonded to the rest of the
+    # molecule through atoms 20 and 17, which are carbon in both end states.
+    ring = list(range(20, 29)) + list(range(45, 53))
+    _check_end_state_boundary(mol, ring, map)
+
+    # Atom 28, which is bonded to atom 24 and is carbon only in the reference
+    # state, is outside the QM region.
+    with pytest.raises(ValueError, match="Atom 28"):
+        _check_end_state_boundary(mol, [i for i in ring if i != 28], map)

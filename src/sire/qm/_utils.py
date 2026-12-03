@@ -217,6 +217,19 @@ def _create_qm_mol_to_atoms(qm_atoms):
     return qm_mol_to_atoms
 
 
+def _get_connectivity(mol, map, state=""):
+    """
+    Return the connectivity of an end state of a molecule, which has one for
+    each end state if a bond is broken or made, or of the molecule otherwise.
+    """
+    if state:
+        props = [map["connectivity" + s] for s in ("0", "1")]
+        if all(mol.has_property(prop) for prop in props):
+            return mol.property(map["connectivity" + state])
+
+    return mol.property(map["connectivity"])
+
+
 def _get_coulomb_scales(mols, qm_atoms, map, state=""):
     """
     Internal helper function to get the Coulomb scale factors of the pairs of
@@ -262,7 +275,7 @@ def _get_coulomb_scales(mols, qm_atoms, map, state=""):
         mol = atoms[0].molecule()
         offset = mols.atoms().find(mol.atoms()[0])
         intrascale = mol.property(map["intrascale" + state])
-        connectivity = mol.property(map["connectivity"])
+        connectivity = _get_connectivity(mol, map, state)
 
         qm = sorted(atom.index().value() for atom in atoms)
         qm_set = set(qm)
@@ -669,25 +682,29 @@ def _check_end_state_boundary(mol, qm_idxs, map):
     from ..legacy import Mol as _Mol
 
     qm_idxs = set(qm_idxs)
-    connectivity = mol.property(map["connectivity"])
 
-    for idx in sorted(qm_idxs):
-        for other in connectivity.connections_to(_Mol.AtomIdx(idx)):
-            other = other.value()
-            if other in qm_idxs:
-                continue
-            for i in (idx, other):
-                atom = mol.atoms()[i]
-                elem0 = atom.property(map["element0"])
-                elem1 = atom.property(map["element1"])
-                if elem0 != elem1 or elem0.num_protons() == 0:
-                    raise ValueError(
-                        f"Atom {i} of the perturbable molecule is bonded across "
-                        "the boundary of the QM region, so it must be real, with "
-                        "the same element, in both end states. Move the boundary "
-                        "so that it doesn't cut a bond to an atom that is a ghost "
-                        "or changes element."
-                    )
+    # The bonds across the boundary in either end state.
+    boundary = set()
+    for state in ("0", "1"):
+        connectivity = _get_connectivity(mol, map, state)
+        for idx in qm_idxs:
+            for other in connectivity.connections_to(_Mol.AtomIdx(idx)):
+                if other.value() not in qm_idxs:
+                    boundary.add((idx, other.value()))
+
+    for idx, other in sorted(boundary):
+        for i in (idx, other):
+            atom = mol.atoms()[i]
+            elem0 = atom.property(map["element0"])
+            elem1 = atom.property(map["element1"])
+            if elem0 != elem1 or elem0.num_protons() == 0:
+                raise ValueError(
+                    f"Atom {i} of the perturbable molecule is bonded across "
+                    "the boundary of the QM region, so it must be real, with "
+                    "the same element, in both end states. Move the boundary "
+                    "so that it doesn't cut a bond to an atom that is a ghost "
+                    "or changes element."
+                )
 
 
 def _create_merged_mols(qm_mol_to_atoms, map):
