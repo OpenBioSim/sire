@@ -153,10 +153,8 @@ namespace SireOpenMM
         return (qint64(qm_idx) << 32) | quint32(mm_idx);
     }
 
-    // The Coulomb energy (kJ/mol) between the MM charges of the QM atoms and the given MM
-    // charges, with the pairs scaled and the reaction field applied as in the MM force.
-    // Adds lambda times the negative of its forces, since the embedding replaces it, and
-    // returns dE/dq (kJ/mol/e) of each MM charge in 'dE_dq'.
+    // Return the MM force's electrostatic energy between the QM and MM charges, subtracting
+    // lambda times its forces since the embedding replaces it, with dE/dq in 'dE_dq'.
     inline double subtractQMCoulomb(const QVector<int> &qm_idxs,
                                     const QVector<SireMaths::Vector> &qm_vecs,
                                     const QVector<double> &charges,
