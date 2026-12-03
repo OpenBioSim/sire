@@ -377,13 +377,20 @@ def _end_state_energy(numbers, xyz):
 
 
 def _end_states_dynamics(
-    mols, callback, lam, cuda_graph=False, electrostatic=False, schedule=None
+    mols,
+    callback,
+    lam,
+    cuda_graph=False,
+    electrostatic=False,
+    schedule=None,
+    qm_atoms=None,
 ):
     qm_mols, engine = sr.qm.create_engine(
         mols,
-        mols[0],
+        mols[0] if qm_atoms is None else mols[0][qm_atoms],
         callback,
         mechanical_embedding=not electrostatic,
+        redistribute_charge=qm_atoms is not None,
         gpu_resident=True,
         cuda_graph=cuda_graph,
         interpolate="end_states",
@@ -581,6 +588,176 @@ def test_gpu_resident_end_states_electrostatic_reuse(merged_ethane_methanol):
     )
 
     _check_reuse(d, calls)
+
+
+def test_gpu_resident_end_states_embedding_charges(merged_ethane_methanol):
+    """
+    The MM charges of the QM atoms are zero at either end of a schedule with
+    embedding stages, and at their end-state values between the embedding
+    stages, while those of the other atoms are unchanged.
+    """
+    import openmm
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    sr.qm.add_embedding_stages(schedule)
+
+    qm_mols, d = _end_states_dynamics(
+        merged_ethane_methanol.clone(),
+        _end_state_electrostatic,
+        0.0,
+        electrostatic=True,
+        schedule=schedule,
+    )
+
+    cljff = [
+        f
+        for f in d.context().getSystem().getForces()
+        if isinstance(f, openmm.NonbondedForce)
+    ][0]
+
+    mol = qm_mols[0]
+    n = mol.num_atoms()
+
+    # Ghost atoms' charges are in the ghost forces.
+    real = [
+        i
+        for i, atom in enumerate(mol.atoms())
+        if all(atom.property(f"element{s}").num_protons() > 0 for s in "01")
+    ]
+    q0 = [mol.atoms()[i].property("charge0").value() for i in real]
+    q1 = [mol.atoms()[i].property("charge1").value() for i in real]
+    q_mm = [atom.charge().value() for atom in qm_mols.atoms()][n:]
+
+    def charges(idxs):
+        return [
+            cljff.getParticleParameters(i)[0].value_in_unit(
+                openmm.unit.elementary_charge
+            )
+            for i in idxs
+        ]
+
+    for lam, expected in (
+        (0.0, [0.0] * len(real)),
+        (1 / 6, [0.5 * q for q in q0]),
+        (1 / 3, q0),
+        (2 / 3, q1),
+        (1.0, [0.0] * len(real)),
+    ):
+        d.set_lambda(lam)
+        assert charges(real) == pytest.approx(expected, abs=1e-6)
+        assert charges(range(n, qm_mols.num_atoms())) == pytest.approx(q_mm, abs=1e-6)
+
+
+# The guanidine group of the merged zan/ose ligand, which is bonded to the rest
+# of the molecule through N2 (QM1) and C4 (MM1).
+_GUANIDINE = "atomidx 11:20 or atomidx 43"
+_QM1, _MM1 = 11, 10
+
+
+def _guanidine_link_scales(qm_mols):
+    """The QM-MM1 bond scale factor of the link atom in each end state."""
+    from sire.base import create_map
+    from sire.qm._utils import _create_qm_mol_to_atoms, _get_link_atoms
+
+    scales = []
+    for link in (sr.morph.link_to_reference, sr.morph.link_to_perturbed):
+        mols = qm_mols.clone()
+        mols.update(link(mols[0]))
+        qm_mol_to_atoms = _create_qm_mol_to_atoms(mols[0][_GUANIDINE].atoms())
+        scales.append(_get_link_atoms(mols, qm_mol_to_atoms, create_map({}))[2][_MM1])
+
+    return scales
+
+
+@pytest.mark.parametrize("lam", [0.0, 0.3, 1.0])
+def test_gpu_resident_end_states_link_atoms(merged_zan_ose, lam):
+    """
+    The energy and forces interpolate between the ML energies of the end
+    states of part of a molecule, with the link atom of each end state.
+    """
+    k = [0.0]
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return k[0] * _end_state_energy(numbers, xyz_qm)
+
+    qm_mols, d = _end_states_dynamics(
+        merged_zan_ose.clone(), callback, lam, qm_atoms=_GUANIDINE
+    )
+
+    nrg0, forces0, xyz = _state(d)
+    k[0] = 1.0
+    nrg1, forces1, _ = _state(d)
+
+    mol = qm_mols[0]
+    qm = [atom.index().value() for atom in mol[_GUANIDINE].atoms()]
+
+    numbers = torch.tensor(
+        [
+            [mol.atoms()[i].property(f"element{state}").num_protons() for i in qm] + [1]
+            for state in ("0", "1")
+        ]
+    )
+
+    xyz = torch.tensor(xyz, dtype=torch.float64).requires_grad_(True)
+    qm1, mm1 = xyz[_QM1], xyz[_MM1]
+    xyz_qm = torch.stack(
+        [
+            torch.cat([xyz[qm], (qm1 + scale * (mm1 - qm1)).unsqueeze(0)])
+            for scale in _guanidine_link_scales(qm_mols)
+        ]
+    )
+    energies = _end_state_energy(numbers, xyz_qm)
+    expected = (1.0 - lam) * energies[0] + lam * energies[1]
+    (grad,) = torch.autograd.grad(expected, [xyz])
+
+    assert nrg1 - nrg0 == pytest.approx(expected.item(), abs=1e-3)
+    assert np.abs((forces1 - forces0) + 10.0 * grad.numpy()).max() < 1e-2
+
+
+def test_gpu_resident_end_states_link_atoms_embedding_charges(merged_zan_ose):
+    """
+    With embedding stages, only the MM charges of the QM atoms and the MM atom
+    bonded to them are switched off at the end states.
+    """
+    import openmm
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    sr.qm.add_embedding_stages(schedule)
+
+    qm_mols, d = _end_states_dynamics(
+        merged_zan_ose.clone(),
+        _end_state_electrostatic,
+        0.0,
+        electrostatic=True,
+        schedule=schedule,
+        qm_atoms=_GUANIDINE,
+    )
+
+    cljff = [
+        f
+        for f in d.context().getSystem().getForces()
+        if isinstance(f, openmm.NonbondedForce)
+    ][0]
+
+    mol = qm_mols[0]
+    embedded = {atom.index().value() for atom in mol[_GUANIDINE].atoms()} | {_MM1}
+
+    # Ghost atoms' charges are in the ghost forces.
+    real = [
+        i
+        for i, atom in enumerate(mol.atoms())
+        if all(atom.property(f"element{s}").num_protons() > 0 for s in "01")
+    ]
+
+    for lam, state, scale in ((0.0, "0", 0.0), (1 / 3, "0", 1.0), (1.0, "1", 0.0)):
+        d.set_lambda(lam)
+        for i in real:
+            q = mol.atoms()[i].property(f"charge{state}").value()
+            expected = scale * q if i in embedded else q
+            charge = cljff.getParticleParameters(i)[0].value_in_unit(
+                openmm.unit.elementary_charge
+            )
+            assert charge == pytest.approx(expected, abs=1e-6)
 
 
 @pytest.mark.parametrize("lam", [0.0, 1.0])

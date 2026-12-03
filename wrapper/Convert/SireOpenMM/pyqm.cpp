@@ -587,6 +587,18 @@ QVector<int> PyQMForce::getAtoms() const
     return this->atoms;
 }
 
+QVector<int> PyQMForce::getEmbedAtoms() const
+{
+    auto atoms = this->atoms;
+
+    for (auto it = this->mm1_to_qm.constBegin(); it != this->mm1_to_qm.constEnd(); ++it)
+    {
+        atoms.append(it.key());
+    }
+
+    return atoms;
+}
+
 boost::tuple<QMap<int, int>, QMap<int, QVector<int>>, QMap<int, double>> PyQMForce::getLinkAtoms() const
 {
     return boost::make_tuple(this->mm1_to_qm, this->mm1_to_mm2, this->bond_scale_factors);

@@ -323,6 +323,14 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed the Python name of ``getMM2Atoms``, which was ``get_m_m2_atoms`` rather than
   ``get_mm2_atoms``.
 
+* The QM region of an ``interpolate="end_states"`` engine can now be part of a
+  perturbable molecule, e.g. a mutated residue in a protein, with link atoms for each end
+  state. The atoms bonded across the boundary must be real, with the same element, in
+  both end states, and ``redistribute_charge`` redistributes the charge of each end
+  state. The MM charges of the QM atoms, and of the MM atoms bonded to them, are now
+  scaled by one minus the ``embed`` lever, so ``sire.qm.add_embedding_stages`` no longer
+  scales the charges of the whole molecule, and its ``scale_charges`` option is removed.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

@@ -1408,6 +1408,12 @@ double LambdaLever::setLambda(OpenMM::Context &context,
 
     std::vector<double> custom_params = {0.0, 0.0, 0.0, 0.0, 0.0};
 
+    // The MM charges of the embedded atoms of an end-states QM force are scaled
+    // by (1 - embed), so that the embedding replaces their electrostatics.
+    QSet<int> embed_atoms;
+    double embed_charge_scale = 1.0;
+    bool embed_charge_scale_changed = false;
+
     if (qmff != 0)
     {
         double lam = this->lambda_schedule.morph("qmff", "ml", 0.0, 1.0, lambda_value);
@@ -1415,6 +1421,15 @@ double LambdaLever::setLambda(OpenMM::Context &context,
         // are kept, so it is off unless the schedule switches it on, e.g. with add_embedding_stages.
         const double embed1 = qmff->getIsEndStates() ? 0.0 : 1.0;
         double embed_lam = this->lambda_schedule.morph("qmff", "embed", 0.0, embed1, lambda_value);
+
+        if (qmff->getIsEndStates())
+        {
+            const auto atoms = qmff->getEmbedAtoms();
+            embed_atoms = QSet<int>(atoms.begin(), atoms.end());
+            embed_charge_scale = 1.0 - std::max(0.0, std::min(1.0, embed_lam));
+            embed_charge_scale_changed = (embed_lam != last_qmff_embed_lam);
+        }
+
         last_changed_forces["qmff"] = (lam != last_qmff_lam or embed_lam != last_qmff_embed_lam);
         qmff->setLambda(lam);
         qmff->setEmbedLambda(embed_lam);
@@ -1477,7 +1492,7 @@ double LambdaLever::setLambda(OpenMM::Context &context,
 
         if (start_index != -1 and cljff != 0)
         {
-            const auto morphed_charges = cache.morph(
+            auto morphed_charges = cache.morph(
                 schedule,
                 "clj", "charge",
                 perturbable_mol.getCharges0(),
@@ -1519,7 +1534,7 @@ double LambdaLever::setLambda(OpenMM::Context &context,
                 perturbable_mol.getLJScales0(),
                 perturbable_mol.getLJScales1());
 
-            const auto morphed_ghost_charges = cache.morph(
+            auto morphed_ghost_charges = cache.morph(
                 schedule,
                 "ghost/ghost", "charge",
                 perturbable_mol.getCharges0(),
@@ -1549,7 +1564,7 @@ double LambdaLever::setLambda(OpenMM::Context &context,
                 perturbable_mol.getKappas0(),
                 perturbable_mol.getKappas1());
 
-            const auto morphed_nonghost_charges = cache.morph(
+            auto morphed_nonghost_charges = cache.morph(
                 schedule,
                 "ghost/non-ghost", "charge",
                 perturbable_mol.getCharges0(),
@@ -1579,7 +1594,7 @@ double LambdaLever::setLambda(OpenMM::Context &context,
                 perturbable_mol.getKappas0(),
                 perturbable_mol.getKappas1());
 
-            const auto morphed_ghost14_charges = cache.morph(
+            auto morphed_ghost14_charges = cache.morph(
                 schedule,
                 "ghost-14", "charge",
                 perturbable_mol.getCharges0(),
@@ -1623,9 +1638,27 @@ double LambdaLever::setLambda(OpenMM::Context &context,
 
             const int nparams = morphed_charges.count();
 
+            bool embed_charges_changed = false;
+
+            if (not embed_atoms.isEmpty())
+            {
+                for (int j = 0; j < nparams; ++j)
+                {
+                    if (embed_atoms.contains(start_atom_idx + j))
+                    {
+                        morphed_charges[j] *= embed_charge_scale;
+                        morphed_ghost_charges[j] *= embed_charge_scale;
+                        morphed_nonghost_charges[j] *= embed_charge_scale;
+                        morphed_ghost14_charges[j] *= embed_charge_scale;
+                        embed_charges_changed = embed_charge_scale_changed;
+                    }
+                }
+            }
+
             // Detect whether any CLJ or ghost-14 parameters changed
             // clang-format off
             has_changed_cljff |= rest2_changed
+                || embed_charges_changed
                 || cache.hasChanged("clj", "charge")
                 || cache.hasChanged("clj", "sigma")
                 || cache.hasChanged("clj", "epsilon")
@@ -1635,6 +1668,7 @@ double LambdaLever::setLambda(OpenMM::Context &context,
                 || cache.hasChanged("clj", "lj_scale");
 
             has_changed_ghostff |= rest2_changed
+                || embed_charges_changed
                 || cache.hasChanged("ghost/ghost", "charge")
                 || cache.hasChanged("ghost/ghost", "sigma")
                 || cache.hasChanged("ghost/ghost", "epsilon")
@@ -1647,6 +1681,7 @@ double LambdaLever::setLambda(OpenMM::Context &context,
                 || cache.hasChanged("ghost/non-ghost", "kappa");
 
             has_changed_ghost14ff |= rest2_changed
+                || embed_charges_changed
                 || cache.hasChanged("ghost-14", "charge")
                 || cache.hasChanged("ghost-14", "sigma")
                 || cache.hasChanged("ghost-14", "epsilon")

@@ -179,8 +179,8 @@ def emle(
 
     interpolate : str, optional, default="mm_ml"
         How the QM energy is interpolated with lambda, as for
-        sire.qm.create_engine. With "end_states", 'qm_atoms' must be a whole
-        perturbable molecule and 'gpu_resident' is required. The model is
+        sire.qm.create_engine. With "end_states", 'qm_atoms' must be in a
+        single perturbable molecule and 'gpu_resident' is required. The model is
         evaluated for both end states as a batch, with the total charge of
         each end state, and its in vacuo and EMLE energies are weighted by
         the 'ml' and 'embed' levers of the 'qmff' force.
@@ -363,7 +363,8 @@ def emle(
                 charge = sum(
                     atom.property(map["charge" + state]).value() for atom in qm_atoms
                 )
-                if abs(charge - round(charge)) > 1e-2:
+                # create_engine redistributes the charge to the nearest integer.
+                if not redistribute_charge and abs(charge - round(charge)) > 1e-2:
                     raise ValueError(
                         f"The charge of end state {state} of the QM region "
                         f"({charge:.4f} e) isn't an integer."

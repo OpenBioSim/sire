@@ -20,6 +20,7 @@ _STATE = (
     "_channel_energies",
     "_charges_ext",
     "_link_tensors",
+    "_link_scales",
     "_numbers_tensor",
     "_mm_groups",
 )
@@ -78,12 +79,20 @@ class GpuResidentCallback:
         self._stream = None
         self._end_state_numbers = None
 
-    def configure_end_states(self, numbers0, numbers1):
+    def configure_end_states(self, numbers0, numbers1, scale_factors1=None):
         """
         Evaluate the callback for both end states of a perturbable molecule in
-        one batch, with these atomic numbers (zero for ghost atoms).
+        one batch, with these atomic numbers (zero for ghost atoms). This must
+        follow configure, whose link atom scale factors are those of the
+        reference state, and 'scale_factors1' are those of the perturbed state.
         """
-        self._end_state_numbers = [list(numbers0), list(numbers1)]
+        links = [1] * len(self._links["qm1"]) if self._links is not None else []
+        self._end_state_numbers = [list(numbers0) + links, list(numbers1) + links]
+
+        if self._links is not None:
+            mm1s = sorted(scale_factors1.keys())
+            self._links["scale1"] = [scale_factors1[mm1] for mm1 in mm1s]
+
         self._states = {}
 
     def configure(self, engine, mm1_to_qm, mm1_to_mm2, scale_factors):
@@ -214,20 +223,26 @@ class GpuResidentCallback:
                 k: torch.tensor(
                     v,
                     device=device,
-                    dtype=torch.float64 if k == "scale" else torch.int64,
+                    dtype=torch.float64 if k.startswith("scale") else torch.int64,
                 )
                 for k, v in self._links.items()
             }
             self._link_tensors = links
             numbers += [1] * len(self._links["qm1"])
 
+            # The scale factors of each end state, or of the QM region.
+            self._link_scales = [links["scale"]]
+            if "scale1" in links:
+                self._link_scales.append(links["scale1"])
+
             # Move the charge of each MM1 atom to its MM2 atoms, with a pair of
-            # virtual point charges either side of each MM2 atom.
-            frac = self._charges_mm[links["pair_mm1"]] / links["pair_count"]
+            # virtual point charges either side of each MM2 atom. An end-states
+            # engine has a row of charges for each end state.
+            frac = self._charges_mm[..., links["pair_mm1"]] / links["pair_count"]
             charges = self._charges_mm.clone()
-            charges[links["mm1"]] = 0.0
-            charges.index_add_(0, links["pair_mm2"], frac)
-            self._charges_ext = torch.cat([charges, -frac, frac])
+            charges[..., links["mm1"]] = 0.0
+            charges.index_add_(-1, links["pair_mm2"], frac)
+            self._charges_ext = torch.cat([charges, -frac, frac], dim=-1)
 
         if self._end_state_numbers is not None:
             numbers = self._end_state_numbers
@@ -310,7 +325,7 @@ class GpuResidentCallback:
 
         xyz_qm = self._xyz_qm
         if self._links is not None:
-            xyz_qm, _ = self._extend(xyz_qm, self._xyz_mm)
+            xyz_qm, _ = self._extend(xyz_qm, self._xyz_mm, self._link_scales[0])
 
         cell = self._cell
         center = xyz_qm.mean(dim=0)
@@ -339,15 +354,15 @@ class GpuResidentCallback:
                 f"jumps in the energy. Use a larger box or a smaller cutoff."
             )
 
-    def _extend(self, xyz_qm, xyz_mm):
-        """Append the link atoms and virtual point charges."""
+    def _extend(self, xyz_qm, xyz_mm, scale):
+        """Append the link atoms, with these scale factors, and virtual point charges."""
         import torch
 
         links = self._link_tensors
 
         qm1 = xyz_qm[links["qm1"]]
         mm1 = xyz_mm[links["mm1"]]
-        link = qm1 + links["scale"].unsqueeze(1) * _minimum_image(mm1 - qm1, self._cell)
+        link = qm1 + scale.unsqueeze(1) * _minimum_image(mm1 - qm1, self._cell)
 
         pair_mm1 = xyz_mm[links["pair_mm1"]]
         pair_mm2 = xyz_mm[links["pair_mm2"]]
@@ -383,20 +398,36 @@ class GpuResidentCallback:
             xyz_qm = self._xyz_qm.detach().requires_grad_(True)
             inputs = [xyz_qm]
 
-            mm_groups = None
-            if self._is_mechanical:
+            # The MM positions are needed for the embedding and the link atoms.
+            if self._is_mechanical and self._links is None:
                 xyz_mm = empty_xyz
             else:
                 xyz_mm = self._xyz_mm.detach().requires_grad_(True)
                 inputs.append(xyz_mm)
-                if self._mm_groups is not None:
-                    mm_groups = self._mm_groups.expand(2, -1)
+
+            if self._links is None:
+                xyz_qm_states = [xyz_qm, xyz_qm]
+                xyz_mm_ext = xyz_mm
+                charges = self._charges_mm
+            else:
+                xyz_qm_states = []
+                for scale in self._link_scales:
+                    xyz_qm_ext, xyz_mm_ext = self._extend(xyz_qm, xyz_mm, scale)
+                    xyz_qm_states.append(xyz_qm_ext)
+                charges = self._charges_ext
+
+            mm_groups = None
+            if self._is_mechanical:
+                xyz_mm_ext = empty_xyz
+                charges = charges[..., :0]
+            elif self._mm_groups is not None:
+                mm_groups = self._mm_groups.expand(2, -1)
 
             vac, emb = self._end_state_energies(
                 self._numbers_tensor,
-                self._charges_mm,
-                torch.stack((xyz_qm, xyz_qm)),
-                xyz_mm.expand(2, -1, -1),
+                charges,
+                torch.stack(xyz_qm_states),
+                xyz_mm_ext.expand(2, -1, -1),
                 mm_groups,
             )
             energies = torch.stack((vac - self._offsets, emb))
@@ -406,7 +437,7 @@ class GpuResidentCallback:
                 nrg, inputs, allow_unused=True, materialize_grads=True
             )
             self._forces_qm.copy_(-10.0 * grads[0])
-            if not self._is_mechanical:
+            if len(inputs) > 1:
                 self._forces_mm.copy_(-10.0 * grads[1])
 
             self._channel_energies.copy_(energies.detach())
@@ -427,7 +458,7 @@ class GpuResidentCallback:
         else:
             xyz_qm = self._xyz_qm.detach().requires_grad_(True)
             xyz_mm = self._xyz_mm.detach().requires_grad_(True)
-            xyz_qm_ext, xyz_mm_ext = self._extend(xyz_qm, xyz_mm)
+            xyz_qm_ext, xyz_mm_ext = self._extend(xyz_qm, xyz_mm, self._link_scales[0])
 
             if self._is_mechanical:
                 nrg, f_qm, _ = self._call(

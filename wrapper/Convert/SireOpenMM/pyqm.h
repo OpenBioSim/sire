@@ -332,6 +332,9 @@ namespace SireOpenMM
          */
         QVector<int> getAtoms() const;
 
+        //! Get the QM atoms and the MM atoms bonded to them (MM1).
+        QVector<int> getEmbedAtoms() const;
+
         //! Get the link atoms associated with each QM atom.
         /*! \returns
                 A tuple containing:
