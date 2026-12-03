@@ -913,6 +913,28 @@ def test_qm_reaction_field_serialization(ala_mols):
     ) == pytest.approx(state.getPotentialEnergy().value_in_unit(kj), abs=1e-4)
 
 
+def test_qm_h_bond_constraints(ala_mols):
+    """Bonds between QM atoms keep their constraints, since they aren't broken."""
+    mols = ala_mols.clone()
+
+    def constrained(mols, **kwargs):
+        d = mols.dynamics(
+            timestep="1fs", constraint="h-bonds", platform="reference", **kwargs
+        )
+        return {
+            tuple(sorted((c[0][0].index().value(), c[0][1].index().value())))
+            for c in d.get_constraints()
+            if c[0][0].molecule().number() == mols[0].number()
+        }
+
+    expected = constrained(mols)
+    assert len(expected) > 0
+
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], _zero_callback)
+
+    assert constrained(qm_mols, qm_engine=engine) == expected
+
+
 def _min_image(delta, cell):
     return delta - np.round(delta @ np.linalg.inv(cell)) @ cell
 
