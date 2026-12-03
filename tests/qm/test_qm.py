@@ -275,6 +275,31 @@ def test_charge_redistribution():
         _check_charge(mols, qm_atoms, create_map({}), redistribute_charge=False)
 
 
+def test_charge_redistribution_merged(ala_mols):
+    """
+    The merged molecule, whose charges are used by the MM force, has the same
+    redistributed charges as the engine.
+    """
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0]["residx 1 and not atomname C,O"],
+        lambda *args, **kwargs: (0.0, [], []),
+        redistribute_charge=True,
+    )
+
+    mol = qm_mols[0]
+    charges = engine.get_charges()
+    merged = [atom.property("charge0").value() for atom in mol.atoms()]
+
+    assert np.allclose(merged, charges[: mol.num_atoms()], atol=1e-6)
+    qm = list(engine.get_atoms())
+    assert sum(charges[i] for i in qm) == pytest.approx(
+        round(sum(charges[i] for i in qm))
+    )
+
+
 @pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
 @pytest.mark.parametrize("selection", ["molidx 0", "resname ALA"])
 def test_emle_interpolate(ala_mols, selection):

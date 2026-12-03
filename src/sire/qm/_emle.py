@@ -455,7 +455,11 @@ def emle(
     )
 
     # Check that the charge of the QM region is integer valued.
+    qm_idxs = mols.atoms().find(qm_atoms)
     _check_charge(mols, qm_atoms, map, redistribute_charge)
+
+    # Re-select the QM atoms, so that the merged molecule has the redistributed charges.
+    qm_atoms = _selection_to_atoms(mols, qm_idxs)
 
     # Get the mapping between molecule numbers and QM atoms.
     qm_mol_to_atoms = _create_qm_mol_to_atoms(qm_atoms)
