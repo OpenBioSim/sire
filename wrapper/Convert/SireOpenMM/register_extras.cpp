@@ -59,8 +59,8 @@ namespace SireOpenMM
         register_dict<QMap<int, double>>();
         register_dict<QMap<int, QVector<int>>>();
 
-        // A tuple for passing link atom information to PyQMEngine.
-        bp::register_tuple<boost::tuple<QMap<int, int>, QMap<int, QVector<int>>>>();
+        // The link atom information returned by getLinkAtoms.
+        bp::register_tuple<boost::tuple<QMap<int, int>, QMap<int, QVector<int>>, QMap<int, double>>>();
 
         // A tuple of the Coulomb scale factors of the QM-MM atom pairs.
         bp::register_tuple<boost::tuple<QVector<int>, QVector<int>, QVector<double>>>();

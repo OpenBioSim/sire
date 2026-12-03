@@ -339,6 +339,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   electrostatic embedding now include the reaction field of the MM force, so that the
   embedding energy replaces them exactly.
 
+* Fixed ``get_link_atoms`` of the QM engines and forces, whose return type had no
+  Python converter.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

@@ -915,6 +915,29 @@ def test_qm_coulomb_link_atoms(ala_mols, cutoff_type):
     assert nrg == pytest.approx(-coulomb, abs=1e-3)
 
 
+def test_engine_get_link_atoms(ala_mols):
+    """The engine's link atom information can be returned to Python."""
+    from sire.base import create_map
+    from sire.qm._utils import _create_qm_mol_to_atoms, _get_link_atoms
+
+    mols = ala_mols.clone()
+    qm_atoms = mols[0]["residx 1"].atoms()
+
+    mm1_to_qm, mm1_to_mm2, scale_factors, _ = _get_link_atoms(
+        mols, _create_qm_mol_to_atoms(qm_atoms), create_map({})
+    )
+    _, engine = sr.qm.create_engine(mols, qm_atoms, _zero_callback)
+
+    engine_mm1_to_qm, engine_mm1_to_mm2, engine_scale_factors = engine.get_link_atoms()
+
+    assert len(mm1_to_qm) > 0
+    assert dict(engine_mm1_to_qm) == dict(mm1_to_qm)
+    assert {k: list(v) for k, v in engine_mm1_to_mm2.items()} == {
+        k: list(v) for k, v in mm1_to_mm2.items()
+    }
+    assert dict(engine_scale_factors) == pytest.approx(dict(scale_factors))
+
+
 def _check_link_atom_forces(qm_mols, engine, atol, indices=None):
     """
     Compare the forces on the atoms around the link atoms of the alanine
