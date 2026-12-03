@@ -93,8 +93,9 @@ the callback function, i.e. it will be passed empty lists for the MM specific
 arguments and should return an empty list for the MM forces. With electrostatic
 embedding, the QM atoms also keep their MM charges, so that ``OpenMM`` computes
 their electrostatic interactions with the MM atoms at all ranges, e.g. with PME.
-The Coulomb interactions between the MM charges of the QM atoms and the switched
-MM charges passed to the callback are subtracted, so that the embedding energy
+The electrostatic interactions between the MM charges of the QM atoms and the
+switched MM charges passed to the callback, as calculated by the MM force, e.g.
+with a reaction field, are subtracted, so that the embedding energy
 returned by the callback replaces them within the cutoff. Since both carry the
 net charge of the QM region, the difference is short ranged, and switching it
 off at the cutoff doesn't cause artefacts for charged QM regions. Atomic positions

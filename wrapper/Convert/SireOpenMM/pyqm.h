@@ -153,8 +153,8 @@ namespace SireOpenMM
 
         //! Call the callback with device pointers to the QM and MM positions
         //! (Angstrom), MM charges and cell (Angstrom), and to the output QM and
-        //! MM forces (kJ/mol/nm) and energy (kJ/mol), all float64, and the CUDA
-        //! stream they are ordered on.
+        //! MM forces (kJ/mol/nm) and energy (kJ/mol), all float64, the reaction
+        //! field of the MM force, and the CUDA stream they are ordered on.
         void callDevice(
             quintptr xyz_qm,
             quintptr xyz_mm,
@@ -167,6 +167,9 @@ namespace SireOpenMM
             int num_qm,
             int num_mm,
             int num_weights,
+            double rf_k,
+            double rf_c,
+            double rf_cutoff,
             int reuse,
             quintptr stream) const;
 

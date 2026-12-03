@@ -279,6 +279,9 @@ void PyQMCallback::callDevice(
     int num_qm,
     int num_mm,
     int num_weights,
+    double rf_k,
+    double rf_c,
+    double rf_cutoff,
     int reuse,
     quintptr stream) const
 {
@@ -287,13 +290,16 @@ void PyQMCallback::callDevice(
 
     try
     {
+        // A tuple keeps the number of arguments within Boost.Python's limit.
+        const auto reaction_field = bp::make_tuple(rf_k, rf_c, rf_cutoff);
+
         if (this->is_method)
             bp::call_method<void>(this->py_object.ptr(), this->name.toStdString().c_str(),
                                   xyz_qm, xyz_mm, charges_mm, cell, forces_qm, forces_mm, energy,
-                                  weights, num_qm, num_mm, num_weights, reuse, stream);
+                                  weights, num_qm, num_mm, num_weights, reaction_field, reuse, stream);
         else
             bp::call<void>(this->py_object.ptr(), xyz_qm, xyz_mm, charges_mm, cell, forces_qm, forces_mm,
-                           energy, weights, num_qm, num_mm, num_weights, reuse, stream);
+                           energy, weights, num_qm, num_mm, num_weights, reaction_field, reuse, stream);
     }
     catch (const bp::error_already_set &)
     {
@@ -434,7 +440,8 @@ PyQMForce::PyQMForce(
 {
 }
 
-PyQMForce::PyQMForce(const PyQMForce &other) : callback(other.callback),
+PyQMForce::PyQMForce(const PyQMForce &other) : QMForce(other),
+                                               callback(other.callback),
                                                cutoff(other.cutoff),
                                                neighbour_list_frequency(other.neighbour_list_frequency),
                                                is_mechanical(other.is_mechanical),
@@ -460,6 +467,7 @@ PyQMForce::PyQMForce(const PyQMForce &other) : callback(other.callback),
 
 PyQMForce &PyQMForce::operator=(const PyQMForce &other)
 {
+    QMForce::operator=(other);
     this->callback = other.callback;
     this->cutoff = other.cutoff;
     this->neighbour_list_frequency = other.neighbour_list_frequency;
@@ -574,8 +582,11 @@ void PyQMForce::callDevice(const DeviceQMPointers &p) const
     // The callback holds a Python object, so take the GIL before using it.
     SireHelpers::ScopedGILAcquire gil;
 
+    const auto rf = this->getReactionField();
+
     this->callback.callDevice(p.xyz_qm, p.xyz_mm, p.charges_mm, p.cell, p.forces_qm, p.forces_mm,
-                              p.energy, p.weights, p.num_qm, p.num_mm, p.num_weights, p.reuse, p.stream);
+                              p.energy, p.weights, p.num_qm, p.num_mm, p.num_weights,
+                              rf.k, rf.c, rf.cutoff, p.reuse, p.stream);
 }
 
 QVector<int> PyQMForce::getAtoms() const
@@ -1232,7 +1243,8 @@ double PyQMForceImpl::computeForce(
     {
         coulomb_energy = subtractQMCoulomb(qm_atoms, xyz_qm_vec, this->owner.getCharges(),
                                            coulomb_idxs, coulomb_vecs, coulomb_charges,
-                                           this->coulomb_scales, lambda, forces, dEC_dq);
+                                           this->coulomb_scales, this->owner.getReactionField(),
+                                           lambda, forces, dEC_dq);
 
         // Add the forces from the positional dependence of the switching function.
         // dE/dq is in kJ/mol/e and ds/dr in 1/Angstrom, so scale by 10 for kJ/mol/nm.

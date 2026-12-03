@@ -45,6 +45,21 @@ QMForce::~QMForce()
 {
 }
 
+void QMForce::setReactionField(double cutoff, double dielectric)
+{
+    const double rc = 10.0 * cutoff;
+    const double eps = dielectric;
+
+    this->reaction_field.k = (eps - 1.0) / ((2.0 * eps + 1.0) * rc * rc * rc);
+    this->reaction_field.c = (3.0 * eps) / ((2.0 * eps + 1.0) * rc);
+    this->reaction_field.cutoff = rc;
+}
+
+QMReactionField QMForce::getReactionField() const
+{
+    return this->reaction_field;
+}
+
 /////////
 ///////// Implementation of QMEngine
 /////////

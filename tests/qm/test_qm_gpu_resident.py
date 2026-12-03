@@ -115,7 +115,9 @@ def _host_callback(electrostatic):
     return callback
 
 
-def _energy_and_forces(mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=False):
+def _energy_and_forces(
+    mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=False, cutoff_type="pme"
+):
     callback = (
         _gpu_callback(electrostatic) if gpu_resident else _host_callback(electrostatic)
     )
@@ -135,7 +137,7 @@ def _energy_and_forces(mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=F
         timestep="1 fs",
         constraint="none",
         qm_engine=engine,
-        cutoff_type="pme",
+        cutoff_type=cutoff_type,
         cutoff="9 A",
         platform="cuda",
         precision="mixed",
@@ -157,9 +159,9 @@ def _energy_and_forces(mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=F
     )
 
 
-def _compare(mols, qm_atoms, electrostatic, cuda_graph=False):
+def _compare(mols, qm_atoms, electrostatic, cuda_graph=False, cutoff_type="pme"):
     e_host, f_host = _energy_and_forces(
-        mols, qm_atoms, electrostatic, gpu_resident=False
+        mols, qm_atoms, electrostatic, gpu_resident=False, cutoff_type=cutoff_type
     )
     e_dev, f_dev = _energy_and_forces(
         mols,
@@ -167,6 +169,7 @@ def _compare(mols, qm_atoms, electrostatic, cuda_graph=False):
         electrostatic,
         gpu_resident=True,
         cuda_graph=cuda_graph,
+        cutoff_type=cutoff_type,
     )
 
     assert e_dev == pytest.approx(e_host, abs=1e-3)
@@ -181,9 +184,15 @@ def test_gpu_resident_matches_host(ala_mols, electrostatic, cuda_graph):
     _compare(mols, mols[0], electrostatic, cuda_graph)
 
 
-@pytest.mark.parametrize("electrostatic", [False, True])
-def test_gpu_resident_link_atoms(electrostatic):
-    """Link atoms and the charge-shift scheme match the host callback."""
+@pytest.mark.parametrize(
+    "electrostatic, cutoff_type", [(False, "pme"), (True, "pme"), (True, "rf")]
+)
+def test_gpu_resident_link_atoms(electrostatic, cutoff_type):
+    """
+    Link atoms and the charge-shift scheme match the host callback, including
+    the excluded and scaled pairs and the reaction field of the subtracted
+    Coulomb energy.
+    """
     mols = sr.load_test_files("sulfur_link_atom.prm7", "sulfur_link_atom.rst7")
 
     # The residues around the QM region, which contain all of the link atoms,
@@ -198,7 +207,7 @@ def test_gpu_resident_link_atoms(electrostatic):
     system.set_space(mols.space())
 
     qm_atoms = system[0]["atomnum 3933:3936,2075:2081,589:617,621:625"].atoms()
-    _compare(system, qm_atoms, electrostatic)
+    _compare(system, qm_atoms, electrostatic, cutoff_type=cutoff_type)
 
 
 def test_gpu_resident_requires_flag_types(ala_mols):
@@ -663,24 +672,54 @@ def test_gpu_resident_end_states_subtracts_coulomb(merged_ethane_methanol, lam):
     assert np.abs(forces1 - forces0).max() < 1e-2
 
 
-def test_gpu_resident_subtracts_coulomb(ala_mols):
+def _reaction_field(d):
+    """The reaction field (k, c, cutoff) of the MM force, in Angstrom, or None."""
+    import openmm
+
+    cljff = next(
+        f
+        for f in d.context().getSystem().getForces()
+        if isinstance(f, openmm.NonbondedForce)
+    )
+    if cljff.getNonbondedMethod() not in (
+        openmm.NonbondedForce.CutoffPeriodic,
+        openmm.NonbondedForce.CutoffNonPeriodic,
+    ):
+        return None
+
+    rc = 10.0 * cljff.getCutoffDistance().value_in_unit(openmm.unit.nanometer)
+    eps = cljff.getReactionFieldDielectric()
+    return (
+        (eps - 1.0) / ((2.0 * eps + 1.0) * rc**3),
+        3.0 * eps / ((2.0 * eps + 1.0) * rc),
+        rc,
+    )
+
+
+@pytest.mark.parametrize("cutoff_type", ["pme", "rf"])
+def test_gpu_resident_subtracts_coulomb(ala_mols, cutoff_type):
     """
-    An embedding equal to the Coulomb energy of the MM charges of the QM atoms
-    with the switched MM charges, returning dE/dq, replaces exactly the
-    interactions that are subtracted, so the energy and forces match
-    mechanical embedding.
+    An embedding equal to the electrostatic energy of the MM charges of the QM
+    atoms with the switched MM charges, as calculated by the MM force, and
+    returning dE/dq, replaces exactly the interactions that are subtracted, so
+    the energy and forces match mechanical embedding.
     """
     mols = ala_mols.clone()
     qm_charges = torch.tensor(
         [atom.charge().value() for atom in mols[0].atoms()], device="cuda"
     )
+    reaction_field = [None]
 
     def embedding(numbers, charges_mm, xyz_qm, xyz_mm, cell):
         xyz_qm = xyz_qm.detach().requires_grad_(True)
         xyz_mm = xyz_mm.detach().requires_grad_(True)
         q_qm = qm_charges.to(xyz_qm)
         r = torch.linalg.norm(xyz_mm.unsqueeze(0) - xyz_qm.unsqueeze(1), dim=2)
-        phi = COULOMB * (q_qm.unsqueeze(1) / r).sum(dim=0)
+        g = 1.0 / r
+        if reaction_field[0] is not None:
+            k, c, rc = reaction_field[0]
+            g = torch.where(r < rc, g + k * r**2 - c, 0.0)
+        phi = COULOMB * (q_qm.unsqueeze(1) * g).sum(dim=0)
         energy = (phi * charges_mm).sum()
         f_qm, f_mm = _forces(energy, [xyz_qm, xyz_mm])
         return energy.detach(), f_qm, f_mm, phi.detach()
@@ -707,11 +746,13 @@ def test_gpu_resident_subtracts_coulomb(ala_mols):
             timestep="1 fs",
             constraint="none",
             qm_engine=engine,
-            cutoff_type="pme",
+            cutoff_type=cutoff_type,
             cutoff="9 A",
             platform="cuda",
             precision="mixed",
         )
+        reaction_field[0] = _reaction_field(d)
+        assert (reaction_field[0] is None) == (cutoff_type == "pme")
         results.append(_state(d))
 
     (nrg, forces, _), (nrg_mech, forces_mech, _) = results

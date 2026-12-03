@@ -5,6 +5,8 @@
 #include "SireMaths/vector.h"
 #include "SireVol/space.h"
 
+#include "qmmm.h"
+
 #include "openmm/Vec3.h"
 
 #include <QHash>
@@ -152,9 +154,9 @@ namespace SireOpenMM
     }
 
     // The Coulomb energy (kJ/mol) between the MM charges of the QM atoms and the given MM
-    // charges, with the pairs scaled as in the MM force. Adds lambda times the negative of
-    // its forces, since the embedding replaces it, and returns dE/dq (kJ/mol/e) of each
-    // MM charge in 'dE_dq'.
+    // charges, with the pairs scaled and the reaction field applied as in the MM force.
+    // Adds lambda times the negative of its forces, since the embedding replaces it, and
+    // returns dE/dq (kJ/mol/e) of each MM charge in 'dE_dq'.
     inline double subtractQMCoulomb(const QVector<int> &qm_idxs,
                                     const QVector<SireMaths::Vector> &qm_vecs,
                                     const QVector<double> &charges,
@@ -162,6 +164,7 @@ namespace SireOpenMM
                                     const QVector<SireMaths::Vector> &mm_vecs,
                                     const QVector<double> &mm_charges,
                                     const QHash<qint64, double> &scales,
+                                    const QMReactionField &rf,
                                     double lambda,
                                     std::vector<OpenMM::Vec3> &forces,
                                     QVector<double> &dE_dq)
@@ -179,19 +182,35 @@ namespace SireOpenMM
 
             for (int j = 0; j < mm_idxs.size(); ++j)
             {
-                const double scale = scales.value(qmPairKey(qm_idxs[i], mm_idxs[j]), 1.0);
+                const auto scale_it = scales.constFind(qmPairKey(qm_idxs[i], mm_idxs[j]));
+                const bool is_exception = scale_it != scales.constEnd();
+                const double scale = is_exception ? scale_it.value() : 1.0;
                 if (scale == 0.0)
                     continue;
 
                 const Vector delta = qm_vecs[i] - mm_vecs[j];
                 const double r = delta.length();
-                const double phi = QM_COULOMB_CONSTANT * scale * q_qm / r;
+
+                // Exceptions are plain Coulomb, and other pairs use the reaction field.
+                double g = 1.0 / r;
+                double dg = 1.0 / (r * r * r);
+
+                if (rf.cutoff > 0.0 and not is_exception)
+                {
+                    if (r >= rf.cutoff)
+                        continue;
+
+                    g += rf.k * r * r - rf.c;
+                    dg -= 2.0 * rf.k;
+                }
+
+                const double phi = QM_COULOMB_CONSTANT * scale * q_qm * g;
 
                 energy += phi * mm_charges[j];
                 dE_dq[j] += phi;
 
                 // The force on the QM atom is -dE/dr_qm, converted to kJ/mol/nm.
-                const Vector f = (10.0 * phi * mm_charges[j] / (r * r)) * delta;
+                const Vector f = (10.0 * QM_COULOMB_CONSTANT * scale * q_qm * mm_charges[j] * dg) * delta;
                 const OpenMM::Vec3 omm_f(f[0], f[1], f[2]);
 
                 forces[qm_idxs[i]] -= lambda * omm_f;

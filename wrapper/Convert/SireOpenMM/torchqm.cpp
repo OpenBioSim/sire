@@ -163,7 +163,8 @@ TorchQMForce::TorchQMForce(
     this->setModulePath(module_path);
 }
 
-TorchQMForce::TorchQMForce(const TorchQMForce &other) : module_path(other.module_path),
+TorchQMForce::TorchQMForce(const TorchQMForce &other) : QMForce(other),
+                                                        module_path(other.module_path),
                                                         torch_module(other.torch_module),
                                                         cutoff(other.cutoff),
                                                         neighbour_list_frequency(other.neighbour_list_frequency),
@@ -186,6 +187,7 @@ TorchQMForce::TorchQMForce(const TorchQMForce &other) : module_path(other.module
 
 TorchQMForce &TorchQMForce::operator=(const TorchQMForce &other)
 {
+    QMForce::operator=(other);
     this->coulomb_qm_atoms = other.coulomb_qm_atoms;
     this->coulomb_mm_atoms = other.coulomb_mm_atoms;
     this->coulomb_scales = other.coulomb_scales;
@@ -1020,7 +1022,8 @@ double TorchQMForceImpl::computeForce(
     {
         coulomb_energy = subtractQMCoulomb(qm_atoms, xyz_qm_vec, this->owner.getCharges(),
                                            coulomb_idxs, coulomb_vecs, coulomb_charges,
-                                           this->coulomb_scales, lambda, forces, dEC_dq);
+                                           this->coulomb_scales, this->owner.getReactionField(),
+                                           lambda, forces, dEC_dq);
 
         torch::Tensor dE_dq_double;
         const double *dE_dq_data = nullptr;

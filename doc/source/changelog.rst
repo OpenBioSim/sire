@@ -335,6 +335,10 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   the Coulomb energy it replaces, rather than the MM charges of the QM atoms, and the
   ``scale_charges`` option of ``sire.qm.add_embedding_stages`` is removed.
 
+* With a reaction field, the electrostatic interactions subtracted for QM/MM
+  electrostatic embedding now include the reaction field of the MM force, so that the
+  embedding energy replaces them exactly.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

@@ -45,12 +45,28 @@ namespace SireOpenMM
     class QMEngine;
     class NullQMEngine;
 
+    //! The reaction field of the MM force, in Angstrom. A zero cutoff means
+    //! plain Coulomb, e.g. for PME.
+    struct QMReactionField
+    {
+        double k = 0.0;
+        double c = 0.0;
+        double cutoff = 0.0;
+    };
+
     class QMForce : public OpenMM::Force
     {
     public:
         QMForce();
 
         virtual ~QMForce();
+
+        //! Use the reaction field of the MM force, with this cutoff (nm) and
+        //! dielectric, for the Coulomb interactions replaced by the embedding.
+        void setReactionField(double cutoff, double dielectric);
+
+        //! Get the reaction field of the MM force.
+        QMReactionField getReactionField() const;
 
         //! Set the lambda weighting factor.
         virtual void setLambda(double lambda) = 0;
@@ -79,6 +95,9 @@ namespace SireOpenMM
 
     protected:
         virtual OpenMM::ForceImpl *createImpl() const = 0;
+
+    private:
+        QMReactionField reaction_field;
     };
 
     class QMEngine : public SireBase::Property

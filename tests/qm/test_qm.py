@@ -612,11 +612,47 @@ def _zero_callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=Non
     )
 
 
-def _coulomb_callback(qm_charge):
+def _reaction_field(d):
+    """The reaction field (k, c, cutoff) of the MM force, in Angstrom, or None."""
+    import openmm
+
+    cljff = next(
+        f
+        for f in d.context().getSystem().getForces()
+        if isinstance(f, openmm.NonbondedForce)
+    )
+    if cljff.getNonbondedMethod() not in (
+        openmm.NonbondedForce.CutoffPeriodic,
+        openmm.NonbondedForce.CutoffNonPeriodic,
+    ):
+        return None
+
+    rc = 10.0 * cljff.getCutoffDistance().value_in_unit(openmm.unit.nanometer)
+    eps = cljff.getReactionFieldDielectric()
+    return (
+        (eps - 1.0) / ((2.0 * eps + 1.0) * rc**3),
+        3.0 * eps / ((2.0 * eps + 1.0) * rc),
+        rc,
+    )
+
+
+def _coulomb_kernel(r, reaction_field):
+    """The pair potential g(r) of the MM force, without q_i q_j K, and -g'(r) / r."""
+    g, h = 1.0 / r, 1.0 / r**3
+    if reaction_field is not None:
+        k, c, rc = reaction_field
+        inside = r < rc
+        g = np.where(inside, g + k * r**2 - c, 0.0)
+        h = np.where(inside, h - 2.0 * k, 0.0)
+    return g, h
+
+
+def _coulomb_callback(qm_charge, reaction_field=None):
     """
     A callback for QM charges, uniform or one per QM atom, interacting with the
     MM charges, which returns dE/dq so that Sire applies the switching function
-    forces.
+    forces. 'reaction_field' is a list holding the reaction field of the MM
+    force, or None, so that it can be set once the force exists.
     """
 
     coulomb = _COULOMB
@@ -632,8 +668,9 @@ def _coulomb_callback(qm_charge):
         q = np.array(charges_mm)
         delta = xyz_mm[:, None, :] - xyz_qm[None, :, :]
         r = np.linalg.norm(delta, axis=2)
-        phi = (coulomb * q_qm / r).sum(axis=1)
-        grad = -coulomb * q_qm[None, :, None] * delta / r[..., None] ** 3
+        g, h = _coulomb_kernel(r, None if reaction_field is None else reaction_field[0])
+        phi = (coulomb * q_qm * g).sum(axis=1)
+        grad = -coulomb * q_qm[None, :, None] * delta * h[..., None]
 
         energy = (q * phi).sum()
         forces_mm = -q[:, None] * grad.sum(axis=1)
@@ -737,20 +774,23 @@ def _energy_and_forces(d):
     )
 
 
+@pytest.mark.parametrize("cutoff_type", ["pme", "rf"])
 @pytest.mark.parametrize("switch_width", [0.0, 0.2])
-def test_qm_subtracts_coulomb(ala_mols, switch_width):
+def test_qm_subtracts_coulomb(ala_mols, switch_width, cutoff_type):
     """
-    An embedding equal to the Coulomb energy of the MM charges of the QM atoms
-    with the switched MM charges replaces exactly the interactions that are
-    subtracted, so the energy and forces match mechanical embedding.
+    An embedding equal to the electrostatic energy of the MM charges of the QM
+    atoms with the switched MM charges, as calculated by the MM force, replaces
+    exactly the interactions that are subtracted, so the energy and forces
+    match mechanical embedding.
     """
 
     mols = ala_mols.clone()
     qm_charges = [atom.charge().value() for atom in mols[0].atoms()]
+    reaction_field = [None]
 
     results = []
     for callback, mechanical in (
-        (_coulomb_callback(qm_charges), False),
+        (_coulomb_callback(qm_charges, reaction_field), False),
         (_zero_callback, True),
     ):
         qm_mols, engine = sr.qm.create_engine(
@@ -762,8 +802,15 @@ def test_qm_subtracts_coulomb(ala_mols, switch_width):
             mechanical_embedding=mechanical,
         )
         d = qm_mols.dynamics(
-            timestep="1fs", constraint="none", qm_engine=engine, platform="reference"
+            timestep="1fs",
+            constraint="none",
+            qm_engine=engine,
+            cutoff_type=cutoff_type,
+            cutoff="9 A",
+            platform="reference",
         )
+        reaction_field[0] = _reaction_field(d)
+        assert (reaction_field[0] is None) == (cutoff_type == "pme")
         results.append(_energy_and_forces(d))
 
     (nrg, forces), (nrg_mech, forces_mech) = results
@@ -776,11 +823,13 @@ def _min_image(delta, cell):
     return delta - np.round(delta @ np.linalg.inv(cell)) @ cell
 
 
-def test_qm_coulomb_link_atoms(ala_mols):
+@pytest.mark.parametrize("cutoff_type", ["pme", "rf"])
+def test_qm_coulomb_link_atoms(ala_mols, cutoff_type):
     """
     With link atoms, the subtracted Coulomb energy uses the unswitched MM
     charges of the MM atoms bonded to the QM region and to them, and the QM-MM
-    pairs are excluded or scaled as in the MM force.
+    pairs are excluded or scaled, and the reaction field is applied, as in the
+    MM force.
     """
 
     import openmm
@@ -792,7 +841,12 @@ def test_qm_coulomb_link_atoms(ala_mols):
     )
 
     d = qm_mols.dynamics(
-        timestep="1fs", constraint="none", qm_engine=engine, platform="reference"
+        timestep="1fs",
+        constraint="none",
+        qm_engine=engine,
+        cutoff_type=cutoff_type,
+        cutoff="9 A",
+        platform="reference",
     )
     context = d.context()
 
@@ -851,11 +905,12 @@ def test_qm_coulomb_link_atoms(ala_mols):
     # Some pairs are excluded or scaled.
     assert (scales < 1.0).any()
 
+    # Exceptions are plain Coulomb, and other pairs use the reaction field.
     r = np.linalg.norm(xyz_qm[:, None] - xyz_mm[None], axis=2)
-    coulomb = (
-        _COULOMB
-        * (scales * charges[qm][:, None] * (switch * charges[mm])[None] / r).sum()
-    )
+    reaction_field = _reaction_field(d)
+    assert (reaction_field is None) == (cutoff_type == "pme")
+    g = np.where(scales != 1.0, scales / r, _coulomb_kernel(r, reaction_field)[0])
+    coulomb = _COULOMB * (g * charges[qm][:, None] * (switch * charges[mm])[None]).sum()
 
     assert nrg == pytest.approx(-coulomb, abs=1e-3)
 

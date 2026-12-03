@@ -28,6 +28,7 @@ _STATE = (
     "_charges_qm",
     "_unswitched",
     "_coulomb_tensors",
+    "_reaction_field",
 )
 
 
@@ -190,8 +191,13 @@ class GpuResidentCallback:
         num_qm,
         num_mm,
         num_weights,
+        reaction_field,
     ):
         import torch
+
+        # The reaction field (k, c, cutoff) of the MM force, in Angstrom, or None
+        # for plain Coulomb.
+        self._reaction_field = reaction_field if reaction_field[2] > 0.0 else None
 
         self._xyz_qm = torch.as_tensor(_CudaArray(xyz_qm, (num_qm, 3), "<f8"))
         device = self._xyz_qm.device
@@ -410,8 +416,8 @@ class GpuResidentCallback:
         includes the virtual point charges. Returns the MM positions and charges,
         with shapes (S, M, 3) and (S, M), and the Coulomb energy of each state,
         in kJ/mol, between the MM charges of the QM atoms and the switched MM
-        charges, with the pairs scaled as in the MM force, which the embedding
-        replaces.
+        charges, with the pairs scaled and the reaction field applied as in the
+        MM force, which the embedding replaces.
         """
         import torch
 
@@ -444,12 +450,22 @@ class GpuResidentCallback:
         # atoms and virtual point charges.
         charges_qm = self._charges_qm
         charges_mm = switch[:, :num_mm] * self._charges_mm.expand(num_states, -1)
-        r_qm_mm = r[:, :num_mm, :num_qm]
+        inv_r = 1.0 / r[:, :num_mm, :num_qm]
 
-        coulomb = (charges_mm.unsqueeze(-1) * charges_qm.unsqueeze(1) / r_qm_mm).sum(
+        if self._reaction_field is None:
+            kernel = inv_r
+        else:
+            k_rf, c_rf, cutoff_rf = self._reaction_field
+            r_qm_mm = r[:, :num_mm, :num_qm]
+            kernel = torch.where(
+                r_qm_mm < cutoff_rf, inv_r + k_rf * r_qm_mm**2 - c_rf, 0.0
+            )
+
+        coulomb = (charges_mm.unsqueeze(-1) * charges_qm.unsqueeze(1) * kernel).sum(
             dim=(1, 2)
         )
 
+        # Exceptions are scaled plain Coulomb, without the reaction field.
         corrections = []
         for i in range(num_states):
             qm, mm, scales = self._coulomb_tensors[
@@ -457,10 +473,9 @@ class GpuResidentCallback:
             ]
             corrections.append(
                 (
-                    (scales - 1.0)
-                    * charges_qm[i, qm]
+                    charges_qm[i, qm]
                     * charges_mm[i, mm]
-                    / r_qm_mm[i, mm, qm]
+                    * (scales * inv_r[i, mm, qm] - kernel[i, mm, qm])
                 ).sum()
             )
 
@@ -603,6 +618,7 @@ class GpuResidentCallback:
         num_qm,
         num_mm,
         num_weights,
+        reaction_field,
         reuse,
         stream,
     ):
@@ -620,6 +636,7 @@ class GpuResidentCallback:
             num_qm,
             num_mm,
             num_weights,
+            tuple(reaction_field),
         )
 
         torch_stream = torch.cuda.ExternalStream(stream)
