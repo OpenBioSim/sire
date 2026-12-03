@@ -61,6 +61,8 @@ def create_engine(
             - energy: The QM energy in kJ/mol.
             - forces_qm: A list of forces on the atoms in the QM region in kJ/mol/nm.
             - forces_mm: A list of forces on the atoms in the MM region in kJ/mol/nm.
+            - dE_dq: The gradient of the energy with respect to the MM charges
+              in kJ/mol/e (optional), for the forces from the switching function.
 
     cutoff : str or sire.legacy.Units.GeneralUnit, optional, default="7.5A"
         The cutoff to use for the QM/MM calculation.
@@ -74,7 +76,13 @@ def create_engine(
         be computed at the MM level by OpenMM. Note that the signature of the
         callback does not change when mechanical embedding is used, i.e. it will
         take an empty lists for the MM charges and positions and return an empty
-        list of forces for the MM region.
+        list of forces for the MM region. With electrostatic embedding, the QM
+        atoms also keep their MM charges, so that OpenMM computes their
+        electrostatic interactions with the MM atoms at all ranges, e.g. with
+        PME. The Coulomb interactions between the MM charges of the QM atoms
+        and the switched MM charges passed to the callback, excluded and scaled
+        as in the MM force, are subtracted, so that the callback's embedding
+        energy replaces them within the cutoff.
 
     redistribute_charge : bool
         Whether to redistribute charge of the QM atoms to ensure that the total
@@ -99,10 +107,12 @@ def create_engine(
         with torch tensors on the GPU: the atomic numbers, the MM charges, the
         QM and MM positions in Angstrom and the cell vectors in Angstrom, or
         None for non-periodic systems. All MM atoms are passed (none with
-        mechanical embedding), so the callback applies its own cutoff, e.g. with
-        emle.models.preprocess, and 'cutoff', 'switch_width' and
-        'neighbour_list_frequency' aren't used. It should return the energy in
-        kJ/mol, and the QM and MM forces in kJ/mol/nm, as torch tensors.
+        mechanical embedding), so that the shapes don't change, re-imaged about
+        the centre of the QM region, with their charges scaled by the switching
+        function and zero beyond the cutoff. 'neighbour_list_frequency' isn't
+        used. It should return the energy in kJ/mol, the QM and MM forces in
+        kJ/mol/nm and, optionally, the gradient of the energy with respect to
+        the MM charges in kJ/mol/e, as torch tensors.
 
         On its own this gives little speed-up, since the model usually
         dominates. The gain comes with a capturable model and 'cuda_graph',
@@ -133,16 +143,14 @@ def create_engine(
         state are used throughout, so the charges of other atoms should be held
         at their end-state values while the embedding is on, as they are by
         sire.qm.add_embedding_stages. It should return the energy of
-        each end state in kJ/mol, differentiable with respect to the positions,
-        rather than forces: either the in vacuo energies, with shape (2,), or
-        the in vacuo energies followed by one or more rows of embedding
-        energies, with shape (K, 2).
-        The embedding energies are scaled by the 'embed' lever of the 'qmff'
-        force. This is zero by default, since the MM charges of the QM atoms are
-        kept, so use sire.qm.add_embedding_stages to switch the embedding on at
-        the end states in place of the MM charges. The MM charges of the QM
-        atoms, and of any MM atoms bonded to them, are scaled by one minus the
-        'embed' lever. The callback is also called
+        each end state in kJ/mol, differentiable with respect to the positions
+        and the MM charges, rather than forces: either the in vacuo energies,
+        with shape (2,), or the in vacuo energies followed by one or more rows
+        of embedding energies, with shape (K, 2).
+        The embedding energies, less the Coulomb interactions that they replace,
+        are scaled by the 'embed' lever of the 'qmff' force. This is zero by
+        default, i.e. mechanical embedding, so use sire.qm.add_embedding_stages
+        to switch the embedding on at the end states. The callback is also called
         once per element with a single atom at the origin and no MM atoms, and
         the sum of these energies over each end state's real atoms is subtracted
         from its energy. This keeps the energy small enough for OpenMM's single
@@ -268,15 +276,6 @@ def create_engine(
                 "atoms are passed to the callback."
             )
 
-        if _engine_class is None and not mechanical_embedding:
-            import warnings as _warnings
-
-            _warnings.warn(
-                "With 'gpu_resident', 'cutoff' and 'switch_width' aren't applied: all MM "
-                "atoms are passed to the callback with their full charges, so it should "
-                "apply its own cutoff."
-            )
-
         from ._gpu_resident import GpuResidentCallback
 
         py_object = GpuResidentCallback(
@@ -307,6 +306,7 @@ def create_engine(
         _create_qm_mol_to_atoms,
         _configure_engine,
         _create_merged_mols,
+        _get_coulomb_scales,
         _get_link_atoms,
     )
 
@@ -371,10 +371,16 @@ def create_engine(
         engine.set_charges(charges0)
         engine.set_charges1(charges1)
         engine.set_link_atoms(mm1_to_qm, mm1_to_mm2, scale_factors0)
+        engine.set_coulomb_scales(*_get_coulomb_scales(mols, qm_atoms, map, "0"))
         engine.set_is_end_states(True)
 
         py_object.configure(engine, mm1_to_qm, mm1_to_mm2, scale_factors0)
-        py_object.configure_end_states(numbers0, numbers1, scale_factors1)
+        py_object.configure_end_states(
+            numbers0,
+            numbers1,
+            scale_factors1,
+            _get_coulomb_scales(mols, qm_atoms, map, "1"),
+        )
 
         engine._mols = mols
 
@@ -387,7 +393,7 @@ def create_engine(
     qm_mol_to_atoms = _create_qm_mol_to_atoms(qm_atoms)
 
     # Get link atom information.
-    mm1_to_qm, mm1_to_mm2, bond_scale_factors, mm1_indices = _get_link_atoms(
+    mm1_to_qm, mm1_to_mm2, bond_scale_factors, _ = _get_link_atoms(
         mols, qm_mol_to_atoms, map
     )
 
@@ -400,9 +406,7 @@ def create_engine(
         py_object.configure(engine, mm1_to_qm, mm1_to_mm2, bond_scale_factors)
 
     # Create the merged molecule.
-    qm_mols = _create_merged_mols(
-        qm_mol_to_atoms, mm1_indices, mechanical_embedding, map
-    )
+    qm_mols = _create_merged_mols(qm_mol_to_atoms, map)
 
     # Update the molecule in the system.
     mols.update(qm_mols)

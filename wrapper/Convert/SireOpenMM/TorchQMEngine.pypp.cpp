@@ -166,6 +166,22 @@ void register_TorchQMEngine_class()
             TorchQMEngine_exposer.def(
                 "setCharges", setCharges_function_value, (bp::arg("charges")), bp::release_gil_policy(), "Set the atomic charges of all atoms in the system.\nPar:am charges\nA vector of atomic charges for all atoms in the system.\n");
         }
+        { //::SireOpenMM::TorchQMEngine::getCoulombScales
+
+            typedef ::boost::tuples::tuple<QVector<int>, QVector<int>, QVector<double>, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type> (::SireOpenMM::TorchQMEngine::*getCoulombScales_function_type)() const;
+            getCoulombScales_function_type getCoulombScales_function_value(&::SireOpenMM::TorchQMEngine::getCoulombScales);
+
+            TorchQMEngine_exposer.def(
+                "getCoulombScales", getCoulombScales_function_value, bp::release_gil_policy(), "Get the Coulomb scale factors of the QM-MM atom pairs in the MM\nforce that arent one, as (QM atoms, MM atoms, scale factors).");
+        }
+        { //::SireOpenMM::TorchQMEngine::setCoulombScales
+
+            typedef void (::SireOpenMM::TorchQMEngine::*setCoulombScales_function_type)(::QVector<int>, ::QVector<int>, ::QVector<double>);
+            setCoulombScales_function_type setCoulombScales_function_value(&::SireOpenMM::TorchQMEngine::setCoulombScales);
+
+            TorchQMEngine_exposer.def(
+                "setCoulombScales", setCoulombScales_function_value, (bp::arg("qm_atoms"), bp::arg("mm_atoms"), bp::arg("scales")), bp::release_gil_policy(), "Set the Coulomb scale factors of the QM-MM atom pairs in the MM\nforce that arent one, e.g. excluded and 1-4 pairs. The Coulomb\ninteractions that the embedding replaces are scaled in the same way.");
+        }
         { //::SireOpenMM::TorchQMEngine::setCutoff
 
             typedef void (::SireOpenMM::TorchQMEngine::*setCutoff_function_type)(::SireUnits::Dimension::Length);

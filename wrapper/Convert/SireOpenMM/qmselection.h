@@ -1,11 +1,13 @@
 #ifndef SIREOPENMM_QMSELECTION_H
 #define SIREOPENMM_QMSELECTION_H
 
+#include "SireError/errors.h"
 #include "SireMaths/vector.h"
 #include "SireVol/space.h"
 
 #include "openmm/Vec3.h"
 
+#include <QHash>
 #include <QSet>
 #include <QVector>
 
@@ -124,6 +126,80 @@ namespace SireOpenMM
                 forces[link_mm1_idxs[k]] -= lambda * gk * f;
             }
         }
+    }
+
+    // OpenMM's Coulomb constant, in kJ/mol Angstrom / e^2.
+    static const double QM_COULOMB_CONSTANT = 1389.3545764438198;
+
+    inline void checkQMCoulombScales(const QVector<int> &qm_atoms,
+                                     const QVector<int> &mm_atoms,
+                                     const QVector<double> &scales)
+    {
+        if (qm_atoms.count() != mm_atoms.count() or qm_atoms.count() != scales.count())
+            throw SireError::incompatible_error(QObject::tr(
+                                                    "The numbers of QM atoms (%1), MM atoms (%2) and Coulomb "
+                                                    "scale factors (%3) must match.")
+                                                    .arg(qm_atoms.count())
+                                                    .arg(mm_atoms.count())
+                                                    .arg(scales.count()),
+                                                CODELOC);
+    }
+
+    // The key of a QM-MM atom pair in a table of Coulomb scale factors.
+    inline qint64 qmPairKey(int qm_idx, int mm_idx)
+    {
+        return (qint64(qm_idx) << 32) | quint32(mm_idx);
+    }
+
+    // The Coulomb energy (kJ/mol) between the MM charges of the QM atoms and the given MM
+    // charges, with the pairs scaled as in the MM force. Adds lambda times the negative of
+    // its forces, since the embedding replaces it, and returns dE/dq (kJ/mol/e) of each
+    // MM charge in 'dE_dq'.
+    inline double subtractQMCoulomb(const QVector<int> &qm_idxs,
+                                    const QVector<SireMaths::Vector> &qm_vecs,
+                                    const QVector<double> &charges,
+                                    const QVector<int> &mm_idxs,
+                                    const QVector<SireMaths::Vector> &mm_vecs,
+                                    const QVector<double> &mm_charges,
+                                    const QHash<qint64, double> &scales,
+                                    double lambda,
+                                    std::vector<OpenMM::Vec3> &forces,
+                                    QVector<double> &dE_dq)
+    {
+        using SireMaths::Vector;
+
+        double energy = 0.0;
+        dE_dq = QVector<double>(mm_idxs.size(), 0.0);
+
+        for (int i = 0; i < qm_idxs.size(); ++i)
+        {
+            const double q_qm = charges[qm_idxs[i]];
+            if (q_qm == 0.0)
+                continue;
+
+            for (int j = 0; j < mm_idxs.size(); ++j)
+            {
+                const double scale = scales.value(qmPairKey(qm_idxs[i], mm_idxs[j]), 1.0);
+                if (scale == 0.0)
+                    continue;
+
+                const Vector delta = qm_vecs[i] - mm_vecs[j];
+                const double r = delta.length();
+                const double phi = QM_COULOMB_CONSTANT * scale * q_qm / r;
+
+                energy += phi * mm_charges[j];
+                dE_dq[j] += phi;
+
+                // The force on the QM atom is -dE/dr_qm, converted to kJ/mol/nm.
+                const Vector f = (10.0 * phi * mm_charges[j] / (r * r)) * delta;
+                const OpenMM::Vec3 omm_f(f[0], f[1], f[2]);
+
+                forces[qm_idxs[i]] -= lambda * omm_f;
+                forces[mm_idxs[j]] += lambda * omm_f;
+            }
+        }
+
+        return energy;
     }
 }
 

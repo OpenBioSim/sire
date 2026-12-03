@@ -160,11 +160,10 @@ def emle(
     gpu_resident : bool, optional, default=False
         Whether to evaluate the model on GPU-resident data with the OpenMM
         CUDA platform, avoiding copies between the GPU and host. This requires
-        an EMLE model, e.g. emle.models.ANI2xEMLE, a version of emle-engine
-        that provides emle.models.preprocess, and a Linux version of Sire
+        an EMLE model, e.g. emle.models.ANI2xEMLE, and a Linux version of Sire
         built with the OpenMM CUDA platform. The MM atoms are selected with
         'cutoff' and 'switch_width', so the model doesn't need to be created
-        with them.
+        with them, and the charge of the QM region is taken from its MM charges.
 
     cuda_graph : bool, optional, default=False
         Whether to capture the model in a CUDA graph when 'gpu_resident' is True,
@@ -321,14 +320,6 @@ def emle(
                 "rather than an EMLECalculator."
             )
 
-        try:
-            from emle.models import preprocess as _preprocess  # noqa: F401
-        except ImportError:
-            raise ImportError(
-                "'gpu_resident' requires a version of emle-engine that provides "
-                "'emle.models.preprocess'."
-            )
-
         from . import create_engine
         from ._gpu_resident import emle_callback, emle_end_states_callback
 
@@ -350,28 +341,23 @@ def emle(
             if calculator.species is None or species != set(calculator.species):
                 calculator.set_species(sorted(species))
 
-        cutoff_angstrom = cutoff.to(_angstrom)
-        width = switch_width if use_switch else 0.0
+        qm_charges = []
+        for state in states:
+            charge = sum(
+                atom.property(map["charge" + state]).value() for atom in qm_atoms
+            )
+            # create_engine redistributes the charge to the nearest integer.
+            if not redistribute_charge and abs(charge - round(charge)) > 1e-2:
+                name = f"end state {state} of the QM region" if state else "QM region"
+                raise ValueError(
+                    f"The charge of the {name} ({charge:.4f} e) isn't an integer."
+                )
+            qm_charges.append(round(charge))
 
         if is_end_states:
-            qm_charges = []
-            for state in states:
-                charge = sum(
-                    atom.property(map["charge" + state]).value() for atom in qm_atoms
-                )
-                # create_engine redistributes the charge to the nearest integer.
-                if not redistribute_charge and abs(charge - round(charge)) > 1e-2:
-                    raise ValueError(
-                        f"The charge of end state {state} of the QM region "
-                        f"({charge:.4f} e) isn't an integer."
-                    )
-                qm_charges.append(round(charge))
-
-            callback = emle_end_states_callback(
-                calculator, cutoff_angstrom, width, qm_charges
-            )
+            callback = emle_end_states_callback(calculator, qm_charges)
         else:
-            callback = emle_callback(calculator, cutoff_angstrom, width)
+            callback = emle_callback(calculator, qm_charges[0])
 
         return create_engine(
             mols,
@@ -402,13 +388,6 @@ def emle(
 
     # Create an engine from an EMLE model.
     else:
-        try:
-            pass
-        except:
-            raise ImportError(
-                "Could not import emle.models. Please reinstall emle-engine and try again."
-            )
-
         import torch as _torch
 
         try:
@@ -452,7 +431,7 @@ def emle(
     qm_mol_to_atoms = _create_qm_mol_to_atoms(qm_atoms)
 
     # Get link atom information.
-    mm1_to_qm, mm1_to_mm2, bond_scale_factors, mm1_indices = _get_link_atoms(
+    mm1_to_qm, mm1_to_mm2, bond_scale_factors, _ = _get_link_atoms(
         mols, qm_mol_to_atoms, map
     )
 
@@ -462,7 +441,7 @@ def emle(
     )
 
     # Create the merged molecule.
-    qm_mols = _create_merged_mols(qm_mol_to_atoms, mm1_indices, False, map)
+    qm_mols = _create_merged_mols(qm_mol_to_atoms, map)
 
     # Update the molecule in the system.
     mols.update(qm_mols)

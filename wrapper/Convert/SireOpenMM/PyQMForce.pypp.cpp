@@ -100,6 +100,14 @@ void register_PyQMForce_class()
             PyQMForce_exposer.def(
                 "getCharges", getCharges_function_value, bp::release_gil_policy(), "Get the atomic charges of all atoms in the system.\nReturn:s\nA vector of atomic charges for all atoms in the system.\n");
         }
+        { //::SireOpenMM::PyQMForce::getCoulombScales
+
+            typedef ::boost::tuples::tuple<QVector<int>, QVector<int>, QVector<double>, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type> (::SireOpenMM::PyQMForce::*getCoulombScales_function_type)() const;
+            getCoulombScales_function_type getCoulombScales_function_value(&::SireOpenMM::PyQMForce::getCoulombScales);
+
+            PyQMForce_exposer.def(
+                "getCoulombScales", getCoulombScales_function_value, bp::release_gil_policy(), "Get the Coulomb scale factors of the QM-MM atom pairs in the MM\nforce that arent one, as (QM atoms, MM atoms, scale factors).");
+        }
         { //::SireOpenMM::PyQMForce::getCutoff
 
             typedef ::SireUnits::Dimension::Length (::SireOpenMM::PyQMForce::*getCutoff_function_type)() const;

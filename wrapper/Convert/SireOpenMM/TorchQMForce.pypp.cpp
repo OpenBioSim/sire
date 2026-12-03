@@ -80,6 +80,14 @@ void register_TorchQMForce_class()
             TorchQMForce_exposer.def(
                 "getCharges", getCharges_function_value, bp::release_gil_policy(), "Get the atomic charges of all atoms in the system.\nReturn:s\nA vector of atomic charges for all atoms in the system.\n");
         }
+        { //::SireOpenMM::TorchQMForce::getCoulombScales
+
+            typedef ::boost::tuples::tuple<QVector<int>, QVector<int>, QVector<double>, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type> (::SireOpenMM::TorchQMForce::*getCoulombScales_function_type)() const;
+            getCoulombScales_function_type getCoulombScales_function_value(&::SireOpenMM::TorchQMForce::getCoulombScales);
+
+            TorchQMForce_exposer.def(
+                "getCoulombScales", getCoulombScales_function_value, bp::release_gil_policy(), "Get the Coulomb scale factors of the QM-MM atom pairs in the MM\nforce that arent one, as (QM atoms, MM atoms, scale factors).");
+        }
         { //::SireOpenMM::TorchQMForce::getCutoff
 
             typedef ::SireUnits::Dimension::Length (::SireOpenMM::TorchQMForce::*getCutoff_function_type)() const;

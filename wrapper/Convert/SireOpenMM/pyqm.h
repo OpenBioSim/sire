@@ -38,6 +38,7 @@
 #include "boost/python.hpp"
 #include <boost/tuple/tuple.hpp>
 
+#include <QHash>
 #include <QMap>
 #include <QVector>
 
@@ -332,8 +333,13 @@ namespace SireOpenMM
          */
         QVector<int> getAtoms() const;
 
-        //! Get the QM atoms and the MM atoms bonded to them (MM1).
-        QVector<int> getEmbedAtoms() const;
+        //! Get the Coulomb scale factors of the QM-MM atom pairs in the MM
+        //! force that aren't one, as (QM atoms, MM atoms, scale factors).
+        boost::tuple<QVector<int>, QVector<int>, QVector<double>> getCoulombScales() const;
+
+        //! Set the Coulomb scale factors of the QM-MM atom pairs in the MM
+        //! force that aren't one, e.g. excluded and 1-4 pairs.
+        void setCoulombScales(QVector<int> qm_atoms, QVector<int> mm_atoms, QVector<double> scales);
 
         //! Get the link atoms associated with each QM atom.
         /*! \returns
@@ -442,6 +448,9 @@ namespace SireOpenMM
         double embed_lambda = 1.0;
         bool is_end_states = false;
         QVector<double> charges1;
+        QVector<int> coulomb_qm_atoms;
+        QVector<int> coulomb_mm_atoms;
+        QVector<double> coulomb_scales;
     };
 
 #ifdef SIRE_USE_CUSTOMCPPFORCE
@@ -468,6 +477,7 @@ namespace SireOpenMM
         int neighbour_list_frequency;
         double neighbour_list_cutoff;
         QSet<int> neighbour_list;
+        QHash<qint64, double> coulomb_scales;
         bool box_warned = false;
     };
 #endif
@@ -680,6 +690,15 @@ namespace SireOpenMM
         //! which an end-states engine passes to the model for that end state.
         void setCharges1(QVector<double> charges1);
 
+        //! Get the Coulomb scale factors of the QM-MM atom pairs in the MM
+        //! force that aren't one, as (QM atoms, MM atoms, scale factors).
+        boost::tuple<QVector<int>, QVector<int>, QVector<double>> getCoulombScales() const;
+
+        //! Set the Coulomb scale factors of the QM-MM atom pairs in the MM
+        //! force that aren't one, e.g. excluded and 1-4 pairs. The Coulomb
+        //! interactions that the embedding replaces are scaled in the same way.
+        void setCoulombScales(QVector<int> qm_atoms, QVector<int> mm_atoms, QVector<double> scales);
+
         //! Get the switch width.
         /*! \returns
                 The switch width as a fraction of the cutoff.
@@ -768,6 +787,9 @@ namespace SireOpenMM
         bool is_gpu_resident = false;
         bool is_end_states = false;
         QVector<double> charges1;
+        QVector<int> coulomb_qm_atoms;
+        QVector<int> coulomb_mm_atoms;
+        QVector<double> coulomb_scales;
     };
 }
 

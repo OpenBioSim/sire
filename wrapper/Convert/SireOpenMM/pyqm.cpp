@@ -346,7 +346,8 @@ QDataStream &operator<<(QDataStream &ds, const PyQMForce &pyqmforce)
         << pyqmforce.mm1_to_qm << pyqmforce.mm1_to_mm2 << pyqmforce.bond_scale_factors
         << pyqmforce.mm2_atoms << pyqmforce.numbers << pyqmforce.charges
         << pyqmforce.switch_width << pyqmforce.use_switch << pyqmforce.is_gpu_resident
-        << pyqmforce.embed_lambda << pyqmforce.is_end_states << pyqmforce.charges1;
+        << pyqmforce.embed_lambda << pyqmforce.is_end_states << pyqmforce.charges1
+        << pyqmforce.coulomb_qm_atoms << pyqmforce.coulomb_mm_atoms << pyqmforce.coulomb_scales;
 
     return ds;
 }
@@ -359,7 +360,7 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
     {
         SharedDataStream sds(ds);
 
-        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident >> pyqmforce.embed_lambda >> pyqmforce.is_end_states >> pyqmforce.charges1;
+        sds >> pyqmforce.callback >> pyqmforce.cutoff >> pyqmforce.neighbour_list_frequency >> pyqmforce.is_mechanical >> pyqmforce.lambda >> pyqmforce.atoms >> pyqmforce.mm1_to_qm >> pyqmforce.mm1_to_mm2 >> pyqmforce.bond_scale_factors >> pyqmforce.mm2_atoms >> pyqmforce.numbers >> pyqmforce.charges >> pyqmforce.switch_width >> pyqmforce.use_switch >> pyqmforce.is_gpu_resident >> pyqmforce.embed_lambda >> pyqmforce.is_end_states >> pyqmforce.charges1 >> pyqmforce.coulomb_qm_atoms >> pyqmforce.coulomb_mm_atoms >> pyqmforce.coulomb_scales;
     }
     else if (v == 2)
     {
@@ -371,6 +372,9 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         pyqmforce.embed_lambda = pyqmforce.lambda;
         pyqmforce.is_end_states = false;
         pyqmforce.charges1.clear();
+        pyqmforce.coulomb_qm_atoms.clear();
+        pyqmforce.coulomb_mm_atoms.clear();
+        pyqmforce.coulomb_scales.clear();
     }
     else if (v == 1)
     {
@@ -384,6 +388,9 @@ QDataStream &operator>>(QDataStream &ds, PyQMForce &pyqmforce)
         pyqmforce.embed_lambda = pyqmforce.lambda;
         pyqmforce.is_end_states = false;
         pyqmforce.charges1.clear();
+        pyqmforce.coulomb_qm_atoms.clear();
+        pyqmforce.coulomb_mm_atoms.clear();
+        pyqmforce.coulomb_scales.clear();
     }
     else
         throw version_error(v, "1, 2, 3", r_pyqmforce, CODELOC);
@@ -444,7 +451,10 @@ PyQMForce::PyQMForce(const PyQMForce &other) : callback(other.callback),
                                                is_gpu_resident(other.is_gpu_resident),
                                                embed_lambda(other.embed_lambda),
                                                is_end_states(other.is_end_states),
-                                               charges1(other.charges1)
+                                               charges1(other.charges1),
+                                               coulomb_qm_atoms(other.coulomb_qm_atoms),
+                                               coulomb_mm_atoms(other.coulomb_mm_atoms),
+                                               coulomb_scales(other.coulomb_scales)
 {
 }
 
@@ -468,6 +478,9 @@ PyQMForce &PyQMForce::operator=(const PyQMForce &other)
     this->embed_lambda = other.embed_lambda;
     this->is_end_states = other.is_end_states;
     this->charges1 = other.charges1;
+    this->coulomb_qm_atoms = other.coulomb_qm_atoms;
+    this->coulomb_mm_atoms = other.coulomb_mm_atoms;
+    this->coulomb_scales = other.coulomb_scales;
     return *this;
 }
 
@@ -570,16 +583,18 @@ QVector<int> PyQMForce::getAtoms() const
     return this->atoms;
 }
 
-QVector<int> PyQMForce::getEmbedAtoms() const
+boost::tuple<QVector<int>, QVector<int>, QVector<double>> PyQMForce::getCoulombScales() const
 {
-    auto atoms = this->atoms;
+    return boost::make_tuple(this->coulomb_qm_atoms, this->coulomb_mm_atoms, this->coulomb_scales);
+}
 
-    for (auto it = this->mm1_to_qm.constBegin(); it != this->mm1_to_qm.constEnd(); ++it)
-    {
-        atoms.append(it.key());
-    }
+void PyQMForce::setCoulombScales(QVector<int> qm_atoms, QVector<int> mm_atoms, QVector<double> scales)
+{
+    checkQMCoulombScales(qm_atoms, mm_atoms, scales);
 
-    return atoms;
+    this->coulomb_qm_atoms = qm_atoms;
+    this->coulomb_mm_atoms = mm_atoms;
+    this->coulomb_scales = scales;
 }
 
 boost::tuple<QMap<int, int>, QMap<int, QVector<int>>, QMap<int, double>> PyQMForce::getLinkAtoms() const
@@ -791,6 +806,11 @@ double PyQMForceImpl::computeForce(
         // Cache switching function parameters.
         this->use_switch = this->owner.getUseSwitch();
         this->r_switch = (1.0 - this->owner.getSwitchWidth()) * this->cutoff;
+
+        const auto scales = this->owner.getCoulombScales();
+        this->coulomb_scales.clear();
+        for (int i = 0; i < scales.get<0>().size(); ++i)
+            this->coulomb_scales.insert(qmPairKey(scales.get<0>()[i], scales.get<1>()[i]), scales.get<2>()[i]);
     }
 
     // Get the current box vectors in nanometers.
@@ -892,6 +912,12 @@ double PyQMForceImpl::computeForce(
     QVector<int> virtual_mm2_idxs;
     QVector<Vector> virtual_normals;
     QVector<double> virtual_lengths;
+
+    // The MM atoms, positions and charges of the Coulomb interactions that the
+    // embedding replaces: the selected atoms, then the unswitched MM1 and MM2 atoms.
+    QVector<int> coulomb_idxs;
+    QVector<Vector> coulomb_vecs;
+    QVector<double> coulomb_charges;
 
     // Add a link atom to the QM region for each QM-MM1 bond.
     for (const auto &idx : mm1_to_mm2.keys())
@@ -1019,6 +1045,24 @@ double PyQMForceImpl::computeForce(
         }
         charges_mm = selection.charges;
         idx_mm = selection.idxs;
+
+        coulomb_idxs = selection.idxs;
+        coulomb_vecs = selection.xyz;
+        coulomb_charges = selection.charges;
+
+        auto add_coulomb_atom = [&](int idx)
+        {
+            const Vector vec(10 * positions[idx][0], 10 * positions[idx][1], 10 * positions[idx][2]);
+            coulomb_idxs.append(idx);
+            coulomb_vecs.append(space.getMinimumImage(vec, center));
+            coulomb_charges.append(this->owner.getCharges()[idx]);
+        };
+
+        for (const auto idx : mm1_to_mm2.keys())
+            add_coulomb_atom(idx);
+
+        for (const auto idx : mm2_atoms)
+            add_coulomb_atom(idx);
 
         // Handle link atoms via the Charge Shift method.
         // See: https://www.ks.uiuc.edu/Research/qmmm
@@ -1180,14 +1224,22 @@ double PyQMForceImpl::computeForce(
         forces[idx] = lambda * omm_force;
     }
 
-    // Add the forces from the positional dependence of the switching function.
-    // dE_dcharges_mm is in kJ/mol/e and ds/dr in 1/Angstrom, so scale by 10 for kJ/mol/nm.
-    if (not dE_dcharges_mm.isEmpty())
+    // Subtract the Coulomb interactions that the embedding replaces.
+    QVector<double> dEC_dq;
+    double coulomb_energy = 0.0;
+
+    if (not this->owner.getIsMechanical())
     {
+        coulomb_energy = subtractQMCoulomb(qm_atoms, xyz_qm_vec, this->owner.getCharges(),
+                                           coulomb_idxs, coulomb_vecs, coulomb_charges,
+                                           this->coulomb_scales, lambda, forces, dEC_dq);
+
+        // Add the forces from the positional dependence of the switching function.
+        // dE/dq is in kJ/mol/e and ds/dr in 1/Angstrom, so scale by 10 for kJ/mol/nm.
         addQMSwitchingForces(
             selection,
             [&](int j)
-            { return j < dE_dcharges_mm.size() ? dE_dcharges_mm[j] : 0.0; },
+            { return (j < dE_dcharges_mm.size() ? dE_dcharges_mm[j] : 0.0) - dEC_dq[j]; },
             switch_deriv, space, 10.0, lambda, link_qm1_idxs, link_mm1_idxs, link_scales, forces);
     }
 
@@ -1215,7 +1267,7 @@ double PyQMForceImpl::computeForce(
     this->step_count++;
 
     // Finally, return the energy.
-    return lambda * energy;
+    return lambda * (energy - coulomb_energy);
 }
 #endif
 
@@ -1279,7 +1331,10 @@ PyQMEngine::PyQMEngine(const PyQMEngine &other) : callback(other.callback),
                                                   charges(other.charges),
                                                   is_gpu_resident(other.is_gpu_resident),
                                                   is_end_states(other.is_end_states),
-                                                  charges1(other.charges1)
+                                                  charges1(other.charges1),
+                                                  coulomb_qm_atoms(other.coulomb_qm_atoms),
+                                                  coulomb_mm_atoms(other.coulomb_mm_atoms),
+                                                  coulomb_scales(other.coulomb_scales)
 {
 }
 
@@ -1302,6 +1357,9 @@ PyQMEngine &PyQMEngine::operator=(const PyQMEngine &other)
     this->is_gpu_resident = other.is_gpu_resident;
     this->is_end_states = other.is_end_states;
     this->charges1 = other.charges1;
+    this->coulomb_qm_atoms = other.coulomb_qm_atoms;
+    this->coulomb_mm_atoms = other.coulomb_mm_atoms;
+    this->coulomb_scales = other.coulomb_scales;
     return *this;
 }
 
@@ -1456,6 +1514,20 @@ void PyQMEngine::setCharges(QVector<double> charges)
     this->charges = charges;
 }
 
+boost::tuple<QVector<int>, QVector<int>, QVector<double>> PyQMEngine::getCoulombScales() const
+{
+    return boost::make_tuple(this->coulomb_qm_atoms, this->coulomb_mm_atoms, this->coulomb_scales);
+}
+
+void PyQMEngine::setCoulombScales(QVector<int> qm_atoms, QVector<int> mm_atoms, QVector<double> scales)
+{
+    checkQMCoulombScales(qm_atoms, mm_atoms, scales);
+
+    this->coulomb_qm_atoms = qm_atoms;
+    this->coulomb_mm_atoms = mm_atoms;
+    this->coulomb_scales = scales;
+}
+
 double PyQMEngine::getSwitchWidth() const
 {
     return this->switch_width;
@@ -1523,6 +1595,7 @@ QMForce *PyQMEngine::createForce() const
     force->setIsGpuResident(this->is_gpu_resident);
     force->setIsEndStates(this->is_end_states);
     force->setCharges1(this->charges1);
+    force->setCoulombScales(this->coulomb_qm_atoms, this->coulomb_mm_atoms, this->coulomb_scales);
 
     return force;
 }

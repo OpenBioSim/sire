@@ -160,19 +160,21 @@ Then add the embedding stages to the λ schedule:
 >>> print(schedule)
 LambdaSchedule(
   embedding_off: initial
-    charge: λ * initial
     qmff::embed: -λ + 1
   morph: (-λ + 1) * initial + λ * final
     qmff::embed: 0
   embedding_on: final
-    charge: (-λ + 1) * final
     qmff::embed: λ
 )
 
 At λ = 0 the perturbed molecule is in its reference state, with
-electrostatic embedding and no MM charges. During the ``embedding_off`` stage,
-the ``embed`` lever of the ``qmff`` force scales the embedding energy to zero
-while the MM charges grow to their reference values. The ``morph`` stage then
+electrostatic embedding. The MM charges of the perturbed molecule are kept,
+so that its electrostatic interactions with its environment are calculated
+by ``OpenMM`` at all ranges, and within the cutoff the embedding energy
+replaces the Coulomb interactions between its MM charges and those of its
+environment. During the ``embedding_off`` stage, the ``embed`` lever of the
+``qmff`` force scales this replacement to zero, leaving mechanical embedding.
+The ``morph`` stage then
 perturbs the molecule with mechanical embedding, and the ``embedding_on``
 stage switches the electrostatic embedding back on in the perturbed state.
 All of the other levers are held at their reference values in the first

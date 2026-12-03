@@ -71,13 +71,6 @@ namespace SireOpenMM
         //! Get the indices of the QM atoms.
         virtual QVector<int> getAtoms() const = 0;
 
-        //! Get the indices of the atoms whose MM charges an end-states force
-        //! switches off as its embedding is switched on.
-        virtual QVector<int> getEmbedAtoms() const
-        {
-            return this->getAtoms();
-        }
-
         //! Leave periodicity to the other forces, so OpenMM can query it.
         bool usesPeriodicBoundaryConditions() const override
         {

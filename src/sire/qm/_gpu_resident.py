@@ -2,6 +2,9 @@ __all__ = ["GpuResidentCallback", "emle_callback", "emle_end_states_callback"]
 
 _HARTREE_TO_KJ_PER_MOL = 2625.499639479
 
+# OpenMM's Coulomb constant, in kJ/mol Angstrom / e^2, matching the host implementation.
+_COULOMB_CONSTANT = 1389.3545764438198
+
 # The offset of the virtual point charges either side of the MM2 atoms, in
 # Angstrom, matching the host implementation.
 _VIRTUAL_PC_DELTA = 0.01
@@ -22,6 +25,9 @@ _STATE = (
     "_link_tensors",
     "_link_scales",
     "_numbers_tensor",
+    "_charges_qm",
+    "_unswitched",
+    "_coulomb_tensors",
 )
 
 
@@ -71,12 +77,15 @@ class GpuResidentCallback:
         self._stream = None
         self._end_state_numbers = None
 
-    def configure_end_states(self, numbers0, numbers1, scale_factors1=None):
+    def configure_end_states(
+        self, numbers0, numbers1, scale_factors1=None, coulomb_scales1=None
+    ):
         """
         Evaluate the callback for both end states of a perturbable molecule in
         one batch, with these atomic numbers (zero for ghost atoms). This must
-        follow configure, whose link atom scale factors are those of the
-        reference state, and 'scale_factors1' are those of the perturbed state.
+        follow configure, whose link atom and Coulomb scale factors are those of
+        the reference state, and 'scale_factors1' and 'coulomb_scales1' are those
+        of the perturbed state.
         """
         links = [1] * len(self._links["qm1"]) if self._links is not None else []
         self._end_state_numbers = [list(numbers0) + links, list(numbers1) + links]
@@ -85,31 +94,51 @@ class GpuResidentCallback:
             mm1s = sorted(scale_factors1.keys())
             self._links["scale1"] = [scale_factors1[mm1] for mm1 in mm1s]
 
+        if coulomb_scales1 is not None:
+            self._coulomb.append(self._coulomb_slots(*coulomb_scales1))
+
         self._states = {}
 
     def configure(self, engine, mm1_to_qm, mm1_to_mm2, scale_factors):
-        """Store the QM region from the engine, and the link atom information."""
+        """
+        Store the QM region and the switching function from the engine, the
+        Coulomb scale factors of the QM-MM pairs, and the link atom information.
+        """
+        import bisect
+
         from ..units import angstrom
 
         self._numbers = list(engine.get_numbers())
         self._is_mechanical = engine.get_is_mechanical()
         self._cutoff = engine.get_cutoff().to(angstrom)
+        self._switch_width = engine.get_switch_width()
+        self._use_switch = engine.get_use_switch() and self._switch_width > 0.0
         self._check_box = not self._is_mechanical
 
         atoms = list(engine.get_atoms())
 
+        sorted_atoms = sorted(atoms)
+        qm_slot = {atom: i for i, atom in enumerate(atoms)}
+
+        # The MM atoms are all of the other particles, in order.
+        def mm_slot(atom):
+            return atom - bisect.bisect_left(sorted_atoms, atom)
+
+        self._qm_slot = qm_slot
+        self._mm_slot = mm_slot
+
+        # The MM charges of the QM atoms in each end state, or of the QM region.
+        charges = list(engine.get_charges())
+        self._qm_charges = [[charges[atom] for atom in atoms]]
+        charges1 = list(engine.get_charges1())
+        if len(charges1) > 0:
+            self._qm_charges.append([charges1[atom] for atom in atoms])
+
+        self._coulomb = [self._coulomb_slots(*engine.get_coulomb_scales())]
+
         if len(mm1_to_qm) == 0:
             self._links = None
         else:
-            import bisect
-
-            sorted_atoms = sorted(atoms)
-            qm_slot = {atom: i for i, atom in enumerate(atoms)}
-
-            # The MM atoms are all of the other particles, in order.
-            def mm_slot(atom):
-                return atom - bisect.bisect_left(sorted_atoms, atom)
-
             mm1s = sorted(mm1_to_qm.keys())
             pairs = [
                 (mm1, mm2)
@@ -127,6 +156,14 @@ class GpuResidentCallback:
             }
 
         self._states = {}
+
+    def _coulomb_slots(self, qm_atoms, mm_atoms, scales):
+        """Convert the Coulomb scale factors of QM-MM atom pairs to QM and MM slots."""
+        return (
+            [self._qm_slot[atom] for atom in qm_atoms],
+            [self._mm_slot(atom) for atom in mm_atoms],
+            list(scales),
+        )
 
     def release(self, stream=None):
         """Release the CUDA graph and tensors for a context's stream, or all if None."""
@@ -208,6 +245,33 @@ class GpuResidentCallback:
             charges[..., links["mm1"]] = 0.0
             charges.index_add_(-1, links["pair_mm2"], frac)
             self._charges_ext = torch.cat([charges, -frac, frac], dim=-1)
+        else:
+            self._charges_ext = self._charges_mm
+
+        if not self._is_mechanical:
+            self._charges_qm = torch.tensor(
+                self._qm_charges, dtype=torch.float64, device=device
+            )
+
+            # The MM1 and MM2 atoms and the virtual point charges aren't switched,
+            # as on the host.
+            unswitched = torch.zeros(
+                self._charges_ext.shape[-1], dtype=torch.bool, device=device
+            )
+            if self._links is not None:
+                unswitched[links["mm1"]] = True
+                unswitched[links["pair_mm2"]] = True
+                unswitched[num_mm:] = True
+            self._unswitched = unswitched
+
+            self._coulomb_tensors = [
+                (
+                    torch.tensor(qm, dtype=torch.int64, device=device),
+                    torch.tensor(mm, dtype=torch.int64, device=device),
+                    torch.tensor(scales, dtype=torch.float64, device=device),
+                )
+                for qm, mm, scales in self._coulomb
+            ]
 
         if self._end_state_numbers is not None:
             numbers = self._end_state_numbers
@@ -337,6 +401,73 @@ class GpuResidentCallback:
             ),
         )
 
+    def _embed(self, xyz_qm, xyz_mm):
+        """
+        Re-image the MM atoms about the centre of the real QM atoms of each
+        state, including link atoms, and scale their charges by the switching
+        function at the distance to the nearest of them, which is zero beyond
+        the cutoff. 'xyz_qm' has shape (S, N, 3), for S states, and 'xyz_mm'
+        includes the virtual point charges. Returns the MM positions and charges,
+        with shapes (S, M, 3) and (S, M), and the Coulomb energy of each state,
+        in kJ/mol, between the MM charges of the QM atoms and the switched MM
+        charges, with the pairs scaled as in the MM force, which the embedding
+        replaces.
+        """
+        import torch
+
+        num_states = xyz_qm.shape[0]
+        num_qm = self._xyz_qm.shape[0]
+        num_mm = self._xyz_mm.shape[0]
+
+        real = (self._numbers_tensor.reshape(num_states, -1) > 0).to(xyz_qm.dtype)
+        centre = (real.unsqueeze(-1) * xyz_qm).sum(dim=1) / real.sum(
+            dim=1, keepdim=True
+        )
+        xyz_mm = centre.unsqueeze(1) + _minimum_image(
+            xyz_mm.unsqueeze(0) - centre.unsqueeze(1), self._cell
+        )
+
+        r = torch.cdist(xyz_mm, xyz_qm, compute_mode="donot_use_mm_for_euclid_dist")
+        r_min = torch.where(real.unsqueeze(1) > 0, r, torch.inf).min(dim=-1).values
+
+        if self._use_switch:
+            r_switch = (1.0 - self._switch_width) * self._cutoff
+            x = ((r_min - r_switch) / (self._cutoff - r_switch)).clamp(0.0, 1.0)
+            switch = 1.0 - x**3 * (6.0 * x**2 - 15.0 * x + 10.0)
+        else:
+            switch = (r_min < self._cutoff).to(r_min.dtype)
+
+        switch = torch.where(self._unswitched, 1.0, switch)
+        charges = switch * self._charges_ext.expand(num_states, -1)
+
+        # The QM atoms' MM charges with the switched MM charges, excluding link
+        # atoms and virtual point charges.
+        charges_qm = self._charges_qm
+        charges_mm = switch[:, :num_mm] * self._charges_mm.expand(num_states, -1)
+        r_qm_mm = r[:, :num_mm, :num_qm]
+
+        coulomb = (charges_mm.unsqueeze(-1) * charges_qm.unsqueeze(1) / r_qm_mm).sum(
+            dim=(1, 2)
+        )
+
+        corrections = []
+        for i in range(num_states):
+            qm, mm, scales = self._coulomb_tensors[
+                min(i, len(self._coulomb_tensors) - 1)
+            ]
+            corrections.append(
+                (
+                    (scales - 1.0)
+                    * charges_qm[i, qm]
+                    * charges_mm[i, mm]
+                    / r_qm_mm[i, mm, qm]
+                ).sum()
+            )
+
+        coulomb = _COULOMB_CONSTANT * (coulomb + torch.stack(corrections))
+
+        return xyz_mm, charges, coulomb
+
     def _run(self):
         import torch
 
@@ -357,25 +488,25 @@ class GpuResidentCallback:
             if self._links is None:
                 xyz_qm_states = [xyz_qm, xyz_qm]
                 xyz_mm_ext = xyz_mm
-                charges = self._charges_mm
             else:
                 xyz_qm_states = []
                 for scale in self._link_scales:
                     xyz_qm_ext, xyz_mm_ext = self._extend(xyz_qm, xyz_mm, scale)
                     xyz_qm_states.append(xyz_qm_ext)
-                charges = self._charges_ext
+
+            xyz_qm_states = torch.stack(xyz_qm_states)
 
             if self._is_mechanical:
-                xyz_mm_ext = empty_xyz
-                charges = charges[..., :0]
+                xyz_mm_states = empty_xyz.expand(2, -1, -1)
+                charges = self._charges_ext[..., :0]
+                coulomb = 0.0
+            else:
+                xyz_mm_states, charges, coulomb = self._embed(xyz_qm_states, xyz_mm_ext)
 
             vac, emb = self._end_state_energies(
-                self._numbers_tensor,
-                charges,
-                torch.stack(xyz_qm_states),
-                xyz_mm_ext.expand(2, -1, -1),
+                self._numbers_tensor, charges, xyz_qm_states, xyz_mm_states
             )
-            energies = torch.stack((vac - self._offsets, emb))
+            energies = torch.stack((vac - self._offsets, emb - coulomb))
             nrg = self._combine(energies)
 
             grads = torch.autograd.grad(
@@ -387,38 +518,56 @@ class GpuResidentCallback:
 
             self._channel_energies.copy_(energies.detach())
             nrg = nrg.detach()
-        elif self._links is None:
-            xyz_mm = empty_xyz if self._is_mechanical else self._xyz_mm
-            charges = empty_q if self._is_mechanical else self._charges_mm
-            nrg, f_qm, f_mm = self._func(
-                self._numbers_tensor, charges, self._xyz_qm, xyz_mm, self._cell
-            )
+        elif self._is_mechanical and self._links is None:
+            nrg, f_qm = self._func(
+                self._numbers_tensor, empty_q, self._xyz_qm, empty_xyz, self._cell
+            )[:2]
             self._forces_qm.copy_(f_qm)
-            if not self._is_mechanical:
-                self._forces_mm.copy_(f_mm)
         else:
             xyz_qm = self._xyz_qm.detach().requires_grad_(True)
             xyz_mm = self._xyz_mm.detach().requires_grad_(True)
-            xyz_qm_ext, xyz_mm_ext = self._extend(xyz_qm, xyz_mm, self._link_scales[0])
+
+            if self._links is None:
+                xyz_qm_ext, xyz_mm_ext = xyz_qm, xyz_mm
+            else:
+                xyz_qm_ext, xyz_mm_ext = self._extend(
+                    xyz_qm, xyz_mm, self._link_scales[0]
+                )
 
             if self._is_mechanical:
-                nrg, f_qm, _ = self._func(
+                nrg, f_qm = self._func(
                     self._numbers_tensor,
                     empty_q,
                     xyz_qm_ext.detach(),
                     empty_xyz,
                     self._cell,
-                )
+                )[:2]
                 outputs, grads = [xyz_qm_ext], [-f_qm]
             else:
-                nrg, f_qm, f_mm = self._func(
+                xyz_mm_emb, charges, coulomb = self._embed(
+                    xyz_qm_ext.unsqueeze(0), xyz_mm_ext
+                )
+                xyz_mm_emb, charges, coulomb = xyz_mm_emb[0], charges[0], coulomb[0]
+
+                result = self._func(
                     self._numbers_tensor,
-                    self._charges_ext,
+                    charges.detach(),
                     xyz_qm_ext.detach(),
-                    xyz_mm_ext.detach(),
+                    xyz_mm_emb.detach(),
                     self._cell,
                 )
-                outputs, grads = [xyz_qm_ext, xyz_mm_ext], [-f_qm, -f_mm]
+                nrg, f_qm, f_mm = result[:3]
+                dE_dq = result[3] if len(result) > 3 else torch.zeros_like(charges)
+
+                # The forces are in kJ/mol/nm and the positions in Angstrom, so the
+                # gradients of the charges and the Coulomb energy are scaled by 10.
+                outputs = [xyz_qm_ext, xyz_mm_emb, coulomb]
+                grads = [-f_qm, -f_mm, -10.0 * torch.ones_like(coulomb)]
+                # Without switching, the charges don't depend on the positions.
+                if charges.requires_grad:
+                    outputs.append(charges)
+                    grads.append(10.0 * dE_dq)
+                nrg = nrg - coulomb.detach()
 
             g_qm, g_mm = torch.autograd.grad(
                 outputs,
@@ -530,61 +679,62 @@ class GpuResidentCallback:
         state["calls"] += 1
 
 
-def emle_callback(model, cutoff, switch_width):
+def emle_callback(model, qm_charge):
     """
-    Return a GPU-resident callback that evaluates an EMLE model, using EMLE's
-    preprocessing to select and re-image the MM atoms with the given cutoff (in
-    Angstrom) and switch width. A switch width of zero disables switching.
+    Return a GPU-resident callback that evaluates an EMLE model for a QM region
+    with the given total charge. It returns the energy, the forces and the
+    gradient of the energy with respect to the MM charges, for the switching
+    forces.
     """
     import torch
-    from emle.models import preprocess
 
     param = next(model.parameters(), None)
     dtype = param.dtype if param is not None else torch.float32
 
-    use_switch = switch_width > 0.0
-    if not use_switch:
-        switch_width = 1.0
+    # Created on the first call, outside any CUDA graph capture.
+    charge = {}
 
     def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        device = xyz_qm.device
+        if device not in charge:
+            charge[device] = torch.tensor(qm_charge, dtype=torch.int64, device=device)
+
         xyz_qm = xyz_qm.to(dtype).detach().requires_grad_(True)
         xyz_mm = xyz_mm.to(dtype).detach().requires_grad_(True)
+        charges_mm = charges_mm.to(dtype).detach().requires_grad_(True)
         cell = None if cell is None else cell.to(dtype)
-
-        qm, mm, charges = preprocess(
-            numbers,
-            charges_mm.to(dtype),
-            xyz_qm,
-            xyz_mm,
-            cell,
-            cutoff,
-            switch_width=switch_width,
-            use_switching_function=use_switch,
-        )
 
         energy = model(
             numbers,
-            charges,
-            qm,
-            mm,
+            charges_mm,
+            xyz_qm,
+            xyz_mm,
             cell=cell,
+            qm_charge=charge[device],
             preprocess=False,
             use_switching_function=False,
         ).sum()
 
-        grad_qm, grad_mm = torch.autograd.grad(energy, [xyz_qm, xyz_mm])
+        grad_qm, grad_mm, grad_q = torch.autograd.grad(
+            energy,
+            [xyz_qm, xyz_mm, charges_mm],
+            allow_unused=True,
+            materialize_grads=True,
+        )
 
-        # Convert from Hartree and Hartree/Angstrom to kJ/mol and kJ/mol/nm.
+        # Convert from Hartree, Hartree/Angstrom and Hartree/e to kJ/mol,
+        # kJ/mol/nm and kJ/mol/e.
         return (
             _HARTREE_TO_KJ_PER_MOL * energy.double(),
             -10.0 * _HARTREE_TO_KJ_PER_MOL * grad_qm.double(),
             -10.0 * _HARTREE_TO_KJ_PER_MOL * grad_mm.double(),
+            _HARTREE_TO_KJ_PER_MOL * grad_q.double(),
         )
 
     return callback
 
 
-def emle_end_states_callback(model, cutoff, switch_width, qm_charges):
+def emle_end_states_callback(model, qm_charges):
     """
     Return a GPU-resident end-states callback that evaluates an EMLE model for
     both end states of a perturbable molecule as a batch, with the given total
@@ -592,14 +742,9 @@ def emle_end_states_callback(model, cutoff, switch_width, qm_charges):
     energies of each end state in kJ/mol, with shape (3, 2).
     """
     import torch
-    from emle.models import preprocess
 
     param = next(model.parameters(), None)
     dtype = param.dtype if param is not None else torch.float32
-
-    use_switch = switch_width > 0.0
-    if not use_switch:
-        switch_width = 1.0
 
     # Created on the first call, outside any CUDA graph capture.
     qm_charge = {}
@@ -617,18 +762,6 @@ def emle_end_states_callback(model, cutoff, switch_width, qm_charges):
         xyz_mm = xyz_mm.to(dtype)
         charges_mm = charges_mm.to(dtype)
         cell = None if cell is None else cell.to(dtype)
-
-        if xyz_mm.shape[1] > 0:
-            xyz_qm, xyz_mm, charges_mm = preprocess(
-                numbers,
-                charges_mm,
-                xyz_qm,
-                xyz_mm,
-                cell,
-                cutoff,
-                switch_width=switch_width,
-                use_switching_function=use_switch,
-            )
 
         energies = model(
             numbers,

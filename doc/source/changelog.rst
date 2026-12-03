@@ -320,9 +320,20 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   perturbable molecule, e.g. a mutated residue in a protein, with link atoms for each end
   state. The atoms bonded across the boundary must be real, with the same element, in
   both end states, and ``redistribute_charge`` redistributes the charge of each end
-  state. The MM charges of the QM atoms, and of the MM atoms bonded to them, are now
-  scaled by one minus the ``embed`` lever, so ``sire.qm.add_embedding_stages`` no longer
-  scales the charges of the whole molecule, and its ``scale_charges`` option is removed.
+  state.
+
+* QM/MM electrostatic embedding is now subtractive. The QM atoms keep their MM charges,
+  so ``OpenMM`` calculates their electrostatic interactions with the MM atoms at all
+  ranges, and the Coulomb interactions between them and the switched MM charges passed
+  to the callback are subtracted, with excluded and scaled pairs as in the MM force.
+  The embedding energy only replaces short-range interactions, so truncating it at the
+  cutoff no longer causes artefacts for charged QM regions. MM atoms are selected and
+  switched individually rather than by residue. GPU-resident callbacks are passed all
+  MM atoms, re-imaged about the QM region, with switched charges that are zero beyond
+  the cutoff, and may return the gradient with respect to the MM charges. The ``embed``
+  lever of an ``interpolate="end_states"`` engine now scales the embedding energy less
+  the Coulomb energy it replaces, rather than the MM charges of the QM atoms, and the
+  ``scale_charges`` option of ``sire.qm.add_embedding_stages`` is removed.
 
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------

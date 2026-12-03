@@ -66,7 +66,7 @@ static const RegisterMetaType<TorchQMForce> r_torchqmforce(NO_ROOT);
 
 QDataStream &operator<<(QDataStream &ds, const TorchQMForce &torchqmforce)
 {
-    writeHeader(ds, r_torchqmforce, 2);
+    writeHeader(ds, r_torchqmforce, 3);
 
     SharedDataStream sds(ds);
 
@@ -74,7 +74,8 @@ QDataStream &operator<<(QDataStream &ds, const TorchQMForce &torchqmforce)
         << torchqmforce.is_mechanical << torchqmforce.lambda << torchqmforce.atoms
         << torchqmforce.mm1_to_qm << torchqmforce.mm1_to_mm2 << torchqmforce.bond_scale_factors
         << torchqmforce.mm2_atoms << torchqmforce.numbers << torchqmforce.charges
-        << torchqmforce.switch_width << torchqmforce.use_switch;
+        << torchqmforce.switch_width << torchqmforce.use_switch
+        << torchqmforce.coulomb_qm_atoms << torchqmforce.coulomb_mm_atoms << torchqmforce.coulomb_scales;
 
     return ds;
 }
@@ -83,11 +84,24 @@ QDataStream &operator>>(QDataStream &ds, TorchQMForce &torchqmforce)
 {
     VersionID v = readHeader(ds, r_torchqmforce);
 
-    if (v == 2)
+    if (v == 3)
+    {
+        SharedDataStream sds(ds);
+
+        sds >> torchqmforce.module_path >> torchqmforce.cutoff >> torchqmforce.neighbour_list_frequency >> torchqmforce.is_mechanical >> torchqmforce.lambda >> torchqmforce.atoms >> torchqmforce.mm1_to_qm >> torchqmforce.mm1_to_mm2 >> torchqmforce.bond_scale_factors >> torchqmforce.mm2_atoms >> torchqmforce.numbers >> torchqmforce.charges >> torchqmforce.switch_width >> torchqmforce.use_switch >> torchqmforce.coulomb_qm_atoms >> torchqmforce.coulomb_mm_atoms >> torchqmforce.coulomb_scales;
+
+        // Re-load the Torch module.
+        torchqmforce.setModulePath(torchqmforce.getModulePath());
+    }
+    else if (v == 2)
     {
         SharedDataStream sds(ds);
 
         sds >> torchqmforce.module_path >> torchqmforce.cutoff >> torchqmforce.neighbour_list_frequency >> torchqmforce.is_mechanical >> torchqmforce.lambda >> torchqmforce.atoms >> torchqmforce.mm1_to_qm >> torchqmforce.mm1_to_mm2 >> torchqmforce.bond_scale_factors >> torchqmforce.mm2_atoms >> torchqmforce.numbers >> torchqmforce.charges >> torchqmforce.switch_width >> torchqmforce.use_switch;
+
+        torchqmforce.coulomb_qm_atoms.clear();
+        torchqmforce.coulomb_mm_atoms.clear();
+        torchqmforce.coulomb_scales.clear();
 
         // Re-load the Torch module.
         torchqmforce.setModulePath(torchqmforce.getModulePath());
@@ -100,12 +114,15 @@ QDataStream &operator>>(QDataStream &ds, TorchQMForce &torchqmforce)
 
         torchqmforce.switch_width = 0.2;
         torchqmforce.use_switch = true;
+        torchqmforce.coulomb_qm_atoms.clear();
+        torchqmforce.coulomb_mm_atoms.clear();
+        torchqmforce.coulomb_scales.clear();
 
         // Re-load the Torch module.
         torchqmforce.setModulePath(torchqmforce.getModulePath());
     }
     else
-        throw version_error(v, "1, 2", r_torchqmforce, CODELOC);
+        throw version_error(v, "1, 2, 3", r_torchqmforce, CODELOC);
 
     return ds;
 }
@@ -160,12 +177,18 @@ TorchQMForce::TorchQMForce(const TorchQMForce &other) : module_path(other.module
                                                         numbers(other.numbers),
                                                         charges(other.charges),
                                                         switch_width(other.switch_width),
-                                                        use_switch(other.use_switch)
+                                                        use_switch(other.use_switch),
+                                                        coulomb_qm_atoms(other.coulomb_qm_atoms),
+                                                        coulomb_mm_atoms(other.coulomb_mm_atoms),
+                                                        coulomb_scales(other.coulomb_scales)
 {
 }
 
 TorchQMForce &TorchQMForce::operator=(const TorchQMForce &other)
 {
+    this->coulomb_qm_atoms = other.coulomb_qm_atoms;
+    this->coulomb_mm_atoms = other.coulomb_mm_atoms;
+    this->coulomb_scales = other.coulomb_scales;
     this->module_path = other.module_path;
     this->torch_module = other.torch_module;
     this->cutoff = other.cutoff;
@@ -280,6 +303,20 @@ QVector<int> TorchQMForce::getNumbers() const
 QVector<double> TorchQMForce::getCharges() const
 {
     return this->charges;
+}
+
+boost::tuple<QVector<int>, QVector<int>, QVector<double>> TorchQMForce::getCoulombScales() const
+{
+    return boost::make_tuple(this->coulomb_qm_atoms, this->coulomb_mm_atoms, this->coulomb_scales);
+}
+
+void TorchQMForce::setCoulombScales(QVector<int> qm_atoms, QVector<int> mm_atoms, QVector<double> scales)
+{
+    checkQMCoulombScales(qm_atoms, mm_atoms, scales);
+
+    this->coulomb_qm_atoms = qm_atoms;
+    this->coulomb_mm_atoms = mm_atoms;
+    this->coulomb_scales = scales;
 }
 
 double TorchQMForce::getSwitchWidth() const
@@ -456,6 +493,11 @@ double TorchQMForceImpl::computeForce(
         // Cache switching function parameters.
         this->use_switch = this->owner.getUseSwitch();
         this->r_switch = (1.0 - this->owner.getSwitchWidth()) * this->cutoff;
+
+        const auto scales = this->owner.getCoulombScales();
+        this->coulomb_scales.clear();
+        for (int i = 0; i < scales.get<0>().size(); ++i)
+            this->coulomb_scales.insert(qmPairKey(scales.get<0>()[i], scales.get<1>()[i]), scales.get<2>()[i]);
     }
 
     // Get the current box vectors in nanometers.
@@ -556,6 +598,12 @@ double TorchQMForceImpl::computeForce(
     QVector<int> virtual_mm2_idxs;
     QVector<Vector> virtual_normals;
     QVector<double> virtual_lengths;
+
+    // The MM atoms, positions and charges of the Coulomb interactions that the
+    // embedding replaces: the selected atoms, then the unswitched MM1 and MM2 atoms.
+    QVector<int> coulomb_idxs;
+    QVector<Vector> coulomb_vecs;
+    QVector<double> coulomb_charges;
 
     // Add a link atom to the QM region for each QM-MM1 bond.
     for (const auto &idx : mm1_to_mm2.keys())
@@ -686,6 +734,24 @@ double TorchQMForceImpl::computeForce(
         }
         charges_mm = selection.charges;
         idx_mm = selection.idxs;
+
+        coulomb_idxs = selection.idxs;
+        coulomb_vecs = selection.xyz;
+        coulomb_charges = selection.charges;
+
+        auto add_coulomb_atom = [&](int idx)
+        {
+            const Vector vec(10 * positions[idx][0], 10 * positions[idx][1], 10 * positions[idx][2]);
+            coulomb_idxs.append(idx);
+            coulomb_vecs.append(space.getMinimumImage(vec, center));
+            coulomb_charges.append(this->owner.getCharges()[idx]);
+        };
+
+        for (const auto idx : mm1_to_mm2.keys())
+            add_coulomb_atom(idx);
+
+        for (const auto idx : mm2_atoms)
+            add_coulomb_atom(idx);
 
         // Handle link atoms via the Charge Shift method.
         // See: https://www.ks.uiuc.edu/Research/qmmm
@@ -946,20 +1012,35 @@ double TorchQMForceImpl::computeForce(
         forces[idx] = lambda * omm_force;
     }
 
-    // Add the forces from the positional dependence of the switching function.
-    // dE_dq is in Hartree/e and ds/dr in 1/Angstrom, so convert to kJ/mol/nm.
-    if (dE_dq.defined())
-    {
-        const auto dE_dq_double = dE_dq.to(torch::kFloat64).contiguous();
-        const double *dE_dq_data = dE_dq_double.data_ptr<double>();
-        const int num_dE_dq = dE_dq_double.numel();
+    // Subtract the Coulomb interactions that the embedding replaces.
+    QVector<double> dEC_dq;
+    double coulomb_energy = 0.0;
 
+    if (not this->owner.getIsMechanical())
+    {
+        coulomb_energy = subtractQMCoulomb(qm_atoms, xyz_qm_vec, this->owner.getCharges(),
+                                           coulomb_idxs, coulomb_vecs, coulomb_charges,
+                                           this->coulomb_scales, lambda, forces, dEC_dq);
+
+        torch::Tensor dE_dq_double;
+        const double *dE_dq_data = nullptr;
+        int num_dE_dq = 0;
+
+        if (dE_dq.defined())
+        {
+            dE_dq_double = dE_dq.to(torch::kFloat64).contiguous();
+            dE_dq_data = dE_dq_double.data_ptr<double>();
+            num_dE_dq = dE_dq_double.numel();
+        }
+
+        // Add the forces from the positional dependence of the switching function.
+        // dE/dq is converted from Hartree/e to kJ/mol/e, and ds/dr is in 1/Angstrom,
+        // so scale by 10 for kJ/mol/nm.
         addQMSwitchingForces(
             selection,
             [&](int j)
-            { return j < num_dE_dq ? dE_dq_data[j] : 0.0; },
-            switch_deriv, space, HARTREE_TO_KJ_MOL * 10.0, lambda, link_qm1_idxs, link_mm1_idxs,
-            link_scales, forces);
+            { return (j < num_dE_dq ? HARTREE_TO_KJ_MOL * dE_dq_data[j] : 0.0) - dEC_dq[j]; },
+            switch_deriv, space, 10.0, lambda, link_qm1_idxs, link_mm1_idxs, link_scales, forces);
     }
 
     // Project the virtual point charge forces onto the MM1 and MM2 atoms, since
@@ -992,7 +1073,7 @@ double TorchQMForceImpl::computeForce(
     this->step_count++;
 
     // Finally, return the energy.
-    return lambda * energy;
+    return lambda * (energy - coulomb_energy);
 }
 #endif
 
@@ -1059,7 +1140,10 @@ TorchQMEngine::TorchQMEngine(const TorchQMEngine &other) : module_path(other.mod
                                                            mm2_atoms(other.mm2_atoms),
                                                            bond_scale_factors(other.bond_scale_factors),
                                                            numbers(other.numbers),
-                                                           charges(other.charges)
+                                                           charges(other.charges),
+                                                           coulomb_qm_atoms(other.coulomb_qm_atoms),
+                                                           coulomb_mm_atoms(other.coulomb_mm_atoms),
+                                                           coulomb_scales(other.coulomb_scales)
 {
 }
 
@@ -1079,6 +1163,9 @@ TorchQMEngine &TorchQMEngine::operator=(const TorchQMEngine &other)
     this->bond_scale_factors = other.bond_scale_factors;
     this->numbers = other.numbers;
     this->charges = other.charges;
+    this->coulomb_qm_atoms = other.coulomb_qm_atoms;
+    this->coulomb_mm_atoms = other.coulomb_mm_atoms;
+    this->coulomb_scales = other.coulomb_scales;
     return *this;
 }
 
@@ -1203,6 +1290,20 @@ void TorchQMEngine::setCharges(QVector<double> charges)
     this->charges = charges;
 }
 
+boost::tuple<QVector<int>, QVector<int>, QVector<double>> TorchQMEngine::getCoulombScales() const
+{
+    return boost::make_tuple(this->coulomb_qm_atoms, this->coulomb_mm_atoms, this->coulomb_scales);
+}
+
+void TorchQMEngine::setCoulombScales(QVector<int> qm_atoms, QVector<int> mm_atoms, QVector<double> scales)
+{
+    checkQMCoulombScales(qm_atoms, mm_atoms, scales);
+
+    this->coulomb_qm_atoms = qm_atoms;
+    this->coulomb_mm_atoms = mm_atoms;
+    this->coulomb_scales = scales;
+}
+
 double TorchQMEngine::getSwitchWidth() const
 {
     return this->switch_width;
@@ -1254,6 +1355,8 @@ QMForce *TorchQMEngine::createForce() const
         this->charges,
         this->switch_width,
         this->use_switch);
+
+    force->setCoulombScales(this->coulomb_qm_atoms, this->coulomb_mm_atoms, this->coulomb_scales);
 
     return force;
 }
