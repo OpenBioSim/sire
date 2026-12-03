@@ -530,6 +530,19 @@ def test_emle_qm_charge_warning(ala_mols):
 
 
 @pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_emle_calculator_interpolate(ala_mols):
+    """The calculator's own interpolation is rejected in favour of Sire's lambda."""
+    mols = ala_mols.clone()
+
+    # Setting 'lambda_interpolate' also needs sander and a topology, so set the flag.
+    calculator = EMLECalculator(device="cpu")
+    calculator._is_interpolate = True
+
+    with pytest.raises(ValueError, match="lambda_interpolate"):
+        sr.qm.emle(mols, mols[0], calculator)
+
+
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
 def test_emle_perturbable(merged_ethane_methanol):
     """
     Make sure that an EMLE engine can't be created for a perturbable molecule.

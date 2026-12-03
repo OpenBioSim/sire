@@ -389,6 +389,12 @@ def emle(
 
     # Create an engine from an EMLE calculator.
     if isinstance(calculator, _EMLECalculator):
+        if getattr(calculator, "_is_interpolate", False):
+            raise ValueError(
+                "The EMLE calculator's 'lambda_interpolate' isn't supported. Use the "
+                "'lambda_value' or 'lambda_interpolate' options of 'dynamics' instead."
+            )
+
         # Create the EMLE engine.
         engine = EMLEEngine(
             calculator,

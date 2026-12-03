@@ -345,6 +345,11 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * ``sire.qm.emle`` warns if the ``qm_charge`` of an EMLE calculator or model doesn't
   match the total MM charge of the QM region.
 
+* ``sire.qm.emle`` raises an error for an ``EMLECalculator`` created with
+  ``lambda_interpolate``, whose MM energy doesn't match the interactions that Sire
+  replaces. Use the ``lambda_value`` or ``lambda_interpolate`` options of ``dynamics``
+  instead.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
