@@ -706,6 +706,27 @@ def _check_end_state_boundary(mol, qm_idxs, map):
                     "or changes element."
                 )
 
+    # The MM2 atoms, which take the charge of the MM1 atoms, must be real.
+    mm1_idxs = {other for _, other in boundary}
+    for state in ("0", "1"):
+        connectivity = _get_connectivity(mol, map, state)
+        for mm1 in sorted(mm1_idxs):
+            for mm2 in connectivity.connections_to(_Mol.AtomIdx(mm1)):
+                mm2 = mm2.value()
+                if mm2 in qm_idxs:
+                    continue
+                atom = mol.atoms()[mm2]
+                if any(
+                    atom.property(map["element" + s]).num_protons() == 0
+                    for s in ("0", "1")
+                ):
+                    raise ValueError(
+                        f"Atom {mm2} of the perturbable molecule is bonded to atom "
+                        f"{mm1}, which is bonded across the boundary of the QM "
+                        "region, so it must be real in both end states. Move the "
+                        "boundary away from the ghost atoms."
+                    )
+
 
 def _create_merged_mols(qm_mol_to_atoms, map):
     """

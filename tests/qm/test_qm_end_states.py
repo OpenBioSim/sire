@@ -403,3 +403,8 @@ def test_ring_breaking_boundary(ring_break_constraints):
     # state, is outside the QM region.
     with pytest.raises(ValueError, match="Atom 28"):
         _check_end_state_boundary(mol, [i for i in ring if i != 28], map)
+
+    # Atom 27, which is bonded to the QM atom 26, is bonded to atom 52, which is
+    # a ghost in the reference state.
+    with pytest.raises(ValueError, match="Atom 52"):
+        _check_end_state_boundary(mol, [26], map)
