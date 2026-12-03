@@ -176,7 +176,7 @@ def test_link_atoms_non_carbon():
         2071: [2069, 2072, 2073],
     }
     expected_bond_scale_factors = {
-        586: 0.6312473215372766,
+        586: 0.7403314917127072,
         618: 0.7142857142857143,
         2071: 0.7142857142857143,
     }
@@ -185,21 +185,9 @@ def test_link_atoms_non_carbon():
     assert mm1_to_mm2 == expected_mm1_to_mm2
     assert bond_scale_factors == expected_bond_scale_factors
 
-    # Work out out the sulfur to carbon van der Waals sigma ratio.
-    sigma_s = mols["element S"][0].lj().sigma().value()
-    sigma_c = mols["element C"][0].lj().sigma().value()
-    sigma_ratio = sigma_s / sigma_c
-
-    # Store the C-C and C-S bond lengths from the force field.
-    c_c_bond_length = 1.526
+    # There is no S-H bond in the force field, so the link uses a typical S-H length.
     c_s_bond_length = 1.81
-
-    # Make sure the S-H bond length is scaled correctly.
-    assert np.isclose(
-        bond_scale_factors[586] * c_s_bond_length,
-        sigma_ratio * bond_scale_factors[618] * c_c_bond_length,
-        rtol=1e-6,
-    )
+    assert np.isclose(bond_scale_factors[586] * c_s_bond_length, 1.34, rtol=1e-6)
 
 
 @pytest.mark.parametrize(

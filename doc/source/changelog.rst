@@ -315,6 +315,11 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   ``embed`` levers of the ``qmff`` force, and equations set for all ``qmff`` levers
   apply to both.
 
+* Fixed the QM-link bond length for QM atoms other than carbon when the force field
+  has no bond between that element and hydrogen. It was previously scaled from a
+  C-H bond by the ratio of LJ sigma values, giving an S-H bond of 1.14 Å rather
+  than 1.34 Å. Typical X-H bond lengths are now used instead.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

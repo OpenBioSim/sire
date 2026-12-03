@@ -1,5 +1,17 @@
 # SPDX-License-Identifier: MIT
 
+# Typical X-H bond lengths (Angstrom), for link atoms when the force field has none.
+_XH_BOND_LENGTHS = {
+    "B": 1.19,
+    "C": 1.09,
+    "N": 1.01,
+    "O": 0.96,
+    "Si": 1.48,
+    "P": 1.42,
+    "S": 1.34,
+    "Se": 1.47,
+}
+
 
 def _zero_charge(mols, qm_atoms, map=None):
     """
@@ -528,41 +540,16 @@ def _get_link_atoms(mols, qm_mol_to_atoms, map):
             if not qm_m1_bond_found:
                 raise Exception(f"Unable to find QM-MM1 bond for MM1 atom {mm1_idx}!")
 
-            # If a QM-H bond isn't present for this force field, then we need to
-            # approximate a bond length using the ration of van der Waals radii.
+            # If the force field has no QM-H bond, use a standard X-H length.
             if not qm_link_bond_found:
-                # First find a standard C-H bond length.
-                carbon = _Mol.Element("C")
-                bonds = qm_mol["element C"].bonds()
-                ch_bond_length = None
-                for bond in bonds:
-                    atom0 = bond.atom0()
-                    atom1 = bond.atom1()
-                    elem0 = atom0.element()
-                    elem1 = atom1.element()
-                    if (elem0 == carbon and elem1 == hydrogen) or (
-                        elem1 == carbon and elem0 == hydrogen
-                    ):
-                        # Cast as an AmberBond.
-                        ab = _MM.AmberBond(bond.potential(), r)
-                        ch_bond_length = ab.r0()
-                        break
-
-                if ch_bond_length is None:
-                    raise Exception(
-                        f"Unable to find a standard C-H bond length for QM atom {qm_idx}!"
+                symbol = qm_elem.symbol()
+                if symbol in _XH_BOND_LENGTHS:
+                    link_bond_lengths[mm1_idx] = _XH_BOND_LENGTHS[symbol]
+                else:
+                    link_bond_lengths[mm1_idx] = (
+                        qm_elem.bond_order_radius().value()
+                        + hydrogen.bond_order_radius().value()
                     )
-
-                # Get the sigma values for the QM atom and a carbon atom.
-                qm_sigma = qm_atom.lj().sigma().value()
-                try:
-                    c_sigma = mols["element C"][0].lj().sigma().value()
-                except:
-                    raise Exception("Unable to find a carbon atom in the system!")
-
-                # Scale the bond length based on the ratio of the van der Waals
-                # radii (sigma values).
-                link_bond_lengths[mm1_idx] = ch_bond_length * (qm_sigma / c_sigma)
 
         # Work out the bond scale factors: R0(QM-L) / R0(QM-MM1)
         try:
