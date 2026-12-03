@@ -714,6 +714,53 @@ def test_gpu_resident_end_states_link_atoms(merged_zan_ose, lam):
     assert np.abs((forces1 - forces0) + 10.0 * grad.numpy()).max() < 1e-2
 
 
+def test_gpu_resident_end_states_link_atoms_charge_shift(merged_zan_ose):
+    """
+    With electrostatic embedding, the charge of the MM atom bonded to the QM
+    region is moved to the MM atoms bonded to it in each end state, with a
+    pair of virtual point charges either side of each of them.
+    """
+    recorded = []
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        if charges_mm.shape[-1] > 0:
+            recorded.append(charges_mm.detach().cpu().numpy())
+        return _end_state_electrostatic(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    qm_mols, d = _end_states_dynamics(
+        merged_zan_ose.clone(),
+        callback,
+        0.5,
+        electrostatic=True,
+        schedule=_embed_schedule(1.0),
+        qm_atoms=_GUANIDINE,
+    )
+    d.context().getState(getEnergy=True)
+
+    mol = qm_mols[0]
+    qm = {atom.index().value() for atom in mol[_GUANIDINE].atoms()}
+    mm2 = [8, 20, 21]
+
+    expected = []
+    for state in ("0", "1"):
+        charges = [atom.property(f"charge{state}").value() for atom in mol.atoms()] + [
+            atom.charge().value() for atom in qm_mols.atoms()
+        ][mol.num_atoms() :]
+        frac = charges[_MM1] / len(mm2)
+        for i in mm2:
+            charges[i] += frac
+        charges[_MM1] = 0.0
+        mm = [q for i, q in enumerate(charges) if i not in qm]
+        expected.append(mm + [-frac] * len(mm2) + [frac] * len(mm2))
+
+    charges_mm = recorded[-1]
+    assert charges_mm.shape == (2, len(expected[0]))
+    assert np.allclose(charges_mm, expected, atol=1e-6)
+
+    # The MM1 charge differs between the end states, so each is shifted separately.
+    assert not np.isclose(expected[0][-1], expected[1][-1])
+
+
 def test_gpu_resident_end_states_link_atoms_embedding_charges(merged_zan_ose):
     """
     With embedding stages, only the MM charges of the QM atoms and the MM atom
