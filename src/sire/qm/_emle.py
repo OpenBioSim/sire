@@ -103,6 +103,18 @@ class TorchEMLEEngine(_Convert._SireOpenMM.TorchQMEngine):
         return emle_force, interpolation_force
 
 
+def _get_qm_charge(calculator):
+    """
+    Return the QM charge of an EMLE calculator or model, which is stored on the
+    EMLE model wrapped by e.g. ANI2xEMLE, or None if it can't be found.
+    """
+    for obj in (calculator, getattr(calculator, "_emle", None)):
+        charge = getattr(obj, "_qm_charge", None)
+        if charge is not None:
+            return int(charge)
+    return None
+
+
 def emle(
     mols,
     qm_atoms,
@@ -411,6 +423,18 @@ def emle(
             )
         except Exception as e:
             raise ValueError("Unable to create a TorchEMLEEngine: " + str(e))
+
+    # The model's charge must match the MM charges, which keep the net charge in
+    # the MM force, so that it cancels in the subtracted Coulomb energy.
+    model_charge = _get_qm_charge(calculator)
+    charge = round(sum(atom.property(map["charge"]).value() for atom in qm_atoms))
+    if model_charge is not None and model_charge != charge:
+        import warnings as _warnings
+
+        _warnings.warn(
+            f"The 'qm_charge' of the EMLE calculator ({model_charge}) doesn't match "
+            f"the total MM charge of the QM region ({charge})."
+        )
 
     # Configure the switching function.
     engine.set_switch_width(switch_width)

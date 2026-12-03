@@ -342,6 +342,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed ``get_link_atoms`` of the QM engines and forces, whose return type had no
   Python converter.
 
+* ``sire.qm.emle`` warns if the ``qm_charge`` of an EMLE calculator or model doesn't
+  match the total MM charge of the QM region.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

@@ -511,6 +511,25 @@ def test_create_engine_perturbable(merged_ethane_methanol):
 
 
 @pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_emle_qm_charge_warning(ala_mols):
+    """A warning is raised if the calculator's QM charge doesn't match the MM charges."""
+    import warnings
+
+    mols = ala_mols.clone()
+
+    with pytest.warns(UserWarning, match="qm_charge"):
+        sr.qm.emle(mols, mols[0], EMLECalculator(device="cpu", qm_charge=1))
+
+    mols = ala_mols.clone()
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sr.qm.emle(mols, mols[0], EMLECalculator(device="cpu"))
+
+    assert not any("qm_charge" in str(w.message) for w in caught)
+
+
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
 def test_emle_perturbable(merged_ethane_methanol):
     """
     Make sure that an EMLE engine can't be created for a perturbable molecule.
