@@ -876,6 +876,43 @@ def test_qm_subtracts_coulomb(ala_mols, switch_width, cutoff_type):
     assert np.allclose(forces, forces_mech, atol=1e-4)
 
 
+def test_qm_reaction_field_serialization(ala_mols):
+    """The reaction field of the QM force is kept when the system is serialised."""
+    import openmm
+
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols, mols[0], _zero_callback, cutoff="7.5 A", switch_width=0.2
+    )
+    d = qm_mols.dynamics(
+        timestep="1fs",
+        constraint="none",
+        qm_engine=engine,
+        cutoff_type="rf",
+        cutoff="9 A",
+        platform="reference",
+    )
+    context = d.context()
+    state = context.getState(getEnergy=True, getPositions=True)
+
+    system = openmm.XmlSerializer.deserialize(
+        openmm.XmlSerializer.serialize(context.getSystem())
+    )
+    copy = openmm.Context(
+        system,
+        openmm.VerletIntegrator(0.001),
+        openmm.Platform.getPlatformByName("Reference"),
+    )
+    copy.setPeriodicBoxVectors(*state.getPeriodicBoxVectors())
+    copy.setPositions(state.getPositions())
+
+    kj = openmm.unit.kilojoule_per_mole
+    assert copy.getState(getEnergy=True).getPotentialEnergy().value_in_unit(
+        kj
+    ) == pytest.approx(state.getPotentialEnergy().value_in_unit(kj), abs=1e-4)
+
+
 def _min_image(delta, cell):
     return delta - np.round(delta @ np.linalg.inv(cell)) @ cell
 

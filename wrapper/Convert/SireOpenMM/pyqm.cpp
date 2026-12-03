@@ -712,6 +712,12 @@ namespace OpenMM
 
             // Set the data by converting the QByteArray to a hexidecimal string.
             node.setStringProperty("data", data.toHex().data());
+
+            // The reaction field is set on the force from the MM force, so isn't streamed.
+            const auto rf = pyqmforce.getReactionField();
+            node.setDoubleProperty("rf_k", rf.k);
+            node.setDoubleProperty("rf_c", rf.c);
+            node.setDoubleProperty("rf_cutoff", rf.cutoff);
         };
 
         void *deserialize(const SerializationNode &node) const
@@ -743,6 +749,15 @@ namespace OpenMM
             catch (...)
             {
                 throw OpenMM::OpenMMException("Unable to find UUID in the PyQMForce callback registry.");
+            }
+
+            if (node.hasProperty("rf_cutoff"))
+            {
+                QMReactionField rf;
+                rf.k = node.getDoubleProperty("rf_k");
+                rf.c = node.getDoubleProperty("rf_c");
+                rf.cutoff = node.getDoubleProperty("rf_cutoff");
+                pyqmforce.setReactionField(rf);
             }
 
             return new PyQMForce(pyqmforce);

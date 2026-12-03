@@ -371,6 +371,12 @@ namespace OpenMM
 
             // Set the data by converting the QByteArray to a hexidecimal string.
             node.setStringProperty("data", data.toHex().data());
+
+            // The reaction field is set on the force from the MM force, so isn't streamed.
+            const auto rf = torchqmforce.getReactionField();
+            node.setDoubleProperty("rf_k", rf.k);
+            node.setDoubleProperty("rf_c", rf.c);
+            node.setDoubleProperty("rf_cutoff", rf.cutoff);
         };
 
         void *deserialize(const SerializationNode &node) const
@@ -402,6 +408,15 @@ namespace OpenMM
             catch (...)
             {
                 throw OpenMM::OpenMMException("Unable deserialize TorchQMForce");
+            }
+
+            if (node.hasProperty("rf_cutoff"))
+            {
+                QMReactionField rf;
+                rf.k = node.getDoubleProperty("rf_k");
+                rf.c = node.getDoubleProperty("rf_c");
+                rf.cutoff = node.getDoubleProperty("rf_cutoff");
+                torchqmforce.setReactionField(rf);
             }
 
             return new TorchQMForce(torchqmforce);

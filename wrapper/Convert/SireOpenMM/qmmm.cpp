@@ -55,6 +55,11 @@ void QMForce::setReactionField(double cutoff, double dielectric)
     this->reaction_field.cutoff = rc;
 }
 
+void QMForce::setReactionField(const QMReactionField &reaction_field)
+{
+    this->reaction_field = reaction_field;
+}
+
 QMReactionField QMForce::getReactionField() const
 {
     return this->reaction_field;

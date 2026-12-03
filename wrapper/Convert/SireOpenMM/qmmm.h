@@ -65,6 +65,9 @@ namespace SireOpenMM
         //! dielectric, for the Coulomb interactions replaced by the embedding.
         void setReactionField(double cutoff, double dielectric);
 
+        //! Set the reaction field of the MM force directly, e.g. when deserialising.
+        void setReactionField(const QMReactionField &reaction_field);
+
         //! Get the reaction field of the MM force.
         QMReactionField getReactionField() const;
 
