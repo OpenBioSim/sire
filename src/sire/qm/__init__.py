@@ -241,7 +241,8 @@ def create_engine(
         ):
             raise ValueError(
                 "With 'interpolate=\"end_states\"', 'qm_atoms' must be a whole "
-                "perturbable molecule."
+                "perturbable molecule. QM regions that are part of a molecule, "
+                "which need link atoms, aren't supported."
             )
 
         if not gpu_resident:
