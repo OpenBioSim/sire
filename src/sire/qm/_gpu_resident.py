@@ -433,7 +433,8 @@ class GpuResidentCallback:
             xyz_mm.unsqueeze(0) - centre.unsqueeze(1), self._cell
         )
 
-        r = torch.cdist(xyz_mm, xyz_qm, compute_mode="donot_use_mm_for_euclid_dist")
+        # Exact distances, since cdist's exact mode is slow for many MM atoms.
+        r = torch.linalg.vector_norm(xyz_mm.unsqueeze(2) - xyz_qm.unsqueeze(1), dim=-1)
         r_min = torch.where(real.unsqueeze(1) > 0, r, torch.inf).min(dim=-1).values
 
         if self._use_switch:
