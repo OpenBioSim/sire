@@ -320,6 +320,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   C-H bond by the ratio of LJ sigma values, giving an S-H bond of 1.14 Å rather
   than 1.34 Å. Typical X-H bond lengths are now used instead.
 
+* Fixed the Python name of ``getMM2Atoms``, which was ``get_m_m2_atoms`` rather than
+  ``get_mm2_atoms``.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
