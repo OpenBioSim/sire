@@ -1,4 +1,5 @@
 #include "openmmmolecule.h"
+#include "qmmm.h"
 
 #include "SireMol/atomcharges.h"
 #include "SireMol/atomcoords.h"
@@ -47,6 +48,53 @@ using namespace SireBase;
 
 OpenMMMolecule::OpenMMMolecule()
 {
+}
+
+/** Return whether each atom of 'mol' is a real (non-ghost) QM atom of an
+ *  end-states QM engine in the end state given by 'state_map', or an empty
+ *  vector if there is no such engine or it has no atoms in this molecule.
+ */
+static QVector<bool> getMLRealAtoms(const Molecule &mol, int start_atom_idx,
+                                    const PropertyMap &map, const PropertyMap &state_map)
+{
+    if (not map.specified("qm_engine"))
+        return QVector<bool>();
+
+    const auto &engine = map["qm_engine"].value().asA<QMEngine>();
+
+    if (not engine.getIsEndStates())
+        return QVector<bool>();
+
+    const auto &info = mol.info();
+    const int nats = info.nAtoms();
+
+    QVector<bool> is_qm(nats, false);
+    bool has_qm = false;
+
+    for (const auto atom : engine.getAtoms())
+    {
+        const int idx = atom - start_atom_idx;
+
+        if (idx >= 0 and idx < nats)
+        {
+            is_qm[idx] = true;
+            has_qm = true;
+        }
+    }
+
+    if (not has_qm)
+        return QVector<bool>();
+
+    const auto &elements = mol.property(state_map["element"]).asA<AtomElements>();
+
+    QVector<bool> is_real(nats, false);
+
+    for (int i = 0; i < nats; ++i)
+    {
+        is_real[i] = is_qm[i] and elements.at(info.cgAtomIdx(AtomIdx(i))).nProtons() > 0;
+    }
+
+    return is_real;
 }
 
 OpenMMMolecule::OpenMMMolecule(const Molecule &mol,
@@ -350,9 +398,14 @@ OpenMMMolecule::OpenMMMolecule(const Molecule &mol,
             {
                 const auto params1 = SireMM::AmberParams(mol, map1);
 
+                const auto ml_real_atoms0 = getMLRealAtoms(mol, start_atom_idx, map, map0);
+                const auto ml_real_atoms1 = getMLRealAtoms(mol, start_atom_idx, map, map1);
+
                 perturbed.reset(new OpenMMMolecule(*this));
+                perturbed->ml_real_atoms = ml_real_atoms1;
                 perturbed->constructFromAmber(mol, params1, params, map1, true);
 
+                this->ml_real_atoms = ml_real_atoms0;
                 this->constructFromAmber(mol, params, params1, map0, true);
 
                 this->alignInternals(map);
@@ -947,7 +1000,7 @@ void OpenMMMolecule::constructFromAmber(const Molecule &mol,
         if (vsite_idxs.contains(atom0) or vsite_idxs.contains(atom1))
             continue;
 
-        const double k = bondparam.k() * bond_k_to_openmm;
+        double k = bondparam.k() * bond_k_to_openmm;
         const double r0 = bondparam.r0() * bond_r0_to_openmm;
         double r0_1 = r0;
 
@@ -993,6 +1046,13 @@ void OpenMMMolecule::constructFromAmber(const Molecule &mol,
 
             bond_is_perturbing = (std::abs(k_1 - k) > 1e-3 or std::abs(r0_1 - r0) > 1e-3);
             bond_is_broken_or_formed = (k == 0 or k_1 == 0);
+        }
+
+        // The QM force provides the energy of bonds between real QM atoms, so
+        // these only keep their r0 for constraints.
+        if (not ml_real_atoms.isEmpty() and ml_real_atoms[atom0] and ml_real_atoms[atom1])
+        {
+            k = 0;
         }
 
         if (this_constraint_type == CONSTRAIN_AUTO_BONDS)

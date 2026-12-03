@@ -26,8 +26,14 @@ namespace SireOpenMM
         std::uintptr_t forces_qm;
         std::uintptr_t forces_mm;
         std::uintptr_t energy;
+        //! The lambda weights (ml, embed) for the callback's energy channels.
+        std::uintptr_t weights;
         int num_qm;
         int num_mm;
+        int num_weights;
+        //! Whether the inputs are unchanged since the last call and only the
+        //! energy is needed, so the callback can reuse its last energies.
+        int reuse;
         std::uintptr_t stream;
     };
 
@@ -42,12 +48,23 @@ namespace SireOpenMM
         //! The charge of every particle.
         std::vector<double> charges;
 
+        //! The charge of every particle in the perturbed end state, or empty if
+        //! the charges are the same as 'charges'.
+        std::vector<double> charges1;
+
         //! Whether to gather the positions of the non-QM particles, which are
         //! needed for electrostatic embedding and for link atoms.
         bool gather_mm;
 
+        //! Whether the callback applies the lambda weights itself, so the
+        //! energy and forces are added unscaled.
+        bool is_end_states;
+
         //! The lambda value stored on the force.
         std::function<double()> lambda;
+
+        //! The embedding lambda value stored on the force.
+        std::function<double()> embed_lambda;
 
         //! Run the callback, which must enqueue its work on the given stream.
         std::function<void(const DeviceQMPointers &)> callback;

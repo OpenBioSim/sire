@@ -1,5 +1,17 @@
 # SPDX-License-Identifier: MIT
 
+# Typical X-H bond lengths (Angstrom), for link atoms when the force field has none.
+_XH_BOND_LENGTHS = {
+    "B": 1.19,
+    "C": 1.09,
+    "N": 1.01,
+    "O": 0.96,
+    "Si": 1.48,
+    "P": 1.42,
+    "S": 1.34,
+    "Se": 1.47,
+}
+
 
 def _zero_charge(mols, qm_atoms, map=None):
     """
@@ -528,41 +540,16 @@ def _get_link_atoms(mols, qm_mol_to_atoms, map):
             if not qm_m1_bond_found:
                 raise Exception(f"Unable to find QM-MM1 bond for MM1 atom {mm1_idx}!")
 
-            # If a QM-H bond isn't present for this force field, then we need to
-            # approximate a bond length using the ration of van der Waals radii.
+            # If the force field has no QM-H bond, use a standard X-H length.
             if not qm_link_bond_found:
-                # First find a standard C-H bond length.
-                carbon = _Mol.Element("C")
-                bonds = qm_mol["element C"].bonds()
-                ch_bond_length = None
-                for bond in bonds:
-                    atom0 = bond.atom0()
-                    atom1 = bond.atom1()
-                    elem0 = atom0.element()
-                    elem1 = atom1.element()
-                    if (elem0 == carbon and elem1 == hydrogen) or (
-                        elem1 == carbon and elem0 == hydrogen
-                    ):
-                        # Cast as an AmberBond.
-                        ab = _MM.AmberBond(bond.potential(), r)
-                        ch_bond_length = ab.r0()
-                        break
-
-                if ch_bond_length is None:
-                    raise Exception(
-                        f"Unable to find a standard C-H bond length for QM atom {qm_idx}!"
+                symbol = qm_elem.symbol()
+                if symbol in _XH_BOND_LENGTHS:
+                    link_bond_lengths[mm1_idx] = _XH_BOND_LENGTHS[symbol]
+                else:
+                    link_bond_lengths[mm1_idx] = (
+                        qm_elem.bond_order_radius().value()
+                        + hydrogen.bond_order_radius().value()
                     )
-
-                # Get the sigma values for the QM atom and a carbon atom.
-                qm_sigma = qm_atom.lj().sigma().value()
-                try:
-                    c_sigma = mols["element C"][0].lj().sigma().value()
-                except:
-                    raise Exception("Unable to find a carbon atom in the system!")
-
-                # Scale the bond length based on the ratio of the van der Waals
-                # radii (sigma values).
-                link_bond_lengths[mm1_idx] = ch_bond_length * (qm_sigma / c_sigma)
 
         # Work out the bond scale factors: R0(QM-L) / R0(QM-MM1)
         try:
@@ -815,6 +802,187 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
     return qm_mols
 
 
+def _create_end_state_mol(mol, map):
+    """
+    Internal helper function to remove the MM intramolecular terms that an ML
+    model replaces in each end state of a perturbable molecule.
+
+    In each end state, the angle and torsion terms between atoms that are all
+    real in that state are removed, as are the non-bonded interactions between
+    them. Terms that involve a ghost atom are kept, since they hold the ghost
+    atoms in place. The bond terms are kept, so that they can be constrained,
+    and the OpenMM conversion gives those between real atoms no energy when the
+    QM engine interpolates between end states.
+
+    Parameters
+    ----------
+
+    mol: sire.mol.Molecule
+        The perturbable molecule.
+
+    map: sire.legacy.Base.PropertyMap
+        The property map for the system.
+
+    Returns
+    -------
+
+    mol: sire.mol.Molecule
+        The updated molecule.
+    """
+
+    from ..legacy import Mol as _Mol
+    from ..legacy import MM as _MM
+
+    info = mol.info()
+    edit_mol = mol.edit()
+
+    for state in ("0", "1"):
+        # A ghost atom has the dummy element in the end state.
+        is_real = [
+            atom.property(map["element" + state]).num_protons() > 0
+            for atom in mol.atoms()
+        ]
+
+        for prop, num_atoms in (
+            ("angle", 3),
+            ("dihedral", 4),
+            ("improper", 4),
+        ):
+            name = map[prop + state]
+
+            if not mol.has_property(name):
+                continue
+
+            potentials = mol.property(name)
+            kept = type(potentials)(info)
+
+            for potential in potentials.potentials():
+                atoms = [
+                    info.atom_idx(getattr(potential, f"atom{i}")())
+                    for i in range(num_atoms)
+                ]
+
+                if not all(is_real[atom.value()] for atom in atoms):
+                    kept.set(*atoms, potential.function())
+
+            edit_mol = edit_mol.set_property(name.source(), kept).molecule()
+
+        name = map["intrascale" + state]
+        intrascale = mol.property(name)
+
+        real_idxs = [_Mol.AtomIdx(i) for i, real in enumerate(is_real) if real]
+
+        for idx0 in real_idxs:
+            for idx1 in real_idxs:
+                intrascale.set(idx0, idx1, _MM.CLJScaleFactor(0, 0))
+
+        edit_mol = edit_mol.set_property(name.source(), intrascale).molecule()
+
+    return edit_mol.commit()
+
+
+def _add_embedding_stages(
+    schedule,
+    off_stage="embedding_off",
+    on_stage="embedding_on",
+    scale_charges=True,
+):
+    """
+    Sandwich the stages of a lambda schedule between stages that switch the
+    electrostatic embedding of an end-states QM engine off and on, so that the
+    existing stages use mechanical embedding. The schedule is updated in place.
+
+    The prepended stage scales the 'embed' lever of the 'qmff' force from one
+    to zero while the charges grow from zero to their initial values, so lambda
+    = 0 is the reference state with electrostatic embedding. The appended stage
+    does the reverse for the perturbed state, so lambda = 1 is the perturbed
+    state with electrostatic embedding. The 'embed' lever is zero in the
+    existing stages, and all other levers are held at their initial and final
+    values in the prepended and appended stages. Each of the two stages takes
+    a third of the lambda range, whatever the stages of the schedule, so the
+    stages line up between a schedule and the schedules of its molecules.
+
+    Parameters
+    ----------
+
+    schedule : sire.cas.LambdaSchedule
+        The lambda schedule to update.
+
+    off_stage : str, optional, default="embedding_off"
+        The name of the prepended stage.
+
+    on_stage : str, optional, default="embedding_on"
+        The name of the appended stage.
+
+    scale_charges : bool, optional, default=True
+        Whether to scale the charges in the prepended and appended stages.
+        This should be False for the schedule of any perturbable molecule
+        that isn't the QM molecule, so that its charges are held at their
+        initial and final values.
+    """
+
+    for stage in schedule.get_stages():
+        schedule.set_equation(stage=stage, force="qmff", lever="embed", equation=0)
+
+    weight = sum(schedule.get_stage_weights()) or 1.0
+
+    schedule.prepend_stage(off_stage, schedule.initial(), weight)
+    schedule.append_stage(on_stage, schedule.final(), weight)
+
+    lam = schedule.lam()
+
+    schedule.set_equation(
+        stage=off_stage, force="qmff", lever="embed", equation=1 - lam
+    )
+    schedule.set_equation(stage=on_stage, force="qmff", lever="embed", equation=lam)
+
+    if scale_charges:
+        schedule.set_equation(
+            stage=off_stage, lever="charge", equation=lam * schedule.initial()
+        )
+        schedule.set_equation(
+            stage=on_stage, lever="charge", equation=(1 - lam) * schedule.final()
+        )
+
+
+def _residue_groups(mols):
+    """
+    Return the group of each atom in the system, which is its residue, so that
+    MM residues are included or excluded by the cutoff, and switched, as a whole.
+    """
+    groups = [-1] * mols.num_atoms()
+    group = 0
+    offset = 0
+    for mol in mols.molecules():
+        num_atoms = mol.num_atoms()
+        try:
+            residues = mol.residues()
+        except Exception:
+            residues = []
+
+        # Avoid looping over the atoms of single-residue molecules, e.g. water.
+        if len(residues) == 0 or (
+            len(residues) == 1 and residues[0].num_atoms() == num_atoms
+        ):
+            groups[offset : offset + num_atoms] = [group] * num_atoms
+            group += 1
+        else:
+            for residue in residues:
+                for atom in residue.atoms():
+                    groups[offset + atom.index().value()] = group
+                group += 1
+
+            # Atoms that aren't in a residue form their own groups.
+            for i in range(offset, offset + num_atoms):
+                if groups[i] < 0:
+                    groups[i] = group
+                    group += 1
+
+        offset += num_atoms
+
+    return groups
+
+
 def _configure_engine(engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_lengths, map):
     """
     Internal helper function to configure a QM engine ready for dynamics.
@@ -873,39 +1041,8 @@ def _configure_engine(engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_length
     except:
         raise Exception("Unable to set atomic charges for the system.")
 
-    # Use each atom's residue as its group, so that MM residues are included
-    # or excluded by the cutoff, and switched, as a whole.
     try:
-        groups = [-1] * len(charges)
-        group = 0
-        offset = 0
-        for mol in mols.molecules():
-            num_atoms = mol.num_atoms()
-            try:
-                residues = mol.residues()
-            except Exception:
-                residues = []
-
-            # Avoid looping over the atoms of single-residue molecules, e.g. water.
-            if len(residues) == 0 or (
-                len(residues) == 1 and residues[0].num_atoms() == num_atoms
-            ):
-                groups[offset : offset + num_atoms] = [group] * num_atoms
-                group += 1
-            else:
-                for residue in residues:
-                    for atom in residue.atoms():
-                        groups[offset + atom.index().value()] = group
-                    group += 1
-
-                # Atoms that aren't in a residue form their own groups.
-                for i in range(offset, offset + num_atoms):
-                    if groups[i] < 0:
-                        groups[i] = group
-                        group += 1
-
-            offset += num_atoms
-        engine.set_groups(groups)
+        engine.set_groups(_residue_groups(mols))
     except:
         raise Exception("Unable to set the atom groups for the system.")
 

@@ -55,6 +55,19 @@ namespace SireOpenMM
         //! Set the lambda weighting factor.
         virtual void setLambda(double lambda) = 0;
 
+        //! Set the lambda weighting factor for the embedding energy. This is
+        //! ignored by forces that can't separate the embedding energy.
+        virtual void setEmbedLambda(double lambda)
+        {
+        }
+
+        //! Get whether the force interpolates between the ML energies of two
+        //! end states, rather than between MM and ML.
+        virtual bool getIsEndStates() const
+        {
+            return false;
+        }
+
         //! Get the indices of the QM atoms.
         virtual QVector<int> getAtoms() const = 0;
 
@@ -85,6 +98,19 @@ namespace SireOpenMM
 
         //! Create a QM force object.
         virtual QMForce *createForce() const = 0;
+
+        //! Get the indices of the QM atoms.
+        virtual QVector<int> getAtoms() const
+        {
+            return QVector<int>();
+        }
+
+        //! Get whether the engine interpolates between the ML energies of two
+        //! end states, rather than between MM and ML.
+        virtual bool getIsEndStates() const
+        {
+            return false;
+        }
 
         //! Get a null QM engine.
         static const NullQMEngine &null();

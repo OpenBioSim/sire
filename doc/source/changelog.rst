@@ -297,6 +297,29 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   now passed to the context rather than set as defaults on the platform, which is
   shared by the whole process.
 
+* ``sire.qm.create_engine`` and ``sire.qm.emle`` now raise an error if the QM atoms are
+  in a perturbable molecule, which they previously corrupted when setting up the QM/MM
+  interpolation.
+
+* Added ``interpolate="end_states"`` to ``sire.qm.create_engine`` for alchemical free
+  energy calculations with an ML intramolecular potential. The energy of a perturbable
+  molecule is interpolated between the ML energies of its two end states, evaluated as
+  one batch by a GPU-resident callback, and the MM intramolecular terms between real
+  atoms are removed in each end state. With electrostatic embedding, the in vacuo and
+  embedding energies are weighted separately, and ``sire.qm.emle`` evaluates an EMLE
+  model for both end states with their total charges. ``sire.qm.add_embedding_stages``
+  adds stages to a lambda schedule that switch the electrostatic embedding off and on
+  either side of the alchemical stages, which then use mechanical embedding. The
+  energies of the end states' isolated atoms are subtracted, so that the energy is
+  accurate in single precision. The QM force is now controlled by the ``ml`` and
+  ``embed`` levers of the ``qmff`` force, and equations set for all ``qmff`` levers
+  apply to both.
+
+* Fixed the QM-link bond length for QM atoms other than carbon when the force field
+  has no bond between that element and hydrogen. It was previously scaled from a
+  C-H bond by the ratio of LJ sigma values, giving an S-H bond of 1.14 Å rather
+  than 1.34 Å. Typical X-H bond lengths are now used instead.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

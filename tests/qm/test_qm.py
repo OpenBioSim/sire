@@ -176,7 +176,7 @@ def test_link_atoms_non_carbon():
         2071: [2069, 2072, 2073],
     }
     expected_bond_scale_factors = {
-        586: 0.6312473215372766,
+        586: 0.7403314917127072,
         618: 0.7142857142857143,
         2071: 0.7142857142857143,
     }
@@ -185,21 +185,9 @@ def test_link_atoms_non_carbon():
     assert mm1_to_mm2 == expected_mm1_to_mm2
     assert bond_scale_factors == expected_bond_scale_factors
 
-    # Work out out the sulfur to carbon van der Waals sigma ratio.
-    sigma_s = mols["element S"][0].lj().sigma().value()
-    sigma_c = mols["element C"][0].lj().sigma().value()
-    sigma_ratio = sigma_s / sigma_c
-
-    # Store the C-C and C-S bond lengths from the force field.
-    c_c_bond_length = 1.526
+    # There is no S-H bond in the force field, so the link uses a typical S-H length.
     c_s_bond_length = 1.81
-
-    # Make sure the S-H bond length is scaled correctly.
-    assert np.isclose(
-        bond_scale_factors[586] * c_s_bond_length,
-        sigma_ratio * bond_scale_factors[618] * c_c_bond_length,
-        rtol=1e-6,
-    )
+    assert np.isclose(bond_scale_factors[586] * c_s_bond_length, 1.34, rtol=1e-6)
 
 
 @pytest.mark.parametrize(
@@ -506,6 +494,47 @@ def test_create_engine(ala_mols):
 
     # Make sure the energy is correct.
     assert nrg == 42
+
+
+def test_create_engine_perturbable(merged_ethane_methanol):
+    """
+    Make sure that a QM/MM engine can't be created for a perturbable molecule.
+    """
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        return (42, xyz_qm, xyz_mm)
+
+    mols = merged_ethane_methanol.clone()
+
+    with pytest.raises(ValueError, match="perturbable"):
+        sr.qm.create_engine(mols, mols[0], callback, callback=None)
+
+
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_emle_perturbable(merged_ethane_methanol):
+    """
+    Make sure that an EMLE engine can't be created for a perturbable molecule.
+    """
+
+    mols = merged_ethane_methanol.clone()
+
+    with pytest.raises(ValueError, match="perturbable"):
+        sr.qm.emle(mols, mols[0], EMLECalculator(device="cpu"))
+
+
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_emle_mechanical_requires_end_states(ala_mols):
+    """
+    Make sure that mechanical embedding with an EMLE engine requires
+    interpolation between end states.
+    """
+
+    mols = ala_mols.clone()
+
+    with pytest.raises(ValueError, match="end_states"):
+        sr.qm.emle(
+            mols, mols[0], EMLECalculator(device="cpu"), mechanical_embedding=True
+        )
 
 
 def test_qm_force_cleared_outside_cutoff(ala_mols):
@@ -969,6 +998,45 @@ def test_qmff_was_force_changed(ala_mols):
     # Different lambda: qmff lambda changes again.
     ctx.set_lambda(1.0)
     assert lever.was_force_changed("qmff"), "qmff should be changed when lambda changes"
+
+
+def test_qmff_embed_lever(ala_mols):
+    """
+    Verify that the qmff force is changed when only its embedding lever
+    changes, and that an equation for all qmff levers applies to both.
+    """
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        return (0.0, xyz_qm, xyz_mm)
+
+    mols = ala_mols.clone()
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, callback=None)
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    schedule.set_equation(stage="morph", force="qmff", lever="ml", equation=1.0)
+
+    d = qm_mols.dynamics(
+        timestep="1fs",
+        constraint="none",
+        qm_engine=engine,
+        platform="cpu",
+        schedule=schedule,
+    )
+
+    ctx = d._d._omm_mols
+    lever = ctx.get_lambda_lever()
+
+    ctx.set_lambda(0.5)
+    ctx.set_lambda(0.7)
+    assert lever.was_force_changed("qmff")
+
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    schedule.set_equation(stage="morph", force="qmff", equation=1.0)
+    d.set_schedule(schedule)
+
+    ctx.set_lambda(0.5)
+    ctx.set_lambda(0.7)
+    assert not lever.was_force_changed("qmff")
 
 
 def test_qm_cross_molecule_exceptions(ala_mols):

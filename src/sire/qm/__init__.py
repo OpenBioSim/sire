@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-__all__ = ["create_engine", "emle", "zero_charge"]
+__all__ = ["add_embedding_stages", "create_engine", "emle", "zero_charge"]
 
 from .. import use_new_api as _use_new_api
 
@@ -9,6 +9,7 @@ _use_new_api()
 from ..legacy import Convert as _Convert
 
 from ._emle import emle
+from ._utils import _add_embedding_stages as add_embedding_stages
 from ._utils import _zero_charge as zero_charge
 
 
@@ -24,6 +25,7 @@ def create_engine(
     switch_width=0.2,
     gpu_resident=False,
     cuda_graph=False,
+    interpolate="mm_ml",
     map=None,
     _engine_class=None,
 ):
@@ -119,6 +121,38 @@ def create_engine(
         removes most of the per-call overhead. The callback must be
         capturable, i.e. have no host synchronisation or data-dependent shapes.
 
+    interpolate : str, optional, default="mm_ml"
+        How the QM energy is interpolated with lambda. With "mm_ml", the
+        QM atoms are interpolated from MM at lambda = 0 to QM at lambda = 1.
+        With "end_states", 'qm_atoms' must be a whole perturbable molecule,
+        and the energy is (1 - lambda) * E_0 + lambda * E_1, where E_0 and
+        E_1 are the ML energies of the two end states. The MM intramolecular
+        terms between real atoms are removed in each end state, keeping those
+        that hold the ghost atoms in place. This requires 'gpu_resident'. The
+        callback is passed both end states as a batch: atomic numbers with
+        shape (2, N), zero for ghost atoms, which the model must ignore, the MM
+        charges of each end state, e.g. of alchemical ions, with shape (2, M),
+        QM positions with shape (2, N, 3) and MM positions with shape (2, M, 3),
+        where M is zero with mechanical embedding. If it accepts 'mm_groups',
+        the MM groups are passed with shape (2, M). The MM charges of each end
+        state are used throughout, so the charges of other perturbable molecules
+        should be held at their end-state values while the embedding is on, as
+        they are by sire.qm.add_embedding_stages. It should return the energy of
+        each end state in kJ/mol, differentiable with respect to the positions,
+        rather than forces: either the in vacuo energies, with shape (2,), or
+        the in vacuo energies followed by one or more rows of embedding
+        energies, with shape (K, 2).
+        The embedding energies are scaled by the 'embed' lever of the 'qmff'
+        force. This is zero by default, since the MM charges of the molecule are
+        kept, so use sire.qm.add_embedding_stages to switch the embedding on at
+        the end states in place of the MM charges. The callback is also called
+        once per element with a single atom at the origin and no MM atoms, and
+        the sum of these energies over each end state's real atoms is subtracted
+        from its energy. This keeps the energy small enough for OpenMM's single
+        precision energy buffer, and only shifts the free energy by a constant
+        that depends on the composition, which cancels between the legs of a
+        free energy cycle. Lambda is set by the 'ml' lever of the 'qmff' force.
+
     Returns
     -------
 
@@ -192,6 +226,38 @@ def create_engine(
             raise TypeError("'map' must be of type 'dict'")
     map = _create_map(map)
 
+    if interpolate not in ("mm_ml", "end_states"):
+        raise ValueError("'interpolate' must be 'mm_ml' or 'end_states'")
+
+    is_end_states = interpolate == "end_states"
+
+    if is_end_states:
+        qm_mols = qm_atoms.molecules()
+
+        if (
+            len(qm_mols) != 1
+            or not qm_mols[0].has_property(map["is_perturbable"])
+            or len(qm_atoms) != qm_mols[0].num_atoms()
+        ):
+            raise ValueError(
+                "With 'interpolate=\"end_states\"', 'qm_atoms' must be a whole "
+                "perturbable molecule. QM regions that are part of a molecule, "
+                "which need link atoms, aren't supported."
+            )
+
+        if not gpu_resident:
+            raise ValueError("'interpolate=\"end_states\"' requires 'gpu_resident'")
+    else:
+        for mol in qm_atoms.molecules():
+            if mol.has_property(map["is_perturbable"]):
+                raise ValueError(
+                    "'qm_atoms' can't be in a perturbable molecule with "
+                    "'interpolate=\"mm_ml\"', since the QM/MM interpolation is "
+                    "set up with a perturbable molecule. Use "
+                    "'interpolate=\"end_states\"' to interpolate between the ML "
+                    "energies of its end states."
+                )
+
     if not isinstance(gpu_resident, bool):
         raise TypeError("'gpu_resident' must be of type 'bool'")
 
@@ -250,7 +316,44 @@ def create_engine(
         _configure_engine,
         _create_merged_mols,
         _get_link_atoms,
+        _residue_groups,
     )
+
+    if is_end_states:
+        from ._utils import _create_end_state_mol
+        from ..morph import link_to_reference as _link_to_reference
+
+        mol = _link_to_reference(_create_end_state_mol(qm_mols[0], map))
+        mols.update(mol)
+        qm_atoms = _selection_to_atoms(mols, mol)
+
+        numbers0 = [atom.property(map["element0"]).num_protons() for atom in qm_atoms]
+        numbers1 = [atom.property(map["element1"]).num_protons() for atom in qm_atoms]
+
+        # The MM charges of each end state, e.g. of alchemical ions.
+        charges0, charges1 = [], []
+        for m in mols.molecules():
+            if m.has_property(map["is_perturbable"]):
+                names = (map["charge0"], map["charge1"])
+            else:
+                names = (map["charge"], map["charge"])
+            for charges, name in zip((charges0, charges1), names):
+                charges.extend(q.value() for q in m.property(name).to_list())
+
+        engine.set_atoms(mols.atoms().find(qm_atoms))
+        engine.set_numbers(numbers0)
+        engine.set_charges(charges0)
+        engine.set_charges1(charges1)
+        engine.set_groups(_residue_groups(mols))
+        engine.set_link_atoms({}, {}, {})
+        engine.set_is_end_states(True)
+
+        py_object.configure(engine, {}, {}, {})
+        py_object.configure_end_states(numbers0, numbers1)
+
+        engine._mols = mols
+
+        return mols, engine
 
     # Check that the charge of the QM region is integer valued.
     _check_charge(mols, qm_atoms, map, redistribute_charge)

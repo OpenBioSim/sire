@@ -80,32 +80,26 @@ class DynamicsData:
                     )
 
                 # Check the constraints and raise a warning if the perturbable_constraint
-                # is not "none".
+                # is not "none". Constraints are expected for an engine that interpolates
+                # between the ML energies of two end states, as for an MM simulation.
+                is_end_states = getattr(qm_engine, "get_is_end_states", lambda: False)()
 
                 if map.specified("perturbable_constraint"):
-                    perturbable_constraint = map["perturbable_constraint"].source()
-                    if perturbable_constraint.lower() != "none":
-                        warn(
-                            "Running a QM/MM simulation with constraints on the QM "
-                            "region is not recommended."
-                        )
-                else:
+                    is_constrained = (
+                        map["perturbable_constraint"].source().lower() != "none"
+                    )
+                elif map.specified("constraint"):
                     # The perturbable constraint is unset, so will follow the constraint.
-                    # Make sure this is "none".
-                    if map.specified("constraint"):
-                        constraint = map["constraint"].source()
-                        if constraint.lower() != "none":
-                            warn(
-                                "Running a QM/MM simulation with constraints on the QM "
-                                "region is not recommended."
-                            )
-                    # Constraints will be automatically applied, so we can't guarantee that
-                    # the constraint is "none".
-                    else:
-                        warn(
-                            "Running a QM/MM simulation with constraints on the QM "
-                            "region is not recommended."
-                        )
+                    is_constrained = map["constraint"].source().lower() != "none"
+                else:
+                    # Constraints will be automatically applied.
+                    is_constrained = True
+
+                if is_constrained and not is_end_states:
+                    warn(
+                        "Running a QM/MM simulation with constraints on the QM "
+                        "region is not recommended."
+                    )
 
             if map.specified("cutoff"):
                 cutoff = map["cutoff"]
