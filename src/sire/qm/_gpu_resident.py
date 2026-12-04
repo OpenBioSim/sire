@@ -29,6 +29,8 @@ _STATE = (
     "_unswitched",
     "_coulomb_tensors",
     "_reaction_field",
+    "_max_mm_atoms",
+    "_max_mm_seen",
 )
 
 
@@ -67,9 +69,15 @@ class GpuResidentCallback:
 
     _num_warmup = 3
 
-    def __init__(self, func, cuda_graph=False):
+    # How often the number of MM atoms within the cutoff is checked, in calls,
+    # and the headroom added when 'max_mm_atoms' is set or grown.
+    _check_interval = 100
+    _headroom = 1.25
+
+    def __init__(self, func, cuda_graph=False, max_mm_atoms=None):
         self._func = func
         self._cuda_graph = cuda_graph
+        self._initial_max_mm_atoms = max_mm_atoms
         self._numbers = None
         self._is_mechanical = False
         self._links = None
@@ -270,6 +278,13 @@ class GpuResidentCallback:
                 unswitched[num_mm:] = True
             self._unswitched = unswitched
 
+            num_ext = self._charges_ext.shape[-1]
+            num_unswitched = int(unswitched.sum())
+            self._max_mm_atoms = min(
+                max(self._initial_max_mm_atoms or num_ext, num_unswitched), num_ext
+            )
+            self._max_mm_seen = torch.zeros((), dtype=torch.int64, device=device)
+
             self._coulomb_tensors = [
                 (
                     torch.tensor(qm, dtype=torch.int64, device=device),
@@ -413,8 +428,9 @@ class GpuResidentCallback:
         state, including link atoms, and scale their charges by the switching
         function at the distance to the nearest of them, which is zero beyond
         the cutoff. 'xyz_qm' has shape (S, N, 3), for S states, and 'xyz_mm'
-        includes the virtual point charges. Returns the MM positions and charges,
-        with shapes (S, M, 3) and (S, M), and the Coulomb energy of each state,
+        includes the virtual point charges. Returns the positions and charges of
+        the nearest 'max_mm_atoms' MM atoms of each state, with shapes (S, M, 3)
+        and (S, M), and the Coulomb energy of each state with those atoms,
         in kJ/mol, between the MM charges of the QM atoms and the switched MM
         charges, with the pairs scaled and the reaction field applied as in the
         MM force, which the embedding replaces.
@@ -445,26 +461,41 @@ class GpuResidentCallback:
             switch = (r_min < self._cutoff).to(r_min.dtype)
 
         switch = torch.where(self._unswitched, 1.0, switch)
+
+        needed = ((r_min < self._cutoff) | self._unswitched).sum(dim=-1).max()
+        self._max_mm_seen.copy_(torch.maximum(self._max_mm_seen, needed))
+
+        # Pass only the nearest MM atoms, always including the unswitched ones.
+        # Any others within the cutoff are left to the MM force.
+        idx = None
+        if self._max_mm_atoms < switch.shape[-1]:
+            key = torch.where(self._unswitched, -1.0, r_min)
+            idx = torch.topk(
+                key, self._max_mm_atoms, dim=-1, largest=False, sorted=False
+            ).indices
+            selected = torch.zeros_like(self._unswitched).expand_as(switch).clone()
+            switch = switch * selected.scatter_(1, idx, True)
+
         charges = switch * self._charges_ext.expand(num_states, -1)
 
         # The QM atoms' MM charges with the switched MM charges, excluding link
         # atoms and virtual point charges.
         charges_qm = self._charges_qm
         charges_mm = switch[:, :num_mm] * self._charges_mm.expand(num_states, -1)
-        inv_r = 1.0 / r[:, :num_mm, :num_qm]
+        r_qm_mm = r[:, :, :num_qm]
 
-        if self._reaction_field is None:
-            kernel = inv_r
+        # Only the selected MM atoms have non-zero switched charges.
+        if idx is None:
+            q_sel, r_sel = charges_mm, r_qm_mm[:, :num_mm]
         else:
-            k_rf, c_rf, cutoff_rf = self._reaction_field
-            r_qm_mm = r[:, :num_mm, :num_qm]
-            kernel = torch.where(
-                r_qm_mm < cutoff_rf, inv_r + k_rf * r_qm_mm**2 - c_rf, 0.0
-            )
+            # The virtual point charges aren't in the MM force.
+            q_pad = torch.nn.functional.pad(charges_mm, (0, switch.shape[-1] - num_mm))
+            q_sel = torch.gather(q_pad, 1, idx)
+            r_sel = torch.gather(r_qm_mm, 1, idx.unsqueeze(-1).expand(-1, -1, num_qm))
 
-        coulomb = (charges_mm.unsqueeze(-1) * charges_qm.unsqueeze(1) * kernel).sum(
-            dim=(1, 2)
-        )
+        coulomb = (
+            q_sel.unsqueeze(-1) * charges_qm.unsqueeze(1) * self._coulomb_kernel(r_sel)
+        ).sum(dim=(1, 2))
 
         # Exceptions are scaled plain Coulomb, without the reaction field.
         corrections = []
@@ -472,17 +503,31 @@ class GpuResidentCallback:
             qm, mm, scales = self._coulomb_tensors[
                 min(i, len(self._coulomb_tensors) - 1)
             ]
+            r_exc = r_qm_mm[i, mm, qm]
             corrections.append(
                 (
                     charges_qm[i, qm]
                     * charges_mm[i, mm]
-                    * (scales * inv_r[i, mm, qm] - kernel[i, mm, qm])
+                    * (scales / r_exc - self._coulomb_kernel(r_exc))
                 ).sum()
             )
 
         coulomb = _COULOMB_CONSTANT * (coulomb + torch.stack(corrections))
 
+        if idx is not None:
+            xyz_mm = torch.gather(xyz_mm, 1, idx.unsqueeze(-1).expand(-1, -1, 3))
+            charges = torch.gather(charges, 1, idx)
+
         return xyz_mm, charges, coulomb
+
+    def _coulomb_kernel(self, r):
+        """The QM-MM Coulomb kernel of the MM force, with any reaction field."""
+        import torch
+
+        if self._reaction_field is None:
+            return 1.0 / r
+        k_rf, c_rf, cutoff_rf = self._reaction_field
+        return torch.where(r < cutoff_rf, 1.0 / r + k_rf * r**2 - c_rf, 0.0)
 
     def _run(self):
         import torch
@@ -654,6 +699,8 @@ class GpuResidentCallback:
                     "graph": None,
                     "calls": 0,
                     "stream": stream,
+                    "sized": False,
+                    "since_check": 0,
                 }
                 self._states[key] = state
             else:
@@ -694,7 +741,47 @@ class GpuResidentCallback:
             else:
                 self._run()
 
-        state["calls"] += 1
+            state["calls"] += 1
+
+            if not self._is_mechanical:
+                state["since_check"] += 1
+                if not state["sized"] or state["since_check"] >= self._check_interval:
+                    self._resize(state)
+
+    def _resize(self, state):
+        """
+        Set 'max_mm_atoms' from the most MM atoms within the cutoff after the
+        first call, unless it was given, and grow it when that approaches it.
+        """
+        import math
+
+        state["since_check"] = 0
+        num_ext = self._charges_ext.shape[-1]
+        limit = self._max_mm_atoms
+        seen = int(self._max_mm_seen.item())
+
+        if seen > limit:
+            import warnings
+
+            warnings.warn(
+                f"Up to {seen} MM atoms were within the QM/MM cutoff, but only the "
+                f"nearest {limit} were passed to the model, and the rest interacted "
+                f"with the QM region at the MM level. Increasing 'max_mm_atoms'."
+            )
+
+        target = limit
+        if seen > 0.9 * limit or (
+            not state["sized"] and self._initial_max_mm_atoms is None
+        ):
+            target = min(max(math.ceil(self._headroom * seen), 1), num_ext)
+        state["sized"] = True
+
+        if target != limit:
+            self._max_mm_atoms = target
+            state["tensors"]["_max_mm_atoms"] = target
+            # Recapture with the new shapes, after warming up.
+            state["graph"] = None
+            state["calls"] = 0
 
 
 def emle_callback(model, qm_charge):

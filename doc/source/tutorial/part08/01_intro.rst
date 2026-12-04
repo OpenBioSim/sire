@@ -141,9 +141,12 @@ callback then has the following signature:
 
 The arguments and return values have the same meaning and units as above,
 but are ``torch`` tensors on the GPU, and the gradient with respect to the MM
-charges is again optional. Unlike the default callback, *all* MM atoms are
-passed, so that the shapes don't change between calls. They are re-imaged
-around the QM region, and the charges of those beyond the cutoff are zero.
+charges is again optional. Unlike the default callback, a fixed number of the
+MM atoms nearest the QM region are passed, so that the shapes don't change
+between calls. They are re-imaged around the QM region, and the charges of
+those beyond the cutoff are zero. The number is set by the ``max_mm_atoms``
+option. By default, it is set from the number within the cutoff after the
+first call, with some headroom, and increased as needed.
 Link atoms and their virtual charges are appended
 to the QM and MM tensors, and their forces are mapped back onto the real atoms
 automatically. Passing ``cuda_graph=True`` captures the callback in a CUDA

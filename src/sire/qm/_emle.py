@@ -125,6 +125,7 @@ def emle(
     switch_width=0.2,
     gpu_resident=False,
     cuda_graph=False,
+    max_mm_atoms=None,
     interpolate="mm_ml",
     mechanical_embedding=False,
     map=None,
@@ -184,6 +185,11 @@ def emle(
         speed-up is largest when OpenMM shares PyTorch's CUDA context, i.e.
         with SIRE_SHARED_CUDA_CONTEXT=1 set before importing Sire.
 
+    max_mm_atoms : int, optional, default=None
+        The number of MM atoms nearest the QM region passed to the model when
+        'gpu_resident' is True, as for sire.qm.create_engine. If None, it is
+        set automatically, and it is increased as needed.
+
     interpolate : str, optional, default="mm_ml"
         How the QM energy is interpolated with lambda, as for
         sire.qm.create_engine. With "end_states", 'qm_atoms' must be in a
@@ -233,6 +239,9 @@ def emle(
 
     if not isinstance(cuda_graph, bool):
         raise TypeError("'cuda_graph' must be of type 'bool'")
+
+    if max_mm_atoms is not None and not gpu_resident:
+        raise ValueError("'max_mm_atoms' requires 'gpu_resident'")
 
     if interpolate not in ("mm_ml", "end_states"):
         raise ValueError("'interpolate' must be 'mm_ml' or 'end_states'")
@@ -382,6 +391,7 @@ def emle(
             switch_width=switch_width,
             gpu_resident=True,
             cuda_graph=cuda_graph,
+            max_mm_atoms=max_mm_atoms,
             interpolate=interpolate,
             map=user_map,
             _engine_class=EMLEEngine,
