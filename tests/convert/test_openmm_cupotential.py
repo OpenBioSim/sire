@@ -5,7 +5,7 @@ import pytest
 import sire as sr
 
 
-def _has_cupotential():
+def _has_cupotential_library():
     library = os.path.join(
         os.path.dirname(sr.__file__), "legacy", "Convert", "libSireOpenMMNvidia.so"
     )
@@ -14,6 +14,14 @@ def _has_cupotential():
 
     try:
         import nv_openmm_plugin  # noqa: F401
+    except Exception:
+        return False
+
+    return True
+
+
+def _has_cuda():
+    try:
         import openmm
 
         openmm.Platform.getPlatformByName("CUDA")
@@ -23,10 +31,11 @@ def _has_cupotential():
     return True
 
 
-has_cupotential = _has_cupotential()
+has_cupotential_library = _has_cupotential_library()
+has_cupotential = has_cupotential_library and _has_cuda()
 
 
-@pytest.mark.skipif(has_cupotential, reason="cuPotential is available")
+@pytest.mark.skipif(has_cupotential_library, reason="cuPotential support is available")
 def test_cupotential_unavailable(ala_mols):
     """Requesting cuPotential without it raises an error, and Sire works otherwise."""
     mols = ala_mols.clone()
