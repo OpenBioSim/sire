@@ -112,6 +112,7 @@ if (${SIRE_USE_OPENMM})
     # Define the sources in SireOpenMM
     set ( SIREOPENMM_SOURCES
 
+          cupotential.cpp
           deviceqm.cpp
           pyqm.cpp
           torchqm.cpp
@@ -205,6 +206,19 @@ if (${SIRE_USE_OPENMM})
         target_link_libraries(SireCudaContextShim ${CMAKE_DL_LIBS})
 
         install( TARGETS SireOpenMMCUDA SireCudaContextShim
+                 LIBRARY DESTINATION ${INSTALLDIR}
+               )
+    endif()
+
+    # The cuPotential support, loaded by _SireOpenMM only when cuPotential is used.
+    if (CUPOTENTIAL_INCLUDE_DIR AND CUPOTENTIAL_LIBRARY)
+        add_library(SireOpenMMNvidia SHARED cupotential_nvidia.cpp)
+        target_include_directories(SireOpenMMNvidia PRIVATE ${CUPOTENTIAL_INCLUDE_DIR})
+        target_link_libraries(SireOpenMMNvidia ${OpenMM_LIBRARIES} ${CUPOTENTIAL_LIBRARY})
+        set_target_properties(SireOpenMMNvidia PROPERTIES
+                              INSTALL_RPATH "$ORIGIN/../../../../../lib;${CUPOTENTIAL_LIBRARY_DIR}")
+
+        install( TARGETS SireOpenMMNvidia
                  LIBRARY DESTINATION ${INSTALLDIR}
                )
     endif()
