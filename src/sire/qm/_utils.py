@@ -81,7 +81,7 @@ def _zero_charge(mols, qm_atoms, map=None):
     return mols
 
 
-def _check_charge(mols, qm_atoms, map, redistribute_charge=False, tol=1e-2):
+def _check_charge(mols, qm_atoms, map, redistribute_charge=False, tol=1e-2, state=""):
     """
     Internal helper function to check that the QM region has integer charge.
 
@@ -104,6 +104,10 @@ def _check_charge(mols, qm_atoms, map, redistribute_charge=False, tol=1e-2):
     tol: float
         The tolerance for the charge check.
 
+    state: str
+        The suffix of the charge property, i.e. "0" or "1" for the end states
+        of a perturbable molecule.
+
     Returns
     -------
 
@@ -122,7 +126,7 @@ def _check_charge(mols, qm_atoms, map, redistribute_charge=False, tol=1e-2):
     from sire.units import e_charge as _e_charge
 
     # Get the charge property.
-    charge_prop = map["charge"].source()
+    charge_prop = map["charge" + state].source()
 
     # Work out the charge of the QM atoms.
     qm_charge = 0
@@ -178,8 +182,9 @@ def _check_charge(mols, qm_atoms, map, redistribute_charge=False, tol=1e-2):
                 mols.update(mol)
 
         else:
+            name = f"End state {state} charge" if state else "Charge"
             raise Exception(
-                f"Charge of the QM region ({qm_charge:.5f}) is not an integer!"
+                f"{name} of the QM region ({qm_charge:.5f}) is not an integer!"
             )
 
 
@@ -210,6 +215,89 @@ def _create_qm_mol_to_atoms(qm_atoms):
             qm_mol_to_atoms[mol_num].append(atom)
 
     return qm_mol_to_atoms
+
+
+def _get_connectivity(mol, map, state=""):
+    """
+    Return the connectivity of an end state of a molecule, which has one for
+    each end state if a bond is broken or made, or of the molecule otherwise.
+    """
+    if state:
+        props = [map["connectivity" + s] for s in ("0", "1")]
+        if all(mol.has_property(prop) for prop in props):
+            return mol.property(map["connectivity" + state])
+
+    return mol.property(map["connectivity"])
+
+
+def _get_coulomb_scales(mols, qm_atoms, map, state=""):
+    """
+    Internal helper function to get the Coulomb scale factors of the pairs of
+    QM and MM atoms in the same molecule that aren't one, e.g. excluded and
+    1-4 pairs, from the intrascale property of the given end state. Only the
+    MM atoms within three bonds of a QM atom are checked, since intrascale
+    is derived from the connectivity.
+
+    Parameters
+    ----------
+
+    mols: sire.system.System
+        The system containing the QM atoms.
+
+    qm_atoms: [sire.mol.Atom]
+        A list of QM atoms.
+
+    map: sire.legacy.Base.PropertyMap
+        The property map for the system.
+
+    state: str
+        The end state, e.g. "0" or "1", or "" for a molecule that isn't
+        perturbable.
+
+    Returns
+    -------
+
+    qm_idxs: [int]
+        The indices of the QM atoms in the system.
+
+    mm_idxs: [int]
+        The indices of the MM atoms in the system.
+
+    scales: [float]
+        The Coulomb scale factor of each pair.
+    """
+
+    from ..legacy import Mol as _Mol
+
+    qm_idxs, mm_idxs, scales = [], [], []
+
+    for atoms in _create_qm_mol_to_atoms(qm_atoms).values():
+        mol = atoms[0].molecule()
+        offset = mols.atoms().find(mol.atoms()[0])
+        intrascale = mol.property(map["intrascale" + state])
+        connectivity = _get_connectivity(mol, map, state)
+
+        qm = sorted(atom.index().value() for atom in atoms)
+        qm_set = set(qm)
+
+        for i in qm:
+            near, shell = {i}, {i}
+            for _ in range(3):
+                shell = {
+                    other.value()
+                    for idx in shell
+                    for other in connectivity.connections_to(_Mol.AtomIdx(idx))
+                } - near
+                near |= shell
+
+            for j in sorted(near - qm_set):
+                scale = intrascale.get(_Mol.AtomIdx(i), _Mol.AtomIdx(j)).coulomb()
+                if scale != 1.0:
+                    qm_idxs.append(offset + i)
+                    mm_idxs.append(offset + j)
+                    scales.append(scale)
+
+    return qm_idxs, mm_idxs, scales
 
 
 def _check_qm_atom_bonds(mol, atom, qm_idxs, map):
@@ -572,7 +660,75 @@ def _get_link_atoms(mols, qm_mol_to_atoms, map):
     return mm1_to_qm, mm1_to_mm2, bond_scale_factors, mm1_indices
 
 
-def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map):
+def _check_end_state_boundary(mol, qm_idxs, map):
+    """
+    Internal helper function to check that the atoms bonded across the boundary
+    of the QM region of a perturbable molecule are real, with the same element,
+    in both end states.
+
+    Parameters
+    ----------
+
+    mol: sire.mol.Molecule
+        The perturbable molecule.
+
+    qm_idxs: [int]
+        The indices of the QM atoms in the molecule.
+
+    map: sire.legacy.Base.PropertyMap
+        The property map for the molecule.
+    """
+
+    from ..legacy import Mol as _Mol
+
+    qm_idxs = set(qm_idxs)
+
+    # The bonds across the boundary in either end state.
+    boundary = set()
+    for state in ("0", "1"):
+        connectivity = _get_connectivity(mol, map, state)
+        for idx in qm_idxs:
+            for other in connectivity.connections_to(_Mol.AtomIdx(idx)):
+                if other.value() not in qm_idxs:
+                    boundary.add((idx, other.value()))
+
+    for idx, other in sorted(boundary):
+        for i in (idx, other):
+            atom = mol.atoms()[i]
+            elem0 = atom.property(map["element0"])
+            elem1 = atom.property(map["element1"])
+            if elem0 != elem1 or elem0.num_protons() == 0:
+                raise ValueError(
+                    f"Atom {i} of the perturbable molecule is bonded across "
+                    "the boundary of the QM region, so it must be real, with "
+                    "the same element, in both end states. Move the boundary "
+                    "so that it doesn't cut a bond to an atom that is a ghost "
+                    "or changes element."
+                )
+
+    # The MM2 atoms, which take the charge of the MM1 atoms, must be real.
+    mm1_idxs = {other for _, other in boundary}
+    for state in ("0", "1"):
+        connectivity = _get_connectivity(mol, map, state)
+        for mm1 in sorted(mm1_idxs):
+            for mm2 in connectivity.connections_to(_Mol.AtomIdx(mm1)):
+                mm2 = mm2.value()
+                if mm2 in qm_idxs:
+                    continue
+                atom = mol.atoms()[mm2]
+                if any(
+                    atom.property(map["element" + s]).num_protons() == 0
+                    for s in ("0", "1")
+                ):
+                    raise ValueError(
+                        f"Atom {mm2} of the perturbable molecule is bonded to atom "
+                        f"{mm1}, which is bonded across the boundary of the QM "
+                        "region, so it must be real in both end states. Move the "
+                        "boundary away from the ghost atoms."
+                    )
+
+
+def _create_merged_mols(qm_mol_to_atoms, map):
     """
     Internal helper function to create a merged molecule from the QM molecule.
 
@@ -582,12 +738,6 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
     qm_mol_to_atoms: {sire.legacy.Mol.MolNum: [sire.legacy.Mol.AtomIdx]}
         A dictionary with molecule numbers as keys and a list of QM atoms as
         values.
-
-    mm1_indices: [[sire.legacy.Mol.AtomIdx]]
-        A list of lists of MM1 atom indices.
-
-    mechanical_embedding: bool
-        Whether mechanical embedding is being used.
 
     map: sire.legacy.Base.PropertyMap
         The property map for the system.
@@ -599,7 +749,6 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
         A list of merged molecules.
     """
 
-    from ..legacy import Mol as _Mol
     from ..legacy import MM as _MM
     from ..morph import link_to_reference as _link_to_reference
 
@@ -607,7 +756,7 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
     qm_mols = []
 
     # Loop over all molecules containing QM atoms.
-    for (mol_num, qm_atoms), mm1_idxs in zip(qm_mol_to_atoms.items(), mm1_indices):
+    for qm_atoms in qm_mol_to_atoms.values():
         # Get the molecule.
         qm_mol = qm_atoms[0].molecule()
 
@@ -620,7 +769,6 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
         angle_prop = map["angle"]
         dihedral_prop = map["dihedral"]
         improper_prop = map["improper"]
-        charge_prop = map["charge"]
         connectivity_prop = map["connectivity"]
         intrascale_prop = map["intrascale"]
 
@@ -634,8 +782,8 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
             # For all bonded properties we copy the MM terms to the lambda = 0
             # (MM) end state, create a null set of terms for the lambda = 1 (QM)
             # end state for any terms that only involve QM atoms,  then remove
-            # the existing property. Charges also zeroed for the MM end state.
-            # All other properties remain the same in both states.
+            # the existing property. All other properties, including the
+            # charges, remain the same in both states.
 
             # Bonds.
             if prop == bond_prop:
@@ -732,24 +880,6 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
                 edit_mol = edit_mol.set_property(prop + "1", impropers).molecule()
                 edit_mol = edit_mol.remove_property(prop).molecule()
 
-            # Charge.
-            elif not mechanical_embedding and prop == charge_prop:
-                edit_mol = edit_mol.set_property(
-                    prop + "0", qm_mol.property(prop)
-                ).molecule()
-
-                charges = _Mol.AtomCharges(info)
-
-                # Set the charge for all non-QM and non-MM1 atoms to the MM value.
-                for atom in qm_mol.atoms():
-                    idx = info.atom_idx(atom.index())
-                    if idx not in qm_idxs and idx not in mm1_idxs:
-                        idx = info.cg_atom_idx(idx)
-                        charges.set(idx, atom.property(prop))
-
-                edit_mol = edit_mol.set_property(prop + "1", charges).molecule()
-                edit_mol = edit_mol.remove_property(prop).molecule()
-
             # Connectivity.
             elif prop == connectivity_prop:
                 pass
@@ -802,23 +932,27 @@ def _create_merged_mols(qm_mol_to_atoms, mm1_indices, mechanical_embedding, map)
     return qm_mols
 
 
-def _create_end_state_mol(mol, map):
+def _create_end_state_mol(mol, qm_idxs, map):
     """
     Internal helper function to remove the MM intramolecular terms that an ML
     model replaces in each end state of a perturbable molecule.
 
-    In each end state, the angle and torsion terms between atoms that are all
-    real in that state are removed, as are the non-bonded interactions between
-    them. Terms that involve a ghost atom are kept, since they hold the ghost
-    atoms in place. The bond terms are kept, so that they can be constrained,
-    and the OpenMM conversion gives those between real atoms no energy when the
-    QM engine interpolates between end states.
+    In each end state, the angle and torsion terms between QM atoms that are
+    all real in that state are removed, as are the non-bonded interactions
+    between them. Terms that involve a ghost atom are kept, since they hold the
+    ghost atoms in place, as are terms that involve an MM atom. The bond terms
+    are kept, so that they can be constrained, and the OpenMM conversion gives
+    those between real QM atoms no energy when the QM engine interpolates
+    between end states.
 
     Parameters
     ----------
 
     mol: sire.mol.Molecule
         The perturbable molecule.
+
+    qm_idxs: [int]
+        The indices of the QM atoms in the molecule.
 
     map: sire.legacy.Base.PropertyMap
         The property map for the system.
@@ -836,11 +970,13 @@ def _create_end_state_mol(mol, map):
     info = mol.info()
     edit_mol = mol.edit()
 
+    qm_idxs = set(qm_idxs)
+
     for state in ("0", "1"):
         # A ghost atom has the dummy element in the end state.
-        is_real = [
-            atom.property(map["element" + state]).num_protons() > 0
-            for atom in mol.atoms()
+        is_real_qm = [
+            i in qm_idxs and atom.property(map["element" + state]).num_protons() > 0
+            for i, atom in enumerate(mol.atoms())
         ]
 
         for prop, num_atoms in (
@@ -862,7 +998,7 @@ def _create_end_state_mol(mol, map):
                     for i in range(num_atoms)
                 ]
 
-                if not all(is_real[atom.value()] for atom in atoms):
+                if not all(is_real_qm[atom.value()] for atom in atoms):
                     kept.set(*atoms, potential.function())
 
             edit_mol = edit_mol.set_property(name.source(), kept).molecule()
@@ -870,7 +1006,7 @@ def _create_end_state_mol(mol, map):
         name = map["intrascale" + state]
         intrascale = mol.property(name)
 
-        real_idxs = [_Mol.AtomIdx(i) for i, real in enumerate(is_real) if real]
+        real_idxs = [_Mol.AtomIdx(i) for i, real in enumerate(is_real_qm) if real]
 
         for idx0 in real_idxs:
             for idx1 in real_idxs:
@@ -885,7 +1021,6 @@ def _add_embedding_stages(
     schedule,
     off_stage="embedding_off",
     on_stage="embedding_on",
-    scale_charges=True,
 ):
     """
     Sandwich the stages of a lambda schedule between stages that switch the
@@ -893,9 +1028,8 @@ def _add_embedding_stages(
     existing stages use mechanical embedding. The schedule is updated in place.
 
     The prepended stage scales the 'embed' lever of the 'qmff' force from one
-    to zero while the charges grow from zero to their initial values, so lambda
-    = 0 is the reference state with electrostatic embedding. The appended stage
-    does the reverse for the perturbed state, so lambda = 1 is the perturbed
+    to zero, so lambda = 0 is the reference state with electrostatic embedding.
+    The appended stage does the reverse for the perturbed state, so lambda = 1 is the perturbed
     state with electrostatic embedding. The 'embed' lever is zero in the
     existing stages, and all other levers are held at their initial and final
     values in the prepended and appended stages. Each of the two stages takes
@@ -913,12 +1047,6 @@ def _add_embedding_stages(
 
     on_stage : str, optional, default="embedding_on"
         The name of the appended stage.
-
-    scale_charges : bool, optional, default=True
-        Whether to scale the charges in the prepended and appended stages.
-        This should be False for the schedule of any perturbable molecule
-        that isn't the QM molecule, so that its charges are held at their
-        initial and final values.
     """
 
     for stage in schedule.get_stages():
@@ -935,52 +1063,6 @@ def _add_embedding_stages(
         stage=off_stage, force="qmff", lever="embed", equation=1 - lam
     )
     schedule.set_equation(stage=on_stage, force="qmff", lever="embed", equation=lam)
-
-    if scale_charges:
-        schedule.set_equation(
-            stage=off_stage, lever="charge", equation=lam * schedule.initial()
-        )
-        schedule.set_equation(
-            stage=on_stage, lever="charge", equation=(1 - lam) * schedule.final()
-        )
-
-
-def _residue_groups(mols):
-    """
-    Return the group of each atom in the system, which is its residue, so that
-    MM residues are included or excluded by the cutoff, and switched, as a whole.
-    """
-    groups = [-1] * mols.num_atoms()
-    group = 0
-    offset = 0
-    for mol in mols.molecules():
-        num_atoms = mol.num_atoms()
-        try:
-            residues = mol.residues()
-        except Exception:
-            residues = []
-
-        # Avoid looping over the atoms of single-residue molecules, e.g. water.
-        if len(residues) == 0 or (
-            len(residues) == 1 and residues[0].num_atoms() == num_atoms
-        ):
-            groups[offset : offset + num_atoms] = [group] * num_atoms
-            group += 1
-        else:
-            for residue in residues:
-                for atom in residue.atoms():
-                    groups[offset + atom.index().value()] = group
-                group += 1
-
-            # Atoms that aren't in a residue form their own groups.
-            for i in range(offset, offset + num_atoms):
-                if groups[i] < 0:
-                    groups[i] = group
-                    group += 1
-
-        offset += num_atoms
-
-    return groups
 
 
 def _configure_engine(engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_lengths, map):
@@ -1041,10 +1123,7 @@ def _configure_engine(engine, mols, qm_atoms, mm1_to_qm, mm1_to_mm2, bond_length
     except:
         raise Exception("Unable to set atomic charges for the system.")
 
-    try:
-        engine.set_groups(_residue_groups(mols))
-    except:
-        raise Exception("Unable to set the atom groups for the system.")
+    engine.set_coulomb_scales(*_get_coulomb_scales(mols, qm_atoms, map))
 
     # Set the link atom information.
     try:

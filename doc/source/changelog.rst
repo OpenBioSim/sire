@@ -17,13 +17,6 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 
 * Please add an item to this CHANGELOG for any new features or bug fixes when creating a PR.
 
-* Apply the QM/MM cutoff and charge switching by MM residue, using the distance from
-  each residue's centroid to the nearest QM atom, rather than by atom. Switching each
-  atom by its own distance gave neutral molecules at the cutoff a net charge, so that
-  water molecules were rotated by the switching forces, particularly for charged QM
-  regions. The GPU-resident engine passes the residues to ``emle.models.preprocess``
-  when supported by emle-engine.
-
 * Run each ``Dynamics.run()`` block through to the next frame or energy save rather than
   in fixed blocks of 50 steps, which cost a force evaluation and a GPU sync each. The 50
   step blocks are kept when a progress bar is shown, since they only exist to update it.
@@ -160,7 +153,8 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   infinite or NaN now raises an error saying so, rather than an unrelated error about the
   number of positions.
 
-* Never constrain a bond that is broken or formed by a perturbation, since its atoms are
+* Never constrain a bond that is broken or formed by a perturbation, i.e. one that is in
+  only one of the ``connectivity0`` and ``connectivity1`` properties, since its atoms are
   unbonded at one end state. It was constrained if either atom was light at either end
   state, which blew up some ring-breaking simulations.
 
@@ -319,6 +313,47 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   has no bond between that element and hydrogen. It was previously scaled from a
   C-H bond by the ratio of LJ sigma values, giving an S-H bond of 1.14 Å rather
   than 1.34 Å. Typical X-H bond lengths are now used instead.
+
+* Fixed the Python name of ``getMM2Atoms``, which was ``get_m_m2_atoms`` rather than
+  ``get_mm2_atoms``.
+
+* The QM region of an ``interpolate="end_states"`` engine can now be part of a
+  perturbable molecule, e.g. a mutated residue in a protein, with link atoms for each end
+  state. The atoms bonded across the boundary must be real, with the same element, in
+  both end states, and ``redistribute_charge`` redistributes the charge of each end
+  state.
+
+* QM/MM electrostatic embedding is now subtractive. The QM atoms keep their MM charges,
+  so ``OpenMM`` calculates their electrostatic interactions with the MM atoms at all
+  ranges, and the Coulomb interactions between them and the switched MM charges passed
+  to the callback are subtracted, with excluded and scaled pairs as in the MM force.
+  The embedding energy only replaces short-range interactions, so truncating it at the
+  cutoff no longer causes artefacts for charged QM regions. MM atoms are selected and
+  switched individually rather than by residue. GPU-resident callbacks are passed all
+  MM atoms, re-imaged about the QM region, with switched charges that are zero beyond
+  the cutoff, and may return the gradient with respect to the MM charges. The ``embed``
+  lever of an ``interpolate="end_states"`` engine now scales the embedding energy less
+  the Coulomb energy it replaces, rather than the MM charges of the QM atoms, and the
+  ``scale_charges`` option of ``sire.qm.add_embedding_stages`` is removed.
+
+* With a reaction field, the electrostatic interactions subtracted for QM/MM
+  electrostatic embedding now include the reaction field of the MM force, so that the
+  embedding energy replaces them exactly.
+
+* Fixed ``get_link_atoms`` of the QM engines and forces, whose return type had no
+  Python converter.
+
+* ``sire.qm.emle`` warns if the ``qm_charge`` of an EMLE calculator or model doesn't
+  match the total MM charge of the QM region.
+
+* ``sire.qm.emle`` raises an error for an ``EMLECalculator`` created with
+  ``lambda_interpolate``, whose MM energy doesn't match the interactions that Sire
+  replaces. Use the ``lambda_value`` or ``lambda_interpolate`` options of ``dynamics``
+  instead.
+
+* Fixed a segmentation fault when Python exits after a ``PyQMForce`` has been serialised.
+  The Python callbacks of serialised forces are now released at exit, and each callback is
+  registered once rather than every time it is serialised.
 
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------

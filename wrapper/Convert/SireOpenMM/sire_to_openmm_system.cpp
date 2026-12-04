@@ -1559,6 +1559,15 @@ OpenMMMetaData SireOpenMM::sire_to_openmm_system(OpenMM::System &system,
                                                  "that are added as extra particles."),
                                              CODELOC);
         }
+
+        const auto nbmethod = cljff->getNonbondedMethod();
+
+        if (nbmethod == OpenMM::NonbondedForce::CutoffPeriodic or
+            nbmethod == OpenMM::NonbondedForce::CutoffNonPeriodic)
+        {
+            qmff->setReactionField(cljff->getCutoffDistance(),
+                                   cljff->getReactionFieldDielectric());
+        }
     }
 
     // end of stage 2 - we now have the base forces

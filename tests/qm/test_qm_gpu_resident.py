@@ -1,4 +1,3 @@
-import inspect
 import os
 
 import numpy as np
@@ -45,32 +44,18 @@ def _pair_energy(xyz_qm):
     return 0.01 * ((xyz_qm[i] - xyz_qm[j]) ** 2).sum()
 
 
-def _coulomb_energy(xyz_qm, xyz_mm, charges_mm, cell, mm_groups=None):
+def _coulomb_energy(xyz_qm, xyz_mm, charges_mm, cell):
     """
-    Unit QM charges interacting with MM charges whose group centroid is within
-    the cutoff of the nearest QM atom, including link atoms, with the MM atoms
-    re-imaged about the QM centre, as on the host.
+    Unit QM charges interacting with MM charges within the cutoff of the nearest
+    QM atom, including link atoms, with the MM atoms re-imaged about the QM
+    centre, as on the host.
     """
     xyz_qm = xyz_qm[0] + _min_image(xyz_qm - xyz_qm[0], cell)
     centre = xyz_qm.mean(dim=0)
     xyz_mm = centre + _min_image(xyz_mm - centre, cell)
-    points = xyz_mm
-    if mm_groups is not None:
-        # Make each group whole about its first atom before taking its centroid.
-        first = torch.full_like(mm_groups, len(mm_groups)).scatter_reduce(
-            0, mm_groups, torch.arange(len(mm_groups), device=mm_groups.device), "amin"
-        )
-        reference = xyz_mm[first[mm_groups]]
-        whole = reference + _min_image(xyz_mm - reference, cell)
-        index = mm_groups.unsqueeze(-1).expand_as(xyz_mm)
-        sums = torch.zeros_like(xyz_mm).scatter_add(0, index, whole)
-        counts = torch.zeros_like(xyz_mm[:, 0]).scatter_add(
-            0, mm_groups, torch.ones_like(xyz_mm[:, 0])
-        )
-        points = (sums / counts.clamp(min=1.0).unsqueeze(-1)).gather(0, index)
     r_min = (
         torch.linalg.norm(
-            _min_image(points.unsqueeze(0) - xyz_qm.unsqueeze(1), cell), dim=2
+            _min_image(xyz_mm.unsqueeze(0) - xyz_qm.unsqueeze(1), cell), dim=2
         )
         .min(dim=0)
         .values
@@ -86,14 +71,12 @@ def _forces(energy, tensors):
 
 
 def _gpu_callback(electrostatic):
-    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell, mm_groups=None):
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
         xyz_qm = xyz_qm.detach().requires_grad_(True)
         xyz_mm = xyz_mm.detach().requires_grad_(True)
         energy = _pair_energy(xyz_qm)
         if electrostatic:
-            energy = energy + _coulomb_energy(
-                xyz_qm, xyz_mm, charges_mm, cell, mm_groups
-            )
+            energy = energy + _coulomb_energy(xyz_qm, xyz_mm, charges_mm, cell)
         f_qm, f_mm = (
             _forces(energy, [xyz_qm, xyz_mm])
             if electrostatic
@@ -132,7 +115,9 @@ def _host_callback(electrostatic):
     return callback
 
 
-def _energy_and_forces(mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=False):
+def _energy_and_forces(
+    mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=False, cutoff_type="pme"
+):
     callback = (
         _gpu_callback(electrostatic) if gpu_resident else _host_callback(electrostatic)
     )
@@ -152,7 +137,7 @@ def _energy_and_forces(mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=F
         timestep="1 fs",
         constraint="none",
         qm_engine=engine,
-        cutoff_type="pme",
+        cutoff_type=cutoff_type,
         cutoff="9 A",
         platform="cuda",
         precision="mixed",
@@ -174,9 +159,9 @@ def _energy_and_forces(mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=F
     )
 
 
-def _compare(mols, qm_atoms, electrostatic, cuda_graph=False):
+def _compare(mols, qm_atoms, electrostatic, cuda_graph=False, cutoff_type="pme"):
     e_host, f_host = _energy_and_forces(
-        mols, qm_atoms, electrostatic, gpu_resident=False
+        mols, qm_atoms, electrostatic, gpu_resident=False, cutoff_type=cutoff_type
     )
     e_dev, f_dev = _energy_and_forces(
         mols,
@@ -184,6 +169,7 @@ def _compare(mols, qm_atoms, electrostatic, cuda_graph=False):
         electrostatic,
         gpu_resident=True,
         cuda_graph=cuda_graph,
+        cutoff_type=cutoff_type,
     )
 
     assert e_dev == pytest.approx(e_host, abs=1e-3)
@@ -198,9 +184,15 @@ def test_gpu_resident_matches_host(ala_mols, electrostatic, cuda_graph):
     _compare(mols, mols[0], electrostatic, cuda_graph)
 
 
-@pytest.mark.parametrize("electrostatic", [False, True])
-def test_gpu_resident_link_atoms(electrostatic):
-    """Link atoms and the charge-shift scheme match the host callback."""
+@pytest.mark.parametrize(
+    "electrostatic, cutoff_type", [(False, "pme"), (True, "pme"), (True, "rf")]
+)
+def test_gpu_resident_link_atoms(electrostatic, cutoff_type):
+    """
+    Link atoms and the charge-shift scheme match the host callback, including
+    the excluded and scaled pairs and the reaction field of the subtracted
+    Coulomb energy.
+    """
     mols = sr.load_test_files("sulfur_link_atom.prm7", "sulfur_link_atom.rst7")
 
     # The residues around the QM region, which contain all of the link atoms,
@@ -215,7 +207,7 @@ def test_gpu_resident_link_atoms(electrostatic):
     system.set_space(mols.space())
 
     qm_atoms = system[0]["atomnum 3933:3936,2075:2081,589:617,621:625"].atoms()
-    _compare(system, qm_atoms, electrostatic)
+    _compare(system, qm_atoms, electrostatic, cutoff_type=cutoff_type)
 
 
 def test_gpu_resident_requires_flag_types(ala_mols):
@@ -305,32 +297,6 @@ def test_gpu_resident_non_periodic(ala_mols):
     assert all(cell is None for cell in cells)
 
 
-def test_gpu_resident_mm_groups(ala_mols):
-    """A callback accepting 'mm_groups' is passed the residue of each MM atom."""
-    recorded = []
-    gpu_callback = _gpu_callback(True)
-
-    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell, mm_groups=None):
-        recorded.append(mm_groups.cpu().numpy())
-        return gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
-
-    mols = ala_mols.clone()
-
-    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, gpu_resident=True)
-
-    d = qm_mols.dynamics(
-        timestep="1 fs", constraint="none", qm_engine=engine, platform="cuda"
-    )
-    d.context().getState(getEnergy=True)
-
-    groups = recorded[-1]
-    sizes = [mols[i].num_atoms() for i in range(1, mols.num_molecules())]
-    assert len(groups) == sum(sizes)
-
-    expected = np.repeat(np.arange(len(sizes)), sizes)
-    assert np.array_equal(groups, expected)
-
-
 @pytest.mark.parametrize("is_end_states, scale", [(False, 0.5), (True, 1.0)])
 def test_gpu_resident_end_states_scale(ala_mols, is_end_states, scale):
     """The callback energy isn't scaled by lambda for an end-states engine."""
@@ -377,13 +343,23 @@ def _end_state_energy(numbers, xyz):
 
 
 def _end_states_dynamics(
-    mols, callback, lam, cuda_graph=False, electrostatic=False, schedule=None
+    mols,
+    callback,
+    lam,
+    cuda_graph=False,
+    electrostatic=False,
+    schedule=None,
+    qm_atoms=None,
+    switch_width=0.2,
 ):
     qm_mols, engine = sr.qm.create_engine(
         mols,
-        mols[0],
+        mols[0] if qm_atoms is None else mols[0][qm_atoms],
         callback,
+        cutoff=f"{CUTOFF} A",
+        switch_width=switch_width,
         mechanical_embedding=not electrostatic,
+        redistribute_charge=qm_atoms is not None,
         gpu_resident=True,
         cuda_graph=cuda_graph,
         interpolate="end_states",
@@ -509,6 +485,7 @@ def test_gpu_resident_end_states_electrostatic(merged_ethane_methanol, lam, embe
         lam,
         electrostatic=True,
         schedule=schedule,
+        switch_width=0.0,
     )
     qm_mols, d1 = _end_states_dynamics(
         merged_ethane_methanol.clone(),
@@ -516,6 +493,7 @@ def test_gpu_resident_end_states_electrostatic(merged_ethane_methanol, lam, embe
         lam,
         electrostatic=True,
         schedule=schedule,
+        switch_width=0.0,
     )
 
     nrg0, forces0, xyz = _state(d0)
@@ -583,6 +561,372 @@ def test_gpu_resident_end_states_electrostatic_reuse(merged_ethane_methanol):
     _check_reuse(d, calls)
 
 
+def _check_embedding_stage_charges(qm_mols, d):
+    """
+    The MM charges of the real atoms of the perturbed molecule, and of the
+    other atoms, aren't changed by the embedding stages.
+    """
+    import openmm
+
+    cljff = [
+        f
+        for f in d.context().getSystem().getForces()
+        if isinstance(f, openmm.NonbondedForce)
+    ][0]
+
+    mol = qm_mols[0]
+    n = mol.num_atoms()
+
+    # Ghost atoms' charges are in the ghost forces.
+    real = [
+        i
+        for i, atom in enumerate(mol.atoms())
+        if all(atom.property(f"element{s}").num_protons() > 0 for s in "01")
+    ]
+    q0 = [mol.atoms()[i].property("charge0").value() for i in real]
+    q1 = [mol.atoms()[i].property("charge1").value() for i in real]
+    q_mm = [atom.charge().value() for atom in qm_mols.atoms()][n:]
+
+    def charges(idxs):
+        return [
+            cljff.getParticleParameters(i)[0].value_in_unit(
+                openmm.unit.elementary_charge
+            )
+            for i in idxs
+        ]
+
+    for lam, expected in ((0.0, q0), (1 / 6, q0), (1 / 3, q0), (2 / 3, q1), (1.0, q1)):
+        d.set_lambda(lam)
+        assert charges(real) == pytest.approx(expected, abs=1e-6)
+        assert charges(range(n, qm_mols.num_atoms())) == pytest.approx(q_mm, abs=1e-6)
+
+
+def test_gpu_resident_end_states_embedding_charges(merged_ethane_methanol):
+    """The embedding stages don't change the MM charges."""
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    sr.qm.add_embedding_stages(schedule)
+
+    qm_mols, d = _end_states_dynamics(
+        merged_ethane_methanol.clone(),
+        _end_state_electrostatic,
+        0.0,
+        electrostatic=True,
+        schedule=schedule,
+    )
+
+    _check_embedding_stage_charges(qm_mols, d)
+
+
+def _qm_coulomb_callback(qm_charges):
+    """
+    End-state embedding energies equal to the Coulomb energy between the MM
+    charges of the real QM atoms of each state and the MM charges passed.
+    """
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        # The isolated atoms have no embedding.
+        if xyz_mm.shape[-2] == 0:
+            return torch.zeros((2, 2), dtype=xyz_qm.dtype, device=xyz_qm.device)
+        q_qm = torch.where(numbers > 0, qm_charges.to(xyz_qm), 0.0)
+        r = torch.linalg.norm(xyz_mm.unsqueeze(-3) - xyz_qm.unsqueeze(-2), dim=-1)
+        coulomb = COULOMB * (q_qm.unsqueeze(-1) * charges_mm.unsqueeze(-2) / r).sum(
+            dim=(-2, -1)
+        )
+        return torch.stack((0.0 * xyz_qm.sum(dim=(-2, -1)), coulomb))
+
+    return callback
+
+
+@pytest.mark.parametrize("lam", [0.0, 0.5, 1.0])
+def test_gpu_resident_end_states_subtracts_coulomb(merged_ethane_methanol, lam):
+    """
+    An embedding equal to the Coulomb energy of the MM charges of the QM atoms
+    with the switched MM charges replaces exactly the interactions that are
+    subtracted, so the energy and forces match mechanical embedding.
+    """
+    mol = merged_ethane_methanol[0]
+    qm_charges = torch.tensor(
+        [
+            [atom.property(f"charge{state}").value() for atom in mol.atoms()]
+            for state in ("0", "1")
+        ],
+        device="cuda",
+    )
+
+    def no_qm(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return 0.0 * xyz_qm.sum(dim=(-2, -1))
+
+    _, d0 = _end_states_dynamics(merged_ethane_methanol.clone(), no_qm, lam)
+    _, d1 = _end_states_dynamics(
+        merged_ethane_methanol.clone(),
+        _qm_coulomb_callback(qm_charges),
+        lam,
+        electrostatic=True,
+        schedule=_embed_schedule(1.0),
+    )
+
+    nrg0, forces0, _ = _state(d0)
+    nrg1, forces1, _ = _state(d1)
+
+    assert nrg1 == pytest.approx(nrg0, abs=1e-2)
+    assert np.abs(forces1 - forces0).max() < 1e-2
+
+
+def _reaction_field(d):
+    """The reaction field (k, c, cutoff) of the MM force, in Angstrom, or None."""
+    import openmm
+
+    cljff = next(
+        f
+        for f in d.context().getSystem().getForces()
+        if isinstance(f, openmm.NonbondedForce)
+    )
+    if cljff.getNonbondedMethod() not in (
+        openmm.NonbondedForce.CutoffPeriodic,
+        openmm.NonbondedForce.CutoffNonPeriodic,
+    ):
+        return None
+
+    rc = 10.0 * cljff.getCutoffDistance().value_in_unit(openmm.unit.nanometer)
+    eps = cljff.getReactionFieldDielectric()
+    return (
+        (eps - 1.0) / ((2.0 * eps + 1.0) * rc**3),
+        3.0 * eps / ((2.0 * eps + 1.0) * rc),
+        rc,
+    )
+
+
+@pytest.mark.parametrize("cutoff_type", ["pme", "rf"])
+def test_gpu_resident_subtracts_coulomb(ala_mols, cutoff_type):
+    """
+    An embedding equal to the electrostatic energy of the MM charges of the QM
+    atoms with the switched MM charges, as calculated by the MM force, and
+    returning dE/dq, replaces exactly the interactions that are subtracted, so
+    the energy and forces match mechanical embedding.
+    """
+    mols = ala_mols.clone()
+    qm_charges = torch.tensor(
+        [atom.charge().value() for atom in mols[0].atoms()], device="cuda"
+    )
+    reaction_field = [None]
+
+    def embedding(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        xyz_qm = xyz_qm.detach().requires_grad_(True)
+        xyz_mm = xyz_mm.detach().requires_grad_(True)
+        q_qm = qm_charges.to(xyz_qm)
+        r = torch.linalg.norm(xyz_mm.unsqueeze(0) - xyz_qm.unsqueeze(1), dim=2)
+        g = 1.0 / r
+        if reaction_field[0] is not None:
+            k, c, rc = reaction_field[0]
+            g = torch.where(r < rc, g + k * r**2 - c, 0.0)
+        phi = COULOMB * (q_qm.unsqueeze(1) * g).sum(dim=0)
+        energy = (phi * charges_mm).sum()
+        f_qm, f_mm = _forces(energy, [xyz_qm, xyz_mm])
+        return energy.detach(), f_qm, f_mm, phi.detach()
+
+    def zero(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return (
+            0.0 * xyz_qm.sum(),
+            torch.zeros_like(xyz_qm),
+            torch.zeros_like(xyz_mm),
+        )
+
+    results = []
+    for callback, mechanical in ((embedding, False), (zero, True)):
+        qm_mols, engine = sr.qm.create_engine(
+            mols,
+            mols[0],
+            callback,
+            cutoff=f"{CUTOFF} A",
+            switch_width=0.2,
+            mechanical_embedding=mechanical,
+            gpu_resident=True,
+        )
+        d = qm_mols.dynamics(
+            timestep="1 fs",
+            constraint="none",
+            qm_engine=engine,
+            cutoff_type=cutoff_type,
+            cutoff="9 A",
+            platform="cuda",
+            precision="mixed",
+        )
+        reaction_field[0] = _reaction_field(d)
+        assert (reaction_field[0] is None) == (cutoff_type == "pme")
+        results.append(_state(d))
+
+    (nrg, forces, _), (nrg_mech, forces_mech, _) = results
+
+    assert nrg == pytest.approx(nrg_mech, abs=1e-2)
+    assert np.abs(forces - forces_mech).max() < 1e-2
+
+
+# The guanidine group of the merged zan/ose ligand, which is bonded to the rest
+# of the molecule through N2 (QM1) and C4 (MM1).
+_GUANIDINE = "atomidx 11:20 or atomidx 43"
+_QM1, _MM1 = 11, 10
+
+
+def _guanidine_link_scales(qm_mols):
+    """The QM-MM1 bond scale factor of the link atom in each end state."""
+    from sire.base import create_map
+    from sire.qm._utils import _create_qm_mol_to_atoms, _get_link_atoms
+
+    scales = []
+    for link in (sr.morph.link_to_reference, sr.morph.link_to_perturbed):
+        mols = qm_mols.clone()
+        mols.update(link(mols[0]))
+        qm_mol_to_atoms = _create_qm_mol_to_atoms(mols[0][_GUANIDINE].atoms())
+        scales.append(_get_link_atoms(mols, qm_mol_to_atoms, create_map({}))[2][_MM1])
+
+    return scales
+
+
+@pytest.mark.parametrize("lam", [0.0, 0.3, 1.0])
+def test_gpu_resident_end_states_link_atoms(merged_zan_ose, lam):
+    """
+    The energy and forces interpolate between the ML energies of the end
+    states of part of a molecule, with the link atom of each end state.
+    """
+    k = [0.0]
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        return k[0] * _end_state_energy(numbers, xyz_qm)
+
+    qm_mols, d = _end_states_dynamics(
+        merged_zan_ose.clone(), callback, lam, qm_atoms=_GUANIDINE
+    )
+
+    nrg0, forces0, xyz = _state(d)
+    k[0] = 1.0
+    nrg1, forces1, _ = _state(d)
+
+    mol = qm_mols[0]
+    qm = [atom.index().value() for atom in mol[_GUANIDINE].atoms()]
+
+    numbers = torch.tensor(
+        [
+            [mol.atoms()[i].property(f"element{state}").num_protons() for i in qm] + [1]
+            for state in ("0", "1")
+        ]
+    )
+
+    xyz = torch.tensor(xyz, dtype=torch.float64).requires_grad_(True)
+    qm1, mm1 = xyz[_QM1], xyz[_MM1]
+    xyz_qm = torch.stack(
+        [
+            torch.cat([xyz[qm], (qm1 + scale * (mm1 - qm1)).unsqueeze(0)])
+            for scale in _guanidine_link_scales(qm_mols)
+        ]
+    )
+    energies = _end_state_energy(numbers, xyz_qm)
+    expected = (1.0 - lam) * energies[0] + lam * energies[1]
+    (grad,) = torch.autograd.grad(expected, [xyz])
+
+    assert nrg1 - nrg0 == pytest.approx(expected.item(), abs=1e-3)
+    assert np.abs((forces1 - forces0) + 10.0 * grad.numpy()).max() < 1e-2
+
+
+def test_gpu_resident_end_states_link_atoms_charge_shift(merged_zan_ose):
+    """
+    With electrostatic embedding, the charge of the MM atom bonded to the QM
+    region is moved to the MM atoms bonded to it in each end state, with a
+    pair of virtual point charges either side of each of them. The charges of
+    the other MM atoms beyond the cutoff are zero.
+    """
+    from openmm import unit
+
+    recorded = []
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        if charges_mm.shape[-1] > 0:
+            recorded.append(charges_mm.detach().cpu().numpy())
+        return _end_state_electrostatic(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    qm_mols, d = _end_states_dynamics(
+        merged_zan_ose.clone(),
+        callback,
+        0.5,
+        electrostatic=True,
+        schedule=_embed_schedule(1.0),
+        qm_atoms=_GUANIDINE,
+        switch_width=0.0,
+    )
+    omm_state = d.context().getState(getEnergy=True, getPositions=True)
+    xyz = torch.tensor(
+        np.asarray(omm_state.getPositions(asNumpy=True).value_in_unit(unit.angstrom)),
+        dtype=torch.float64,
+    )
+    cell = torch.tensor(
+        np.asarray(
+            omm_state.getPeriodicBoxVectors(asNumpy=True).value_in_unit(unit.angstrom)
+        ),
+        dtype=torch.float64,
+    )
+
+    mol = qm_mols[0]
+    qm = [atom.index().value() for atom in mol[_GUANIDINE].atoms()]
+    mm = [i for i in range(len(xyz)) if i not in qm]
+    mm2 = [8, 20, 21]
+
+    expected = []
+    for state, scale in zip(("0", "1"), _guanidine_link_scales(qm_mols)):
+        real = [
+            i for i in qm if mol.atoms()[i].property(f"element{state}").num_protons()
+        ]
+        qm1 = xyz[_QM1]
+        link = qm1 + scale * _min_image(xyz[_MM1] - qm1, cell)
+        xyz_qm = torch.cat([qm1 + _min_image(xyz[real] - qm1, cell), link[None]])
+        r_min = (
+            torch.linalg.norm(
+                _min_image(xyz[mm].unsqueeze(0) - xyz_qm.unsqueeze(1), cell), dim=2
+            )
+            .min(dim=0)
+            .values
+        )
+        assert (r_min > CUTOFF).any()
+
+        charges = [atom.property(f"charge{state}").value() for atom in mol.atoms()] + [
+            atom.charge().value() for atom in qm_mols.atoms()
+        ][mol.num_atoms() :]
+        frac = charges[_MM1] / len(mm2)
+        for i in mm2:
+            charges[i] += frac
+        charges[_MM1] = 0.0
+        expected.append(
+            [
+                charges[i] if (i in mm2 or i == _MM1 or r < CUTOFF) else 0.0
+                for i, r in zip(mm, r_min.tolist())
+            ]
+            + [-frac] * len(mm2)
+            + [frac] * len(mm2)
+        )
+
+    charges_mm = recorded[-1]
+    assert charges_mm.shape == (2, len(expected[0]))
+    assert np.allclose(charges_mm, expected, atol=1e-6)
+
+    # The MM1 charge differs between the end states, so each is shifted separately.
+    assert not np.isclose(expected[0][-1], expected[1][-1])
+
+
+def test_gpu_resident_end_states_link_atoms_embedding_charges(merged_zan_ose):
+    """The embedding stages don't change the MM charges with link atoms."""
+    schedule = sr.cas.LambdaSchedule.standard_morph()
+    sr.qm.add_embedding_stages(schedule)
+
+    qm_mols, d = _end_states_dynamics(
+        merged_zan_ose.clone(),
+        _end_state_electrostatic,
+        0.0,
+        electrostatic=True,
+        schedule=schedule,
+        qm_atoms=_GUANIDINE,
+    )
+
+    _check_embedding_stage_charges(qm_mols, d)
+
+
 @pytest.mark.parametrize("lam", [0.0, 1.0])
 def test_gpu_resident_end_states_charges1(merged_ethane_methanol, lam):
     """
@@ -602,7 +946,12 @@ def test_gpu_resident_end_states_charges1(merged_ethane_methanol, lam):
     schedule = _embed_schedule(1.0)
 
     _, d0 = _end_states_dynamics(
-        mols.clone(), no_qm, lam, electrostatic=True, schedule=schedule
+        mols.clone(),
+        no_qm,
+        lam,
+        electrostatic=True,
+        schedule=schedule,
+        switch_width=0.0,
     )
     qm_mols, d1 = _end_states_dynamics(
         mols.clone(),
@@ -610,6 +959,7 @@ def test_gpu_resident_end_states_charges1(merged_ethane_methanol, lam):
         lam,
         electrostatic=True,
         schedule=schedule,
+        switch_width=0.0,
     )
 
     nrg0, forces0, xyz = _state(d0)
@@ -701,31 +1051,6 @@ def _check_reuse(d, calls):
     num_calls = calls[0]
     energy(False)
     assert calls[0] == num_calls + 1
-
-
-def test_gpu_resident_end_states_mm_groups(merged_ethane_methanol):
-    """
-    An end-states callback accepting 'mm_groups' is passed the residue of each
-    MM atom for both end states.
-    """
-    recorded = []
-
-    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell, mm_groups=None):
-        if xyz_mm.shape[1] > 0:
-            recorded.append(mm_groups.cpu().numpy())
-        return _end_state_energy(numbers, xyz_qm)
-
-    mols = merged_ethane_methanol.clone()
-
-    _, d = _end_states_dynamics(mols, callback, 0.5, electrostatic=True)
-    d.context().getState(getEnergy=True)
-
-    sizes = [mols[i].num_atoms() for i in range(1, mols.num_molecules())]
-    expected = np.repeat(np.arange(len(sizes)), sizes)
-
-    groups = recorded[-1]
-    assert groups.shape == (2, sum(sizes))
-    assert all(np.array_equal(row, expected) for row in groups)
 
 
 def test_gpu_resident_end_states_reuse(merged_ethane_methanol):
@@ -1151,8 +1476,6 @@ def test_gpu_resident_make_whole_triclinic(triclinic_protein):
 def test_gpu_resident_emle_engine(ala_mols):
     """sr.qm.emle with gpu_resident returns an EMLEEngine whose force matches the host route."""
     emle_models = pytest.importorskip("emle.models")
-    if not hasattr(emle_models, "preprocess"):
-        pytest.skip("emle-engine doesn't provide emle.models.preprocess")
 
     import openmm
 
@@ -1270,14 +1593,6 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam, mechanical):
     xyz_mm = torch.tensor(xyz[n:], dtype=torch.float64, device=device)
     xyz_mm.requires_grad_(True)
 
-    # Each water is its own group.
-    kwargs = {}
-    if "mm_groups" in inspect.signature(emle_models.preprocess).parameters:
-        sizes = [m.num_atoms() for m in qm_mols.molecules()[1:]]
-        kwargs["mm_groups"] = torch.repeat_interleave(
-            torch.arange(len(sizes), device=device), torch.tensor(sizes, device=device)
-        ).unsqueeze(0)
-
     expected_nrg = 0.0
     expected_forces = np.zeros_like(forces1)
 
@@ -1303,7 +1618,6 @@ def test_gpu_resident_emle_end_states(merged_ethane_methanol, lam, mechanical):
             7.5,
             switch_width=0.2,
             use_switching_function=True,
-            **kwargs,
         )
         energies = model(
             z,

@@ -78,22 +78,6 @@ void register_TorchQMEngine_class()
             TorchQMEngine_exposer.def(
                 "getCharges", getCharges_function_value, bp::release_gil_policy(), "Get the atomic charges of all atoms in the system.\nReturn:s\nA vector of atomic charges for all atoms in the system.\n");
         }
-        { //::SireOpenMM::TorchQMEngine::getGroups
-
-            typedef ::QVector<int> (::SireOpenMM::TorchQMEngine::*getGroups_function_type)() const;
-            getGroups_function_type getGroups_function_value(&::SireOpenMM::TorchQMEngine::getGroups);
-
-            TorchQMEngine_exposer.def(
-                "getGroups", getGroups_function_value, bp::release_gil_policy(), "Get the group (residue) index of each atom in the system.\nReturn:s\nA vector of group indices for all atoms in the system. MM atoms are\nincluded or excluded by the cutoff, and switched, by group.\n");
-        }
-        { //::SireOpenMM::TorchQMEngine::setGroups
-
-            typedef void (::SireOpenMM::TorchQMEngine::*setGroups_function_type)(::QVector<int>);
-            setGroups_function_type setGroups_function_value(&::SireOpenMM::TorchQMEngine::setGroups);
-
-            TorchQMEngine_exposer.def(
-                "setGroups", setGroups_function_value, (bp::arg("groups")), bp::release_gil_policy(), "Set the group (residue) index of each atom in the system.\nPar:am groups\nA vector of group indices for all atoms in the system.\n");
-        }
         { //::SireOpenMM::TorchQMEngine::getCutoff
 
             typedef ::SireUnits::Dimension::Length (::SireOpenMM::TorchQMEngine::*getCutoff_function_type)() const;
@@ -181,6 +165,22 @@ void register_TorchQMEngine_class()
 
             TorchQMEngine_exposer.def(
                 "setCharges", setCharges_function_value, (bp::arg("charges")), bp::release_gil_policy(), "Set the atomic charges of all atoms in the system.\nPar:am charges\nA vector of atomic charges for all atoms in the system.\n");
+        }
+        { //::SireOpenMM::TorchQMEngine::getCoulombScales
+
+            typedef ::boost::tuples::tuple<QVector<int>, QVector<int>, QVector<double>, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type> (::SireOpenMM::TorchQMEngine::*getCoulombScales_function_type)() const;
+            getCoulombScales_function_type getCoulombScales_function_value(&::SireOpenMM::TorchQMEngine::getCoulombScales);
+
+            TorchQMEngine_exposer.def(
+                "getCoulombScales", getCoulombScales_function_value, bp::release_gil_policy(), "Get the Coulomb scale factors of the QM-MM atom pairs in the MM\nforce that arent one, as (QM atoms, MM atoms, scale factors).");
+        }
+        { //::SireOpenMM::TorchQMEngine::setCoulombScales
+
+            typedef void (::SireOpenMM::TorchQMEngine::*setCoulombScales_function_type)(::QVector<int>, ::QVector<int>, ::QVector<double>);
+            setCoulombScales_function_type setCoulombScales_function_value(&::SireOpenMM::TorchQMEngine::setCoulombScales);
+
+            TorchQMEngine_exposer.def(
+                "setCoulombScales", setCoulombScales_function_value, (bp::arg("qm_atoms"), bp::arg("mm_atoms"), bp::arg("scales")), bp::release_gil_policy(), "Set the Coulomb scale factors of the QM-MM atom pairs in the MM\nforce that arent one, e.g. excluded and 1-4 pairs. The Coulomb\ninteractions that the embedding replaces are scaled in the same way.");
         }
         { //::SireOpenMM::TorchQMEngine::setCutoff
 

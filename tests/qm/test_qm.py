@@ -275,6 +275,31 @@ def test_charge_redistribution():
         _check_charge(mols, qm_atoms, create_map({}), redistribute_charge=False)
 
 
+def test_charge_redistribution_merged(ala_mols):
+    """
+    The merged molecule, whose charges are used by the MM force, has the same
+    redistributed charges as the engine.
+    """
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        mols[0]["residx 1 and not atomname C,O"],
+        lambda *args, **kwargs: (0.0, [], []),
+        redistribute_charge=True,
+    )
+
+    mol = qm_mols[0]
+    charges = engine.get_charges()
+    merged = [atom.property("charge0").value() for atom in mol.atoms()]
+
+    assert np.allclose(merged, charges[: mol.num_atoms()], atol=1e-6)
+    qm = list(engine.get_atoms())
+    assert sum(charges[i] for i in qm) == pytest.approx(
+        round(sum(charges[i] for i in qm))
+    )
+
+
 @pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
 @pytest.mark.parametrize("selection", ["molidx 0", "resname ALA"])
 def test_emle_interpolate(ala_mols, selection):
@@ -463,37 +488,37 @@ def test_create_engine(ala_mols):
     function.
     """
 
-    # A test callback function. Returns a known energy and dummy forces.
-    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
-        return (42, xyz_qm, xyz_mm)
+    def energy(qm_energy):
+        # A test callback function. Returns a known energy and dummy forces.
+        def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+            return (qm_energy, xyz_qm, xyz_mm)
 
-    # Create a local copy of the test system.
-    mols = ala_mols.clone()
+        # Create a local copy of the test system.
+        mols = ala_mols.clone()
 
-    # Create a QM engine bound to the callback.
-    qm_mols, engine = sr.qm.create_engine(
-        mols,
-        mols[0],
-        callback,
-        callback=None,
-    )
+        # Create a QM engine bound to the callback.
+        qm_mols, engine = sr.qm.create_engine(
+            mols,
+            mols[0],
+            callback,
+            callback=None,
+        )
 
-    # Create a QM/MM capable dynamics object for the QM molecule only.
-    d = qm_mols[0].dynamics(
-        timestep="1fs",
-        constraint="none",
-        qm_engine=engine,
-        cutoff_type="pme",
-        cutoff="7.5 A",
-        platform="cpu",
-    )
+        # Create a QM/MM capable dynamics object for the QM molecule only.
+        d = qm_mols[0].dynamics(
+            timestep="1fs",
+            constraint="none",
+            qm_engine=engine,
+            cutoff_type="pme",
+            cutoff="7.5 A",
+            platform="cpu",
+        )
 
-    # Get the potential energy. This should equal the value returned by the
-    # callback, i.e. 42.
-    nrg = d.current_potential_energy().to("kJ_per_mol")
+        return d.current_potential_energy().to("kJ_per_mol")
 
-    # Make sure the energy is correct.
-    assert nrg == 42
+    # The QM atoms keep their MM charges, so PME adds the interactions of the
+    # molecule with its periodic images.
+    assert energy(42) - energy(0) == pytest.approx(42)
 
 
 def test_create_engine_perturbable(merged_ethane_methanol):
@@ -508,6 +533,38 @@ def test_create_engine_perturbable(merged_ethane_methanol):
 
     with pytest.raises(ValueError, match="perturbable"):
         sr.qm.create_engine(mols, mols[0], callback, callback=None)
+
+
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_emle_qm_charge_warning(ala_mols):
+    """A warning is raised if the calculator's QM charge doesn't match the MM charges."""
+    import warnings
+
+    mols = ala_mols.clone()
+
+    with pytest.warns(UserWarning, match="qm_charge"):
+        sr.qm.emle(mols, mols[0], EMLECalculator(device="cpu", qm_charge=1))
+
+    mols = ala_mols.clone()
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        sr.qm.emle(mols, mols[0], EMLECalculator(device="cpu"))
+
+    assert not any("qm_charge" in str(w.message) for w in caught)
+
+
+@pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
+def test_emle_calculator_interpolate(ala_mols):
+    """The calculator's own interpolation is rejected in favour of Sire's lambda."""
+    mols = ala_mols.clone()
+
+    # Setting 'lambda_interpolate' also needs sander and a topology, so set the flag.
+    calculator = EMLECalculator(device="cpu")
+    calculator._is_interpolate = True
+
+    with pytest.raises(ValueError, match="lambda_interpolate"):
+        sr.qm.emle(mols, mols[0], calculator)
 
 
 @pytest.mark.skipif(not has_emle, reason="emle-engine is not installed")
@@ -601,13 +658,61 @@ def test_qm_force_cleared_outside_cutoff(ala_mols):
     assert force_x(outside) == 0.0
 
 
-def _coulomb_callback(qm_charge):
+_COULOMB = 1389.3545764438198  # kJ/mol Angstrom / e^2
+
+
+def _zero_callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+    return (
+        0.0,
+        np.zeros((len(xyz_qm), 3)).tolist(),
+        np.zeros((len(xyz_mm), 3)).tolist(),
+    )
+
+
+def _reaction_field(d):
+    """The reaction field (k, c, cutoff) of the MM force, in Angstrom, or None."""
+    import openmm
+
+    cljff = next(
+        f
+        for f in d.context().getSystem().getForces()
+        if isinstance(f, openmm.NonbondedForce)
+    )
+    if cljff.getNonbondedMethod() not in (
+        openmm.NonbondedForce.CutoffPeriodic,
+        openmm.NonbondedForce.CutoffNonPeriodic,
+    ):
+        return None
+
+    rc = 10.0 * cljff.getCutoffDistance().value_in_unit(openmm.unit.nanometer)
+    eps = cljff.getReactionFieldDielectric()
+    return (
+        (eps - 1.0) / ((2.0 * eps + 1.0) * rc**3),
+        3.0 * eps / ((2.0 * eps + 1.0) * rc),
+        rc,
+    )
+
+
+def _coulomb_kernel(r, reaction_field):
+    """The pair potential g(r) of the MM force, without q_i q_j K, and -g'(r) / r."""
+    g, h = 1.0 / r, 1.0 / r**3
+    if reaction_field is not None:
+        k, c, rc = reaction_field
+        inside = r < rc
+        g = np.where(inside, g + k * r**2 - c, 0.0)
+        h = np.where(inside, h - 2.0 * k, 0.0)
+    return g, h
+
+
+def _coulomb_callback(qm_charge, reaction_field=None):
     """
-    A callback for a uniform QM charge interacting with the MM charges, which
-    returns dE/dq so that Sire applies the switching function forces.
+    A callback for QM charges, uniform or one per QM atom, interacting with the
+    MM charges, which returns dE/dq so that Sire applies the switching function
+    forces. 'reaction_field' is a list holding the reaction field of the MM
+    force, or None, so that it can be set once the force exists.
     """
 
-    coulomb = 1389.35458  # kJ/mol Angstrom / e^2
+    coulomb = _COULOMB
 
     def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
         xyz_qm = np.array(xyz_qm)
@@ -615,12 +720,14 @@ def _coulomb_callback(qm_charge):
         if len(xyz_mm) == 0:
             return 0.0, forces_qm.tolist(), [], []
 
+        q_qm = np.broadcast_to(np.asarray(qm_charge, dtype=float), (len(xyz_qm),))
         xyz_mm = np.array(xyz_mm)
         q = np.array(charges_mm)
         delta = xyz_mm[:, None, :] - xyz_qm[None, :, :]
         r = np.linalg.norm(delta, axis=2)
-        phi = (coulomb * qm_charge / r).sum(axis=1)
-        grad = -coulomb * qm_charge * delta / r[..., None] ** 3
+        g, h = _coulomb_kernel(r, None if reaction_field is None else reaction_field[0])
+        phi = (coulomb * q_qm * g).sum(axis=1)
+        grad = -coulomb * q_qm[None, :, None] * delta * h[..., None]
 
         energy = (q * phi).sum()
         forces_mm = -q[:, None] * grad.sum(axis=1)
@@ -655,56 +762,6 @@ def _shell_water(mols, qm_atoms, inner, outer):
     return water
 
 
-def test_qm_switching_by_residue(ala_mols):
-    """
-    Make sure that MM residues are included or excluded whole and that all of
-    their charges are scaled by the same switching function value.
-    """
-
-    recorded = {}
-
-    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
-        recorded["charges"] = list(charges_mm)
-        recorded["idx"] = list(idx_mm)
-        return (
-            0.0,
-            np.zeros((len(xyz_qm), 3)).tolist(),
-            np.zeros((len(xyz_mm), 3)).tolist(),
-        )
-
-    mols = ala_mols.clone()
-
-    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, cutoff="7.5 A")
-
-    d = qm_mols.dynamics(
-        timestep="1fs", constraint="none", qm_engine=engine, platform="reference"
-    )
-    d.context().getState(getEnergy=True)
-
-    charges = [atom.charge().value() for atom in mols.atoms()]
-    scaled = dict(zip(recorded["idx"], recorded["charges"]))
-
-    num_switched = 0
-    offset = mols[0].num_atoms()
-    for i in range(1, mols.num_molecules()):
-        water = range(offset, offset + mols[i].num_atoms())
-        offset += mols[i].num_atoms()
-
-        present = [idx in scaled for idx in water]
-        assert all(present) or not any(present)
-        if not any(present):
-            continue
-
-        factors = [scaled[idx] / charges[idx] for idx in water]
-        assert np.allclose(factors, factors[0])
-        assert np.isclose(sum(scaled[idx] for idx in water), 0.0, atol=1e-6)
-
-        if factors[0] < 1.0:
-            num_switched += 1
-
-    assert num_switched > 0
-
-
 def test_qm_switching_forces(ala_mols):
     """
     Make sure that the switching function forces on a water in the switching
@@ -715,7 +772,6 @@ def test_qm_switching_forces(ala_mols):
 
     mols = ala_mols.clone()
 
-    # A charged QM region, as for the spurious torque on waters at the cutoff.
     qm_mols, engine = sr.qm.create_engine(
         mols, mols[0], _coulomb_callback(-0.1), cutoff="7.5 A", switch_width=0.2
     )
@@ -761,6 +817,267 @@ def test_qm_switching_forces(ala_mols):
             fd_force[k] = -(e_plus - e_minus) / (2 * delta)
 
         assert np.allclose(forces[idx], fd_force, rtol=1e-4, atol=1e-2)
+
+
+def _energy_and_forces(d):
+    import openmm
+
+    state = d.context().getState(getEnergy=True, getForces=True)
+    return (
+        state.getPotentialEnergy().value_in_unit(openmm.unit.kilojoule_per_mole),
+        state.getForces(asNumpy=True).value_in_unit(
+            openmm.unit.kilojoule_per_mole / openmm.unit.nanometer
+        ),
+    )
+
+
+@pytest.mark.parametrize("cutoff_type", ["pme", "rf"])
+@pytest.mark.parametrize("switch_width", [0.0, 0.2])
+def test_qm_subtracts_coulomb(ala_mols, switch_width, cutoff_type):
+    """
+    An embedding equal to the electrostatic energy of the MM charges of the QM
+    atoms with the switched MM charges, as calculated by the MM force, replaces
+    exactly the interactions that are subtracted, so the energy and forces
+    match mechanical embedding.
+    """
+
+    mols = ala_mols.clone()
+    qm_charges = [atom.charge().value() for atom in mols[0].atoms()]
+    reaction_field = [None]
+
+    results = []
+    for callback, mechanical in (
+        (_coulomb_callback(qm_charges, reaction_field), False),
+        (_zero_callback, True),
+    ):
+        qm_mols, engine = sr.qm.create_engine(
+            mols,
+            mols[0],
+            callback,
+            cutoff="7.5 A",
+            switch_width=switch_width,
+            mechanical_embedding=mechanical,
+        )
+        d = qm_mols.dynamics(
+            timestep="1fs",
+            constraint="none",
+            qm_engine=engine,
+            cutoff_type=cutoff_type,
+            cutoff="9 A",
+            platform="reference",
+        )
+        reaction_field[0] = _reaction_field(d)
+        assert (reaction_field[0] is None) == (cutoff_type == "pme")
+        results.append(_energy_and_forces(d))
+
+    (nrg, forces), (nrg_mech, forces_mech) = results
+
+    assert nrg == pytest.approx(nrg_mech, abs=1e-4)
+    assert np.allclose(forces, forces_mech, atol=1e-4)
+
+
+def test_qm_reaction_field_serialization(ala_mols):
+    """The reaction field of the QM force is kept when the system is serialised."""
+    import openmm
+
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols, mols[0], _zero_callback, cutoff="7.5 A", switch_width=0.2
+    )
+    d = qm_mols.dynamics(
+        timestep="1fs",
+        constraint="none",
+        qm_engine=engine,
+        cutoff_type="rf",
+        cutoff="9 A",
+        platform="reference",
+    )
+    context = d.context()
+    state = context.getState(getEnergy=True, getPositions=True)
+
+    system = openmm.XmlSerializer.deserialize(
+        openmm.XmlSerializer.serialize(context.getSystem())
+    )
+    copy = openmm.Context(
+        system,
+        openmm.VerletIntegrator(0.001),
+        openmm.Platform.getPlatformByName("Reference"),
+    )
+    copy.setPeriodicBoxVectors(*state.getPeriodicBoxVectors())
+    copy.setPositions(state.getPositions())
+
+    kj = openmm.unit.kilojoule_per_mole
+    assert copy.getState(getEnergy=True).getPotentialEnergy().value_in_unit(
+        kj
+    ) == pytest.approx(state.getPotentialEnergy().value_in_unit(kj), abs=1e-4)
+
+
+def test_qm_serialization_exit():
+    """Python exits cleanly after a QM force has been serialised."""
+    import subprocess
+    import sys
+
+    script = """
+import numpy as np
+import openmm
+import sire as sr
+
+def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+    return 0.0, np.zeros((len(xyz_qm), 3)).tolist(), np.zeros((len(xyz_mm), 3)).tolist()
+
+mols = sr.load_test_files("ala.top", "ala.crd")
+qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, cutoff="7.5 A")
+d = qm_mols.dynamics(qm_engine=engine, constraint="none", platform="reference")
+for _ in range(2):
+    openmm.XmlSerializer.deserialize(openmm.XmlSerializer.serialize(d.context().getSystem()))
+"""
+
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, timeout=600
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_qm_h_bond_constraints(ala_mols):
+    """Bonds between QM atoms keep their constraints, since they aren't broken."""
+    mols = ala_mols.clone()
+
+    def constrained(mols, **kwargs):
+        d = mols.dynamics(
+            timestep="1fs", constraint="h-bonds", platform="reference", **kwargs
+        )
+        return {
+            tuple(sorted((c[0][0].index().value(), c[0][1].index().value())))
+            for c in d.get_constraints()
+            if c[0][0].molecule().number() == mols[0].number()
+        }
+
+    expected = constrained(mols)
+    assert len(expected) > 0
+
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], _zero_callback)
+
+    assert constrained(qm_mols, qm_engine=engine) == expected
+
+
+def _min_image(delta, cell):
+    return delta - np.round(delta @ np.linalg.inv(cell)) @ cell
+
+
+@pytest.mark.parametrize("cutoff_type", ["pme", "rf"])
+def test_qm_coulomb_link_atoms(ala_mols, cutoff_type):
+    """
+    With link atoms, the subtracted Coulomb energy uses the unswitched MM
+    charges of the MM atoms bonded to the QM region and to them, and the QM-MM
+    pairs are excluded or scaled, and the reaction field is applied, as in the
+    MM force.
+    """
+
+    import openmm
+
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols, mols[0]["residx 1"], _zero_callback, cutoff="7.5 A", switch_width=0.2
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1fs",
+        constraint="none",
+        qm_engine=engine,
+        cutoff_type=cutoff_type,
+        cutoff="9 A",
+        platform="reference",
+    )
+    context = d.context()
+
+    group = next(
+        f.getForceGroup()
+        for f in context.getSystem().getForces()
+        if f.getName() == "QMForce"
+    )
+    state = context.getState(getEnergy=True, getPositions=True, groups={group})
+    nrg = state.getPotentialEnergy().value_in_unit(openmm.unit.kilojoule_per_mole)
+    xyz = state.getPositions(asNumpy=True).value_in_unit(openmm.unit.angstrom)
+    cell = np.asarray(
+        state.getPeriodicBoxVectors(asNumpy=True).value_in_unit(openmm.unit.angstrom)
+    )
+
+    from sire.base import create_map
+    from sire.qm._utils import _create_qm_mol_to_atoms, _get_link_atoms
+
+    qm = list(engine.get_atoms())
+    mm1_to_qm, mm1_to_mm2, scale_factors, _ = _get_link_atoms(
+        ala_mols,
+        _create_qm_mol_to_atoms(ala_mols[0]["residx 1"].atoms()),
+        create_map({}),
+    )
+    charges = np.array(engine.get_charges())
+
+    xyz_qm = xyz[qm[0]] + _min_image(xyz[qm] - xyz[qm[0]], cell)
+    links = []
+    for mm1 in sorted(mm1_to_qm):
+        qm1 = xyz_qm[qm.index(mm1_to_qm[mm1])]
+        links.append(qm1 + scale_factors[mm1] * _min_image(xyz[mm1] - qm1, cell))
+    xyz_cutoff = np.vstack([xyz_qm, links])
+    centre = xyz_cutoff.mean(axis=0)
+
+    mm = [i for i in range(len(xyz)) if i not in qm]
+    xyz_mm = centre + _min_image(xyz[mm] - centre, cell)
+
+    r_min = np.linalg.norm(xyz_mm[:, None] - xyz_cutoff[None], axis=2).min(axis=1)
+    x = np.clip((r_min - 6.0) / 1.5, 0.0, 1.0)
+    switch = 1.0 - x**3 * (6.0 * x**2 - 15.0 * x + 10.0)
+    unswitched = set(mm1_to_mm2) | {j for mm2 in mm1_to_mm2.values() for j in mm2}
+    for k, i in enumerate(mm):
+        if i in unswitched:
+            switch[k] = 1.0
+
+    intrascale = ala_mols[0].property("intrascale")
+    num_mol = ala_mols[0].num_atoms()
+    scales = np.ones((len(qm), len(mm)))
+    for a, i in enumerate(qm):
+        for b, j in enumerate(mm):
+            if j < num_mol:
+                scales[a, b] = intrascale.get(
+                    sr.legacy.Mol.AtomIdx(i), sr.legacy.Mol.AtomIdx(j)
+                ).coulomb()
+
+    # Some pairs are excluded or scaled.
+    assert (scales < 1.0).any()
+
+    # Exceptions are plain Coulomb, and other pairs use the reaction field.
+    r = np.linalg.norm(xyz_qm[:, None] - xyz_mm[None], axis=2)
+    reaction_field = _reaction_field(d)
+    assert (reaction_field is None) == (cutoff_type == "pme")
+    g = np.where(scales != 1.0, scales / r, _coulomb_kernel(r, reaction_field)[0])
+    coulomb = _COULOMB * (g * charges[qm][:, None] * (switch * charges[mm])[None]).sum()
+
+    assert nrg == pytest.approx(-coulomb, abs=1e-3)
+
+
+def test_engine_get_link_atoms(ala_mols):
+    """The engine's link atom information can be returned to Python."""
+    from sire.base import create_map
+    from sire.qm._utils import _create_qm_mol_to_atoms, _get_link_atoms
+
+    mols = ala_mols.clone()
+    qm_atoms = mols[0]["residx 1"].atoms()
+
+    mm1_to_qm, mm1_to_mm2, scale_factors, _ = _get_link_atoms(
+        mols, _create_qm_mol_to_atoms(qm_atoms), create_map({})
+    )
+    _, engine = sr.qm.create_engine(mols, qm_atoms, _zero_callback)
+
+    engine_mm1_to_qm, engine_mm1_to_mm2, engine_scale_factors = engine.get_link_atoms()
+
+    assert len(mm1_to_qm) > 0
+    assert dict(engine_mm1_to_qm) == dict(mm1_to_qm)
+    assert {k: list(v) for k, v in engine_mm1_to_mm2.items()} == {
+        k: list(v) for k, v in mm1_to_mm2.items()
+    }
+    assert dict(engine_scale_factors) == pytest.approx(dict(scale_factors))
 
 
 def _check_link_atom_forces(qm_mols, engine, atol, indices=None):

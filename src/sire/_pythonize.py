@@ -134,6 +134,10 @@ def _pythonize(C, delete_old: bool = True) -> None:
         # the code below)
         new_attr = new_attr.replace("CMAP", "Cmap")
 
+        # change "MM2" into "Mm2" (it will then be converted to _mm2 by the
+        # code below)
+        new_attr = new_attr.replace("MM2", "Mm2")
+
         # change "MCS" into "Mcs" (it will then be converted to _mcs by
         # the code below)
         new_attr = new_attr.replace("MCS", "Mcs")

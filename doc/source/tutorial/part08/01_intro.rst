@@ -86,14 +86,19 @@ list update frequency, whether the electrostatics should be treated with mechani
 embedding, and the width of the switching region as a fraction of the cutoff
 (``switch_width``, default 0.2). The switching function smoothly scales the MM
 charges to zero between ``(1 - switch_width) * cutoff`` and ``cutoff``, which
-avoids force discontinuities as MM atoms enter or leave the cutoff sphere. The
-cutoff and switching are applied by residue, using the distance from each MM
-residue's centroid to the nearest QM atom, so that neutral residues such as water
-molecules remain neutral and aren't rotated by the switching forces. Setting
+avoids force discontinuities as MM atoms enter or leave the cutoff sphere. Setting
 ``switch_width=0`` disables switching (not recommended for charged ML regions). When mechanical embedding is used, the electrostatics are treated
 at the MM level by ``OpenMM``. Note that this doesn't change the signature of
 the callback function, i.e. it will be passed empty lists for the MM specific
-arguments and should return an empty list for the MM forces. Atomic positions
+arguments and should return an empty list for the MM forces. With electrostatic
+embedding, the QM atoms also keep their MM charges, so that ``OpenMM`` computes
+their electrostatic interactions with the MM atoms at all ranges, e.g. with PME.
+The electrostatic interactions between the MM charges of the QM atoms and the
+switched MM charges passed to the callback, as calculated by the MM force, e.g.
+with a reaction field, are subtracted, so that the embedding energy
+returned by the callback replaces them within the cutoff. Since both carry the
+net charge of the QM region, the difference is short ranged, and switching it
+off at the cutoff doesn't cause artefacts for charged QM regions. Atomic positions
 passed to the callback function will already be unwrapped with the QM region
 in the center. By default, no neighbour list will be used. (The same thing
 can be achieved by passing ``neighbour_list_frequency=0``.) This is useful
@@ -132,13 +137,14 @@ callback then has the following signature:
         xyz_qm: torch.Tensor,
         xyz_mm: torch.Tensor,
         cell: torch.Tensor,
-    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
 
 The arguments and return values have the same meaning and units as above,
-but are ``torch`` tensors on the GPU. Unlike the default callback, *all* MM
-atoms are passed, so the callback is responsible for applying the cutoff and
-re-imaging the MM atoms around the QM region, e.g. using
-``emle.models.preprocess``. Link atoms and their virtual charges are appended
+but are ``torch`` tensors on the GPU, and the gradient with respect to the MM
+charges is again optional. Unlike the default callback, *all* MM atoms are
+passed, so that the shapes don't change between calls. They are re-imaged
+around the QM region, and the charges of those beyond the cutoff are zero.
+Link atoms and their virtual charges are appended
 to the QM and MM tensors, and their forces are mapped back onto the real atoms
 automatically. Passing ``cuda_graph=True`` captures the callback in a CUDA
 graph, which requires a callback that doesn't synchronise with the host. For

@@ -41,7 +41,7 @@ def test_end_state_terms(fixture, request):
     """
 
     mol = request.getfixturevalue(fixture)[0]
-    new_mol = _create_end_state_mol(mol, create_map({}))
+    new_mol = _create_end_state_mol(mol, range(mol.num_atoms()), create_map({}))
     info = mol.info()
 
     for state in ("0", "1"):
@@ -85,7 +85,8 @@ def test_end_state_energy(fixture, request, openmm_platform):
     c = mol.cursor()
     c["coordinates"] = c["coordinates0"]
     c["coordinates1"] = c["coordinates0"]
-    mol = _create_end_state_mol(c.commit(), create_map({}))
+    mol = c.commit()
+    mol = _create_end_state_mol(mol, range(mol.num_atoms()), create_map({}))
 
     m = {
         "platform": openmm_platform,
@@ -123,27 +124,23 @@ def test_end_states_options(merged_ethane_methanol, kwargs, match):
         sr.qm.create_engine(mols, mols[0], _callback, **kwargs)
 
 
-def test_end_states_whole_perturbable_molecule(merged_ethane_methanol, ala_mols):
+def test_end_states_single_perturbable_molecule(ala_mols):
     """
-    Make sure that the end-states QM region must be a whole perturbable
+    Make sure that the end-states QM region must be in a single perturbable
     molecule.
     """
 
-    kwargs = {
-        "interpolate": "end_states",
-        "mechanical_embedding": True,
-        "gpu_resident": True,
-    }
-
-    mols = merged_ethane_methanol.clone()
-
-    with pytest.raises(ValueError, match="whole perturbable molecule"):
-        sr.qm.create_engine(mols, mols[0]["atomidx < 4"], _callback, **kwargs)
-
     mols = ala_mols.clone()
 
-    with pytest.raises(ValueError, match="whole perturbable molecule"):
-        sr.qm.create_engine(mols, mols[0], _callback, **kwargs)
+    with pytest.raises(ValueError, match="single perturbable molecule"):
+        sr.qm.create_engine(
+            mols,
+            mols[0],
+            _callback,
+            interpolate="end_states",
+            mechanical_embedding=True,
+            gpu_resident=True,
+        )
 
 
 def test_end_states_engine(merged_ethane_methanol):
@@ -172,6 +169,74 @@ def test_end_states_engine(merged_ethane_methanol):
     assert mol.property("angle0").num_functions() == 0
     assert mol.property("angle1").num_functions() > 0
     assert mol.has_property("coordinates")
+
+
+# The guanidine group of the merged zan/ose ligand, which is bonded to the rest
+# of the molecule through N2 (QM1) and C4 (MM1).
+_GUANIDINE = "atomidx 11:20 or atomidx 43"
+
+
+def _guanidine_engine(mols, qm_atoms=_GUANIDINE):
+    return sr.qm.create_engine(
+        mols,
+        mols[0][qm_atoms],
+        _callback,
+        interpolate="end_states",
+        mechanical_embedding=True,
+        redistribute_charge=True,
+        gpu_resident=True,
+    )
+
+
+def test_end_states_link_atoms(merged_zan_ose):
+    """
+    Make sure that an end-states engine for part of a perturbable molecule has
+    link atoms, removes only the MM terms between real QM atoms, and has QM
+    regions with integer charges in both end states.
+    """
+
+    old_mol = merged_zan_ose[0]
+    qm_mols, engine = _guanidine_engine(merged_zan_ose.clone())
+
+    # C4 (MM1) is bonded to C5, H1 and C3 (MM2).
+    assert sorted(engine.get_mm2_atoms()) == [8, 20, 21]
+
+    mol = qm_mols[0]
+    info = mol.info()
+    qm = {atom.index().value() for atom in mol[_GUANIDINE].atoms()}
+
+    for state in ("0", "1"):
+        is_real = _is_real(mol, state)
+        is_real_qm = [real and i in qm for i, real in enumerate(is_real)]
+
+        for prop, num_atoms in _TERMS:
+            old = [
+                p
+                for p in old_mol.property(f"{prop}{state}").potentials()
+                if _has_ghost(p, num_atoms, info, is_real_qm)
+            ]
+            new = mol.property(f"{prop}{state}").potentials()
+            assert len(new) == len(old)
+            assert all(_has_ghost(p, num_atoms, info, is_real_qm) for p in new)
+
+        charge = sum(mol.atoms()[i].property(f"charge{state}").value() for i in qm)
+        assert charge == pytest.approx(round(charge), abs=1e-6)
+
+        # The excess charge stays within the molecule.
+        total = sum(q.value() for q in mol.property(f"charge{state}").to_list())
+        old_total = sum(q.value() for q in old_mol.property(f"charge{state}").to_list())
+        assert total == pytest.approx(old_total, abs=1e-6)
+
+
+def test_end_states_link_atoms_boundary(merged_zan_ose):
+    """
+    Make sure that the atoms bonded across the boundary of the QM region must
+    be real, with the same element, in both end states.
+    """
+
+    # C12 becomes a hydrogen in the perturbed state.
+    with pytest.raises(ValueError, match="Atom 12 .* same element, in both end"):
+        _guanidine_engine(merged_zan_ose.clone(), "atomidx 12:19")
 
 
 @pytest.mark.parametrize("linked_to", ["reference", "perturbed"])
@@ -220,8 +285,8 @@ def test_end_states_charges1(merged_ethane_methanol, linked_to):
 
 def test_add_embedding_stages():
     """
-    Make sure that the embedding stages switch the embedding and the charges
-    on either side of the existing stages.
+    Make sure that the embedding stages switch the embedding on either side of
+    the existing stages, holding the other levers at their end-state values.
     """
 
     schedule = sr.cas.LambdaSchedule.standard_morph()
@@ -233,13 +298,13 @@ def test_add_embedding_stages():
 
     # lambda, embed, ml, charge, sigma
     expected = (
-        (0.0, 1.0, 0.0, 0.0, 0.0),
-        (1 / 6, 0.5, 0.0, 0.5 * q0, 0.0),
+        (0.0, 1.0, 0.0, q0, 0.0),
+        (1 / 6, 0.5, 0.0, q0, 0.0),
         (1 / 3, 0.0, 0.0, q0, 0.0),
         (1 / 2, 0.0, 0.5, 0.5 * (q0 + q1), 0.5),
         (2 / 3, 0.0, 1.0, q1, 1.0),
-        (5 / 6, 0.5, 1.0, 0.5 * q1, 1.0),
-        (1.0, 1.0, 1.0, 0.0, 1.0),
+        (5 / 6, 0.5, 1.0, q1, 1.0),
+        (1.0, 1.0, 1.0, q1, 1.0),
     )
 
     for lam, embed, ml, charge, sigma in expected:
@@ -249,17 +314,15 @@ def test_add_embedding_stages():
         assert schedule.morph("clj", "sigma", 0.0, 1.0, lam) == pytest.approx(sigma)
 
 
-@pytest.mark.parametrize("scale_charges", [True, False])
-def test_add_embedding_stages_weights(scale_charges):
+def test_add_embedding_stages_weights():
     """
     Make sure that each embedding stage takes a third of the lambda range for
-    a schedule with several stages, and that the charges are only scaled when
-    requested.
+    a schedule with several stages.
     """
 
     schedule = sr.cas.LambdaSchedule.standard_morph()
     schedule.add_charge_scale_stages()
-    sr.qm.add_embedding_stages(schedule, scale_charges=scale_charges)
+    sr.qm.add_embedding_stages(schedule)
 
     assert schedule.get_stages() == [
         "embedding_off",
@@ -273,12 +336,12 @@ def test_add_embedding_stages_weights(scale_charges):
 
     # lambda, embed, charge
     expected = (
-        (0.0, 1.0, 0.0 if scale_charges else q0),
-        (1 / 6, 0.5, 0.5 * q0 if scale_charges else q0),
+        (0.0, 1.0, q0),
+        (1 / 6, 0.5, q0),
         (1 / 3, 0.0, q0),
         (2 / 3, 0.0, q1),
-        (5 / 6, 0.5, 0.5 * q1 if scale_charges else q1),
-        (1.0, 1.0, 0.0 if scale_charges else q1),
+        (5 / 6, 0.5, q1),
+        (1.0, 1.0, q1),
     )
 
     for lam, embed, charge in expected:
@@ -286,49 +349,62 @@ def test_add_embedding_stages_weights(scale_charges):
         assert schedule.morph("clj", "charge", q0, q1, lam) == pytest.approx(charge)
 
 
-def test_embedding_stages_charges(merged_ethane_methanol, openmm_platform):
+def test_ring_breaking_coulomb_scales(ring_break_constraints):
     """
-    Make sure that the MM charges of the perturbable molecule are zero at
-    either end of a schedule with embedding stages, and at their end-state
-    values between the embedding stages.
+    The excluded and scaled QM-MM pairs of each end state of a molecule with a
+    broken bond, which has a connectivity for each end state, match its
+    intrascale.
     """
-    import openmm
+    from sire.qm._utils import _get_coulomb_scales
 
-    mol = sr.morph.link_to_reference(merged_ethane_methanol[0])
+    mols = ring_break_constraints.clone()
+    mol = mols[0]
+    map = create_map({})
 
-    schedule = sr.cas.LambdaSchedule.standard_morph()
-    sr.qm.add_embedding_stages(schedule)
+    # Atoms next to the bond between atoms 27 and 28, which is broken in the
+    # perturbed state.
+    qm = [22, 23, 26, 46]
+    qm_atoms = mol.atoms(qm)
 
-    m = {
-        "platform": openmm_platform,
-        "constraint": "none",
-        "cutoff_type": "none",
-        "space": sr.vol.Cartesian(),
-        "schedule": schedule,
-    }
+    pairs = []
+    for state in ("0", "1"):
+        intrascale = mol.property(f"intrascale{state}")
+        expected = set()
+        for i in qm:
+            for j in range(mol.num_atoms()):
+                if j not in qm:
+                    scale = intrascale.get(AtomIdx(i), AtomIdx(j)).coulomb()
+                    if scale != 1.0:
+                        expected.add((i, j, scale))
 
-    omm = sr.convert.to(mol, "openmm", map=m)
+        qm_idxs, mm_idxs, scales = _get_coulomb_scales(mols, qm_atoms, map, state)
+        assert set(zip(qm_idxs, mm_idxs, scales)) == expected
+        pairs.append(expected)
 
-    cljff = [
-        f for f in omm.getSystem().getForces() if isinstance(f, openmm.NonbondedForce)
-    ][0]
+    assert pairs[0] != pairs[1]
 
-    # Ghost atoms' charges are in the ghost forces.
-    real = [i for i in range(mol.num_atoms()) if all(_is_real(mol, s)[i] for s in "01")]
-    q0 = [mol.atoms()[i].property("charge0").value() for i in real]
-    q1 = [mol.atoms()[i].property("charge1").value() for i in real]
 
-    for lam, expected in (
-        (0.0, [0.0] * len(real)),
-        (1 / 3, q0),
-        (2 / 3, q1),
-        (1.0, [0.0] * len(real)),
-    ):
-        omm.set_lambda(lam)
-        charges = [
-            cljff.getParticleParameters(i)[0].value_in_unit(
-                openmm.unit.elementary_charge
-            )
-            for i in real
-        ]
-        assert charges == pytest.approx(expected, abs=1e-6)
+def test_ring_breaking_boundary(ring_break_constraints):
+    """
+    The atoms bonded across the boundary of the QM region in either end state
+    of a molecule with a broken bond must be real, with the same element.
+    """
+    from sire.qm._utils import _check_end_state_boundary
+
+    mol = ring_break_constraints[0]
+    map = create_map({})
+
+    # The benzene ring and the ring that is broken, bonded to the rest of the
+    # molecule through atoms 20 and 17, which are carbon in both end states.
+    ring = list(range(20, 29)) + list(range(45, 53))
+    _check_end_state_boundary(mol, ring, map)
+
+    # Atom 28, which is bonded to atom 24 and is carbon only in the reference
+    # state, is outside the QM region.
+    with pytest.raises(ValueError, match="Atom 28"):
+        _check_end_state_boundary(mol, [i for i in ring if i != 28], map)
+
+    # Atom 27, which is bonded to the QM atom 26, is bonded to atom 52, which is
+    # a ghost in the reference state.
+    with pytest.raises(ValueError, match="Atom 52"):
+        _check_end_state_boundary(mol, [26], map)

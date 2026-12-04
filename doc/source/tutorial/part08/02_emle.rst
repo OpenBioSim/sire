@@ -68,10 +68,12 @@ default 0.2). (Shown are the default values.) The switching function smoothly
 scales the MM charges to zero between ``(1 - switch_width) * cutoff`` and
 ``cutoff``, which avoids force discontinuities as MM atoms enter or leave the
 cutoff sphere. This is particularly important for systems with a charged ML region.
-The cutoff and switching are applied by residue, using the distance from each MM
-residue's centroid to the nearest QM atom, so that neutral residues such as water
-molecules remain neutral.
-Setting ``switch_width=0`` disables switching. The function returns a
+Setting ``switch_width=0`` disables switching. The QM atoms keep their MM charges,
+so that their electrostatic interactions beyond the cutoff are calculated by
+``OpenMM``, and within the cutoff the ``EMLE`` embedding energy replaces their
+Coulomb interactions with the MM charges, as described in the
+`introduction <01_intro.html>`_. The charge of the QM region passed to the
+calculator should therefore match the total MM charge of the QM atoms. The function returns a
 modified version of the molecules containing a "merged" dipeptide that can be
 interpolated between MM and QM levels of theory, along with an engine. The
 engine registers a Python callback that uses ``emle-engine`` to perform the QM
@@ -469,12 +471,12 @@ The engine can then be used with the ``CUDA`` platform:
 ...     platform="cuda",
 ... )
 
-All MM atoms are passed to the model, which uses ``emle.models.preprocess`` to
-re-image them around the QM region, apply the cutoff, and scale their charges
-with the switching function by residue, using the ``cutoff`` and ``switch_width``
-passed to ``sr.qm.emle``. The model therefore doesn't need to be created with a
-cutoff, and the ``neighbour_list_frequency`` option isn't used. Link atoms are
-supported, using the same charge-shift scheme as the default engines.
+All MM atoms are passed to the model, re-imaged around the QM region, with
+their charges scaled by the switching function and zero beyond the cutoff,
+using the ``cutoff`` and ``switch_width`` passed to ``sr.qm.emle``. The model
+therefore doesn't need to be created with a cutoff, and the
+``neighbour_list_frequency`` option isn't used. Link atoms are supported,
+using the same charge-shift scheme as the default engines.
 
 Setting ``cuda_graph=True`` captures the model in a
 `CUDA graph <https://developer.nvidia.com/blog/cuda-graphs/>`_ after a few
@@ -511,8 +513,7 @@ As above, with ``SIRE_SHARED_CUDA_CONTEXT=1``                 1.1      79.9
 .. note::
 
     The GPU-resident engine requires a Linux version of ``sire`` built with the
-    ``OpenMM`` CUDA platform, an ``emle-engine`` version that provides
-    ``emle.models.preprocess``, and the ``CUDA`` platform. To build the fused
+    ``OpenMM`` CUDA platform, and the ``CUDA`` platform. To build the fused
     ``emle-engine`` operators, install a CUDA compiler matching the CUDA version
     of ``PyTorch``, e.g. ``conda install -c conda-forge cuda-nvcc``. The operators
     are compiled the first time they are used. ``MACEEMLE`` also requires

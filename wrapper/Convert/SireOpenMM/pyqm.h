@@ -38,6 +38,7 @@
 #include "boost/python.hpp"
 #include <boost/tuple/tuple.hpp>
 
+#include <QHash>
 #include <QMap>
 #include <QVector>
 
@@ -152,8 +153,8 @@ namespace SireOpenMM
 
         //! Call the callback with device pointers to the QM and MM positions
         //! (Angstrom), MM charges and cell (Angstrom), and to the output QM and
-        //! MM forces (kJ/mol/nm) and energy (kJ/mol), all float64, and the CUDA
-        //! stream they are ordered on.
+        //! MM forces (kJ/mol/nm) and energy (kJ/mol), all float64, the reaction
+        //! field of the MM force, and the CUDA stream they are ordered on.
         void callDevice(
             quintptr xyz_qm,
             quintptr xyz_mm,
@@ -166,6 +167,9 @@ namespace SireOpenMM
             int num_qm,
             int num_mm,
             int num_weights,
+            double rf_k,
+            double rf_c,
+            double rf_cutoff,
             int reuse,
             quintptr stream) const;
 
@@ -182,6 +186,9 @@ namespace SireOpenMM
         bp::object py_object;
         QString name;
         bool is_method = true;
+
+        // Identifies the Python object in the registry when streamed. Kept by copies.
+        QString uuid;
     };
 
     class PyQMForce : public QMForce
@@ -332,6 +339,14 @@ namespace SireOpenMM
          */
         QVector<int> getAtoms() const;
 
+        //! Get the Coulomb scale factors of the QM-MM atom pairs in the MM
+        //! force that aren't one, as (QM atoms, MM atoms, scale factors).
+        boost::tuple<QVector<int>, QVector<int>, QVector<double>> getCoulombScales() const;
+
+        //! Set the Coulomb scale factors of the QM-MM atom pairs in the MM
+        //! force that aren't one, e.g. excluded and 1-4 pairs.
+        void setCoulombScales(QVector<int> qm_atoms, QVector<int> mm_atoms, QVector<double> scales);
+
         //! Get the link atoms associated with each QM atom.
         /*! \returns
                 A tuple containing:
@@ -371,19 +386,6 @@ namespace SireOpenMM
                 A vector of atomic charges for all atoms in the system.
          */
         QVector<double> getCharges() const;
-
-        //! Get the group (residue) index of each atom in the system.
-        /*! \returns
-                A vector of group indices for all atoms in the system. MM atoms are
-                included or excluded by the cutoff, and switched, by group.
-         */
-        QVector<int> getGroups() const;
-
-        //! Set the group (residue) index of each atom in the system.
-        /*! \param groups
-                A vector of group indices for all atoms in the system.
-         */
-        void setGroups(QVector<int> groups);
 
         //! Get the charges of all atoms in the system in the perturbed end state,
         //! or an empty vector if they are the same as 'getCharges'.
@@ -448,11 +450,13 @@ namespace SireOpenMM
         QVector<int> mm2_atoms;
         QVector<int> numbers;
         QVector<double> charges;
-        QVector<int> groups;
         bool is_gpu_resident = false;
         double embed_lambda = 1.0;
         bool is_end_states = false;
         QVector<double> charges1;
+        QVector<int> coulomb_qm_atoms;
+        QVector<int> coulomb_mm_atoms;
+        QVector<double> coulomb_scales;
     };
 
 #ifdef SIRE_USE_CUSTOMCPPFORCE
@@ -479,6 +483,7 @@ namespace SireOpenMM
         int neighbour_list_frequency;
         double neighbour_list_cutoff;
         QSet<int> neighbour_list;
+        QHash<qint64, double> coulomb_scales;
         bool box_warned = false;
     };
 #endif
@@ -683,19 +688,6 @@ namespace SireOpenMM
          */
         void setCharges(QVector<double> charges);
 
-        //! Get the group (residue) index of each atom in the system.
-        /*! \returns
-                A vector of group indices for all atoms in the system. MM atoms are
-                included or excluded by the cutoff, and switched, by group.
-         */
-        QVector<int> getGroups() const;
-
-        //! Set the group (residue) index of each atom in the system.
-        /*! \param groups
-                A vector of group indices for all atoms in the system.
-         */
-        void setGroups(QVector<int> groups);
-
         //! Get the charges of all atoms in the system in the perturbed end state,
         //! or an empty vector if they are the same as 'getCharges'.
         QVector<double> getCharges1() const;
@@ -703,6 +695,15 @@ namespace SireOpenMM
         //! Set the charges of all atoms in the system in the perturbed end state,
         //! which an end-states engine passes to the model for that end state.
         void setCharges1(QVector<double> charges1);
+
+        //! Get the Coulomb scale factors of the QM-MM atom pairs in the MM
+        //! force that aren't one, as (QM atoms, MM atoms, scale factors).
+        boost::tuple<QVector<int>, QVector<int>, QVector<double>> getCoulombScales() const;
+
+        //! Set the Coulomb scale factors of the QM-MM atom pairs in the MM
+        //! force that aren't one, e.g. excluded and 1-4 pairs. The Coulomb
+        //! interactions that the embedding replaces are scaled in the same way.
+        void setCoulombScales(QVector<int> qm_atoms, QVector<int> mm_atoms, QVector<double> scales);
 
         //! Get the switch width.
         /*! \returns
@@ -789,10 +790,12 @@ namespace SireOpenMM
         QVector<int> mm2_atoms;
         QVector<int> numbers;
         QVector<double> charges;
-        QVector<int> groups;
         bool is_gpu_resident = false;
         bool is_end_states = false;
         QVector<double> charges1;
+        QVector<int> coulomb_qm_atoms;
+        QVector<int> coulomb_mm_atoms;
+        QVector<double> coulomb_scales;
     };
 }
 

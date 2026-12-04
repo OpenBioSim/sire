@@ -966,6 +966,20 @@ void OpenMMMolecule::constructFromAmber(const Molecule &mol,
 
     auto bonds = params.bonds();
 
+    // Only merges that break or form bonds have a connectivity for each end state.
+    const auto connectivity_prop = map["connectivity"].source();
+    const bool has_end_state_connectivity = is_perturbable and
+                                            mol.hasProperty(connectivity_prop + "0") and
+                                            mol.hasProperty(connectivity_prop + "1");
+
+    Connectivity connectivity0, connectivity1;
+
+    if (has_end_state_connectivity)
+    {
+        connectivity0 = mol.property(connectivity_prop + "0").asA<Connectivity>();
+        connectivity1 = mol.property(connectivity_prop + "1").asA<Connectivity>();
+    }
+
     if (is_perturbable)
     {
         // add in any bonds that exist only in the other state
@@ -1045,7 +1059,10 @@ void OpenMMMolecule::constructFromAmber(const Molecule &mol,
             }
 
             bond_is_perturbing = (std::abs(k_1 - k) > 1e-3 or std::abs(r0_1 - r0) > 1e-3);
-            bond_is_broken_or_formed = (k == 0 or k_1 == 0);
+            // A zero k at one end state isn't enough, e.g. bonds between ML atoms.
+            bond_is_broken_or_formed = has_end_state_connectivity and
+                                       (connectivity0.areBonded(AtomIdx(atom0), AtomIdx(atom1)) !=
+                                        connectivity1.areBonded(AtomIdx(atom0), AtomIdx(atom1)));
         }
 
         // The QM force provides the energy of bonds between real QM atoms, so

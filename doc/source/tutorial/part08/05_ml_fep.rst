@@ -45,7 +45,7 @@ intramolecular energy of each end state given by
 
 Next, write a callback that evaluates the model. Both end states are passed
 to the callback as a batch: the atomic numbers have shape ``(2, N)``, and the
-positions of the atoms of the merged molecule have shape ``(2, N, 3)``. Ghost
+positions of the QM atoms have shape ``(2, N, 3)``. Ghost
 atoms have an atomic number of zero, and the model must ignore them. The
 callback returns the energy of each end state in kJ/mol, with shape ``(2,)``.
 It doesn't need to return forces, since ``sire`` computes them from the
@@ -61,8 +61,9 @@ weighted energy with a single backward pass.
 ...     energies = model((species, xyz_qm.float())).energies
 ...     return HARTREE_TO_KJ_PER_MOL * energies
 
-We can now create the engine, passing ``interpolate="end_states"``. The QM
-region must be the whole merged molecule:
+We can now create the engine, passing ``interpolate="end_states"``. Here the
+QM region is the whole merged molecule (see
+`below <#perturbing-part-of-a-molecule>`_ for part of a molecule):
 
 >>> qm_mols, engine = sr.qm.create_engine(
 ...     mols,
@@ -74,7 +75,7 @@ region must be the whole merged molecule:
 ... )
 
 This returns a copy of the system in which the MM angle and torsion terms,
-and the intramolecular non-bonded interactions, between atoms that are real
+and the intramolecular non-bonded interactions, between QM atoms that are real
 in each end state are removed, since the ML model replaces them. Terms that
 involve a ghost atom are kept, since they hold the ghost atoms in place. The
 bonds are kept, so that they can be constrained in the same way as for an MM
@@ -160,19 +161,21 @@ Then add the embedding stages to the λ schedule:
 >>> print(schedule)
 LambdaSchedule(
   embedding_off: initial
-    charge: λ * initial
     qmff::embed: -λ + 1
   morph: (-λ + 1) * initial + λ * final
     qmff::embed: 0
   embedding_on: final
-    charge: (-λ + 1) * final
     qmff::embed: λ
 )
 
 At λ = 0 the perturbed molecule is in its reference state, with
-electrostatic embedding and no MM charges. During the ``embedding_off`` stage,
-the ``embed`` lever of the ``qmff`` force scales the embedding energy to zero
-while the MM charges grow to their reference values. The ``morph`` stage then
+electrostatic embedding. The MM charges of the perturbed molecule are kept,
+so that its electrostatic interactions with its environment are calculated
+by ``OpenMM`` at all ranges, and within the cutoff the embedding energy
+replaces the Coulomb interactions between its MM charges and those of its
+environment. During the ``embedding_off`` stage, the ``embed`` lever of the
+``qmff`` force scales this replacement to zero, leaving mechanical embedding.
+The ``morph`` stage then
 perturbs the molecule with mechanical embedding, and the ``embedding_on``
 stage switches the electrostatic embedding back on in the perturbed state.
 All of the other levers are held at their reference values in the first
@@ -225,6 +228,22 @@ while the MM interactions with the environment are decoupled as usual:
     For production absolute binding free energy calculations, which need
     restraints and a suitable λ schedule and softcore potential, we recommend
     using `SOMD2 <https://github.com/OpenBioSim/somd2>`_.
+
+Perturbing part of a molecule
+-----------------------------
+
+The QM region can also be part of a perturbable molecule, e.g. a mutated
+residue in a protein, by passing a selection from the molecule as the QM
+atoms. As described in the `introduction <01_intro.html>`_, a hydrogen link
+atom is added for each bond between the QM region and the rest of the
+molecule, and is passed to the callback as an extra real atom, after the QM
+atoms, in both end states. Its position depends on the bond lengths of each
+end state. The atoms bonded across the boundary must be real, with the same
+element, in both end states, so the boundary should be placed away from the
+perturbed atoms. With ``redistribute_charge=True``, the excess charge of the
+QM region in each end state is moved to the MM atoms of its residues, so that
+the QM region has an integer charge in both states. The MM terms between QM
+atoms are removed as before, while those that involve any other atom are kept.
 
 Performance
 -----------
