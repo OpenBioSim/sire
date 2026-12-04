@@ -116,11 +116,21 @@ def _host_callback(electrostatic):
 
 
 def _energy_and_forces(
-    mols, qm_atoms, electrostatic, gpu_resident, cuda_graph=False, cutoff_type="pme"
+    mols,
+    qm_atoms,
+    electrostatic,
+    gpu_resident,
+    cuda_graph=False,
+    cutoff_type="pme",
+    callback=None,
+    max_mm_atoms=None,
 ):
-    callback = (
-        _gpu_callback(electrostatic) if gpu_resident else _host_callback(electrostatic)
-    )
+    if callback is None:
+        callback = (
+            _gpu_callback(electrostatic)
+            if gpu_resident
+            else _host_callback(electrostatic)
+        )
 
     qm_mols, engine = sr.qm.create_engine(
         mols,
@@ -131,6 +141,7 @@ def _energy_and_forces(
         switch_width=0.0,
         gpu_resident=gpu_resident,
         cuda_graph=cuda_graph,
+        max_mm_atoms=max_mm_atoms,
     )
 
     d = qm_mols.dynamics(
@@ -176,6 +187,51 @@ def _compare(mols, qm_atoms, electrostatic, cuda_graph=False, cutoff_type="pme")
     assert np.abs(f_dev - f_host).max() < 1e-2
 
 
+def test_gpu_resident_max_mm_atoms_left_to_mm(ala_mols, monkeypatch):
+    """
+    MM atoms within the cutoff that don't fit in 'max_mm_atoms' are left to the
+    MM force, rather than having their Coulomb energy subtracted.
+    """
+    from sire.qm._gpu_resident import GpuResidentCallback
+
+    monkeypatch.setattr(GpuResidentCallback, "_resize", lambda self, state: None)
+
+    mols = ala_mols.clone()
+    charges_qm = torch.tensor(
+        [atom.charge().value() for atom in mols[0].atoms()],
+        dtype=torch.float64,
+        device="cuda",
+    )
+
+    # The Coulomb energy that the embedding replaces, so only the MM energy and
+    # the pair energy remain.
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        xyz_qm = xyz_qm.detach().requires_grad_(True)
+        xyz_mm = xyz_mm.detach().requires_grad_(True)
+        r = torch.linalg.norm(xyz_mm.unsqueeze(1) - xyz_qm.unsqueeze(0), dim=2)
+        energy = (
+            _pair_energy(xyz_qm)
+            + COULOMB * (charges_mm.unsqueeze(1) * charges_qm / r).sum()
+        )
+        f_qm, f_mm = _forces(energy, [xyz_qm, xyz_mm])
+        return energy, f_qm, f_mm
+
+    results = [
+        _energy_and_forces(
+            mols,
+            mols[0],
+            True,
+            gpu_resident=True,
+            callback=callback,
+            max_mm_atoms=max_mm_atoms,
+        )
+        for max_mm_atoms in (None, 10)
+    ]
+
+    assert results[1][0] == pytest.approx(results[0][0], abs=1e-3)
+    assert np.abs(results[1][1] - results[0][1]).max() < 1e-2
+
+
 @pytest.mark.parametrize("electrostatic", [False, True])
 @pytest.mark.parametrize("cuda_graph", [False, True])
 def test_gpu_resident_matches_host(ala_mols, electrostatic, cuda_graph):
@@ -219,6 +275,67 @@ def test_gpu_resident_requires_flag_types(ala_mols):
 
     with pytest.raises(ValueError):
         sr.qm.create_engine(mols, mols[0], _host_callback(False), cuda_graph=True)
+
+    with pytest.raises(ValueError):
+        sr.qm.create_engine(mols, mols[0], _host_callback(False), max_mm_atoms=10)
+
+    with pytest.raises(ValueError):
+        sr.qm.create_engine(
+            mols, mols[0], _gpu_callback(False), gpu_resident=True, max_mm_atoms=0
+        )
+
+    with pytest.raises(ValueError):
+        sr.qm.create_engine(
+            mols,
+            mols[0],
+            _gpu_callback(False),
+            gpu_resident=True,
+            mechanical_embedding=True,
+            max_mm_atoms=10,
+        )
+
+
+@pytest.mark.parametrize("max_mm_atoms", [None, 10])
+@pytest.mark.parametrize("cuda_graph", [False, True])
+def test_gpu_resident_max_mm_atoms(ala_mols, max_mm_atoms, cuda_graph):
+    """
+    After the first call, only the MM atoms nearest the QM region are passed,
+    and a 'max_mm_atoms' that is too small is increased, with a warning.
+    """
+    mols = ala_mols.clone()
+    num_mm = mols.num_atoms() - mols[0].num_atoms()
+
+    sizes = []
+    gpu_callback = _gpu_callback(True)
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        sizes.append(xyz_mm.shape[0])
+        return gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    e_host, f_host = _energy_and_forces(mols, mols[0], True, gpu_resident=False)
+
+    import warnings
+
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        e_dev, f_dev = _energy_and_forces(
+            mols,
+            mols[0],
+            True,
+            gpu_resident=True,
+            cuda_graph=cuda_graph,
+            callback=callback,
+            max_mm_atoms=max_mm_atoms,
+        )
+
+    warned = any("max_mm_atoms" in str(x.message) for x in w)
+    assert warned == (max_mm_atoms is not None)
+
+    assert sizes[0] == (num_mm if max_mm_atoms is None else max_mm_atoms)
+    assert 10 < sizes[-1] < num_mm
+
+    assert e_dev == pytest.approx(e_host, abs=1e-3)
+    assert np.abs(f_dev - f_host).max() < 1e-2
 
 
 def test_gpu_resident_graph_per_context(ala_mols):

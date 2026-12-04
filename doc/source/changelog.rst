@@ -254,9 +254,10 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 
 * Added a ``gpu_resident`` option to ``sire.qm.create_engine`` and ``sire.qm.emle`` that
   evaluates a PyTorch ML/MM callback on GPU-resident data on the OpenMM CUDA platform,
-  avoiding copies between the GPU and host. All MM atoms are passed to the callback, so
-  that the model applies its own cutoff, e.g. with ``emle.models.preprocess``, and
-  link atoms use the same charge-shift scheme as the host implementation. The
+  avoiding copies between the GPU and host. A fixed number of the MM atoms nearest the
+  QM region are passed to the callback, set by the ``max_mm_atoms`` option, which by
+  default is sized on the first call and increased as needed, and link atoms use the
+  same charge-shift scheme as the host implementation. The
   ``cuda_graph`` option captures the callback in a CUDA graph. On Linux, the CUDA code is
   built as a separate library, which needs only the CUDA headers, and is only loaded when
   used. ``sire.qm.emle`` restricts ``ANI2xEMLE`` models to the elements in the QM region,
@@ -331,8 +332,8 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   to the callback are subtracted, with excluded and scaled pairs as in the MM force.
   The embedding energy only replaces short-range interactions, so truncating it at the
   cutoff no longer causes artefacts for charged QM regions. MM atoms are selected and
-  switched individually rather than by residue. GPU-resident callbacks are passed all
-  MM atoms, re-imaged about the QM region, with switched charges that are zero beyond
+  switched individually rather than by residue. GPU-resident callbacks are passed the
+  nearest MM atoms, re-imaged about the QM region, with switched charges that are zero beyond
   the cutoff, and may return the gradient with respect to the MM charges. The ``embed``
   lever of an ``interpolate="end_states"`` engine now scales the embedding energy less
   the Coulomb energy it replaces, rather than the MM charges of the QM atoms, and the

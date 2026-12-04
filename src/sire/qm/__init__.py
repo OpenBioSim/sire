@@ -25,6 +25,7 @@ def create_engine(
     switch_width=0.2,
     gpu_resident=False,
     cuda_graph=False,
+    max_mm_atoms=None,
     interpolate="mm_ml",
     map=None,
     _engine_class=None,
@@ -106,13 +107,14 @@ def create_engine(
         callback is called as callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
         with torch tensors on the GPU: the atomic numbers, the MM charges, the
         QM and MM positions in Angstrom and the cell vectors in Angstrom, or
-        None for non-periodic systems. All MM atoms are passed (none with
-        mechanical embedding), so that the shapes don't change, re-imaged about
-        the centre of the QM region, with their charges scaled by the switching
-        function and zero beyond the cutoff. 'neighbour_list_frequency' isn't
-        used. It should return the energy in kJ/mol, the QM and MM forces in
-        kJ/mol/nm and, optionally, the gradient of the energy with respect to
-        the MM charges in kJ/mol/e, as torch tensors.
+        None for non-periodic systems. A fixed number of the MM atoms nearest
+        the QM region are passed (none with mechanical embedding), set by
+        'max_mm_atoms', re-imaged about the centre of the QM region, with their
+        charges scaled by the switching function and zero beyond the cutoff.
+        'neighbour_list_frequency' isn't used. It should return the energy in
+        kJ/mol, the QM and MM forces in kJ/mol/nm and, optionally, the
+        gradient of the energy with respect to the MM charges in kJ/mol/e, as
+        torch tensors.
 
         On its own this gives little speed-up, since the model usually
         dominates. The gain comes with a capturable model and 'cuda_graph',
@@ -123,6 +125,14 @@ def create_engine(
         Whether to capture the GPU-resident callback in a CUDA graph, which
         removes most of the per-call overhead. The callback must be
         capturable, i.e. have no host synchronisation or data-dependent shapes.
+
+    max_mm_atoms : int, optional, default=None
+        The number of MM atoms passed to the GPU-resident callback with
+        electrostatic embedding. If None, it is set from the number within the
+        cutoff on the first call, plus 25%. Every 100 calls, it is increased if
+        the most within the cutoff so far is close to it, and the CUDA graph is
+        recaptured. MM atoms within the cutoff that don't fit interact with the
+        QM region at the MM level, with a warning when it is increased.
 
     interpolate : str, optional, default="mm_ml"
         How the QM energy is interpolated with lambda. With "mm_ml", the
@@ -267,13 +277,23 @@ def create_engine(
     if cuda_graph and not gpu_resident:
         raise ValueError("'cuda_graph' requires 'gpu_resident'")
 
+    if max_mm_atoms is not None:
+        if not isinstance(max_mm_atoms, int) or isinstance(max_mm_atoms, bool):
+            raise TypeError("'max_mm_atoms' must be of type 'int'")
+        if max_mm_atoms < 1:
+            raise ValueError("'max_mm_atoms' must be >= 1")
+        if not gpu_resident or mechanical_embedding:
+            raise ValueError(
+                "'max_mm_atoms' requires 'gpu_resident' and electrostatic embedding"
+            )
+
     if gpu_resident:
         if neighbour_list_frequency > 0:
             import warnings as _warnings
 
             _warnings.warn(
-                "'neighbour_list_frequency' is ignored with 'gpu_resident', since all MM "
-                "atoms are passed to the callback."
+                "'neighbour_list_frequency' is ignored with 'gpu_resident', since the "
+                "nearest MM atoms are selected on the GPU at every step."
             )
 
         from ._gpu_resident import GpuResidentCallback
@@ -281,6 +301,7 @@ def create_engine(
         py_object = GpuResidentCallback(
             getattr(py_object, callback) if callback else py_object,
             cuda_graph=cuda_graph,
+            max_mm_atoms=max_mm_atoms,
         )
         callback = ""
 
