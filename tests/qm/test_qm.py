@@ -913,6 +913,32 @@ def test_qm_reaction_field_serialization(ala_mols):
     ) == pytest.approx(state.getPotentialEnergy().value_in_unit(kj), abs=1e-4)
 
 
+def test_qm_serialization_exit():
+    """Python exits cleanly after a QM force has been serialised."""
+    import subprocess
+    import sys
+
+    script = """
+import numpy as np
+import openmm
+import sire as sr
+
+def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+    return 0.0, np.zeros((len(xyz_qm), 3)).tolist(), np.zeros((len(xyz_mm), 3)).tolist()
+
+mols = sr.load_test_files("ala.top", "ala.crd")
+qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, cutoff="7.5 A")
+d = qm_mols.dynamics(qm_engine=engine, constraint="none", platform="reference")
+for _ in range(2):
+    openmm.XmlSerializer.deserialize(openmm.XmlSerializer.serialize(d.context().getSystem()))
+"""
+
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, timeout=600
+    )
+    assert result.returncode == 0, result.stderr
+
+
 def test_qm_h_bond_constraints(ala_mols):
     """Bonds between QM atoms keep their constraints, since they aren't broken."""
     mols = ala_mols.clone()

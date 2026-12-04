@@ -351,6 +351,10 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   replaces. Use the ``lambda_value`` or ``lambda_interpolate`` options of ``dynamics``
   instead.
 
+* Fixed a segmentation fault when Python exits after a ``PyQMForce`` has been serialised.
+  The Python callbacks of serialised forces are now released at exit, and each callback is
+  registered once rather than every time it is serialised.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

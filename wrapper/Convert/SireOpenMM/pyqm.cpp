@@ -62,22 +62,48 @@ static const double VIRTUAL_PC_DELTA = 0.01;
 ///////// Implementation of PyQMCallback
 /////////
 
-// A registry to store Python callback objects.
-QHash<QUuid, bp::object> py_object_registry;
+// The Python callback objects of streamed callbacks, by UUID. The GIL is taken
+// before the mutex, since copying or releasing an object needs it.
+static QHash<QString, bp::object> py_object_registry;
+static std::mutex py_object_mutex;
+static bool py_object_registry_closed = false;
+static bool py_object_registry_atexit = false;
 
-// A mutex to protect the registry.
-std::mutex py_object_mutex;
-
-// Set a callback Python object in the registry using a mutex.
-void setPyObject(bp::object cb, QString uuid)
+// Release the registry at Python exit, since its objects can't be released
+// after the interpreter has shut down.
+static void clearPyObjects()
 {
+    QHash<QString, bp::object> objects;
+
+    {
+        std::lock_guard<std::mutex> lock(py_object_mutex);
+        objects.swap(py_object_registry);
+        py_object_registry_closed = true;
+    }
+}
+
+static void setPyObject(const bp::object &cb, const QString &uuid)
+{
+    SireHelpers::ScopedGILAcquire gil;
     std::lock_guard<std::mutex> lock(py_object_mutex);
-    py_object_registry[uuid] = cb;
-};
 
-// Get a callback object from the registry using a mutex.
-bp::object getPythonObject(QString uuid)
+    if (py_object_registry_closed)
+    {
+        return;
+    }
+
+    if (not py_object_registry_atexit)
+    {
+        bp::import("atexit").attr("register")(bp::make_function(&clearPyObjects));
+        py_object_registry_atexit = true;
+    }
+
+    py_object_registry[uuid] = cb;
+}
+
+static void getPyObject(const QString &uuid, bp::object &cb)
 {
+    SireHelpers::ScopedGILAcquire gil;
     std::lock_guard<std::mutex> lock(py_object_mutex);
 
     if (not py_object_registry.contains(uuid))
@@ -88,7 +114,7 @@ bp::object getPythonObject(QString uuid)
                                      CODELOC);
     }
 
-    return py_object_registry[uuid];
+    cb = py_object_registry.value(uuid);
 }
 
 static const RegisterMetaType<PyQMCallback> r_pyqmcallback(NO_ROOT);
@@ -99,13 +125,9 @@ QDataStream &operator<<(QDataStream &ds, const PyQMCallback &pyqmcallback)
 
     SharedDataStream sds(ds);
 
-    // Generate a unique identifier for the callback.
-    auto uuid = QUuid::createUuid().toString();
+    sds << pyqmcallback.uuid << pyqmcallback.name << pyqmcallback.is_method;
 
-    sds << uuid << pyqmcallback.name << pyqmcallback.is_method;
-
-    // Set the Python object in the registry.
-    setPyObject(pyqmcallback.py_object, uuid);
+    setPyObject(pyqmcallback.py_object, pyqmcallback.uuid);
 
     return ds;
 }
@@ -118,13 +140,11 @@ QDataStream &operator>>(QDataStream &ds, PyQMCallback &pyqmcallback)
     {
         SharedDataStream sds(ds);
 
-        QString uuid;
-
         // Get the UUID of the Python object and the callback name.
-        sds >> uuid >> pyqmcallback.name >> pyqmcallback.is_method;
+        sds >> pyqmcallback.uuid >> pyqmcallback.name >> pyqmcallback.is_method;
 
         // Set the Python object.
-        pyqmcallback.py_object = getPythonObject(uuid);
+        getPyObject(pyqmcallback.uuid, pyqmcallback.py_object);
     }
     else
         throw version_error(v, "1", r_pyqmcallback, CODELOC);
@@ -132,11 +152,12 @@ QDataStream &operator>>(QDataStream &ds, PyQMCallback &pyqmcallback)
     return ds;
 }
 
-PyQMCallback::PyQMCallback()
+PyQMCallback::PyQMCallback() : uuid(QUuid::createUuid().toString())
 {
 }
 
-PyQMCallback::PyQMCallback(bp::object py_object, QString name) : py_object(py_object), name(name)
+PyQMCallback::PyQMCallback(bp::object py_object, QString name)
+    : py_object(py_object), name(name), uuid(QUuid::createUuid().toString())
 {
     // Is this a method or free function.
     if (name.isEmpty())

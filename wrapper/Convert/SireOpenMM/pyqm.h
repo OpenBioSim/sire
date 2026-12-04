@@ -186,6 +186,9 @@ namespace SireOpenMM
         bp::object py_object;
         QString name;
         bool is_method = true;
+
+        // Identifies the Python object in the registry when streamed. Kept by copies.
+        QString uuid;
     };
 
     class PyQMForce : public QMForce
