@@ -29,6 +29,7 @@ def create_engine(
     interpolate="mm_ml",
     map=None,
     _engine_class=None,
+    _pme=False,
 ):
     """
     Create a QM engine to that can be used for QM/MM simulations with sire.mol.dynamics.
@@ -302,6 +303,7 @@ def create_engine(
             getattr(py_object, callback) if callback else py_object,
             cuda_graph=cuda_graph,
             max_mm_atoms=max_mm_atoms,
+            pme=_pme,
         )
         callback = ""
 

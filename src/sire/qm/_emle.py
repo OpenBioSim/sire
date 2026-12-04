@@ -395,6 +395,8 @@ def emle(
             interpolate=interpolate,
             map=user_map,
             _engine_class=EMLEEngine,
+            # TEMPORARY: models created with electrostatics="pme".
+            _pme=getattr(getattr(calculator, "_emle", None), "_use_pme", False),
         )
 
     # Create an engine from an EMLE calculator.

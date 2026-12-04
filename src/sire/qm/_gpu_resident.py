@@ -74,10 +74,12 @@ class GpuResidentCallback:
     _check_interval = 100
     _headroom = 1.25
 
-    def __init__(self, func, cuda_graph=False, max_mm_atoms=None):
+    def __init__(self, func, cuda_graph=False, max_mm_atoms=None, pme=False):
         self._func = func
         self._cuda_graph = cuda_graph
         self._initial_max_mm_atoms = max_mm_atoms
+        # TEMPORARY: the model sums the embedding over all periodic images by PME.
+        self._pme = pme
         self._numbers = None
         self._is_mechanical = False
         self._links = None
@@ -294,6 +296,12 @@ class GpuResidentCallback:
                 for qm, mm, scales in self._coulomb
             ]
 
+            # TEMPORARY: the model subtracts the PME energy of these charges.
+            if self._pme:
+                if self._links is not None:
+                    raise NotImplementedError("PME models don't support link atoms")
+                self._func.model._emle._qm_mm_charges = self._charges_qm
+
         if self._end_state_numbers is not None:
             numbers = self._end_state_numbers
             self._offsets = self._reference_energies(device)
@@ -441,6 +449,9 @@ class GpuResidentCallback:
         num_qm = self._xyz_qm.shape[0]
         num_mm = self._xyz_mm.shape[0]
 
+        if self._pme:
+            return self._embed_pme(xyz_qm, xyz_mm)
+
         real = (self._numbers_tensor.reshape(num_states, -1) > 0).to(xyz_qm.dtype)
         centre = (real.unsqueeze(-1) * xyz_qm).sum(dim=1) / real.sum(
             dim=1, keepdim=True
@@ -528,6 +539,35 @@ class GpuResidentCallback:
             return 1.0 / r
         k_rf, c_rf, cutoff_rf = self._reaction_field
         return torch.where(r < cutoff_rf, 1.0 / r + k_rf * r**2 - c_rf, 0.0)
+
+    def _embed_pme(self, xyz_qm, xyz_mm):
+        """
+        TEMPORARY: pass every MM atom with its unswitched charge. The model
+        subtracts the full PME energy of the QM atoms' MM charges, so only the
+        excluded and scaled pairs are corrected to the MM force's plain Coulomb.
+        """
+        import torch
+
+        num_states = xyz_qm.shape[0]
+        charges_qm = self._charges_qm
+        charges_mm = self._charges_mm.expand(num_states, -1)
+
+        corrections = []
+        for i in range(num_states):
+            qm, mm, scales = self._coulomb_tensors[
+                min(i, len(self._coulomb_tensors) - 1)
+            ]
+            delta = _minimum_image(xyz_mm[mm] - xyz_qm[i, qm], self._cell)
+            r = torch.linalg.vector_norm(delta, dim=-1)
+            corrections.append(
+                (charges_qm[i, qm] * charges_mm[i, mm] * (scales - 1.0) / r).sum()
+            )
+
+        return (
+            xyz_mm.unsqueeze(0).expand(num_states, -1, -1),
+            self._charges_ext.expand(num_states, -1),
+            _COULOMB_CONSTANT * torch.stack(corrections),
+        )
 
     def _run(self):
         import torch
@@ -743,7 +783,7 @@ class GpuResidentCallback:
 
             state["calls"] += 1
 
-            if not self._is_mechanical:
+            if not self._is_mechanical and not self._pme:
                 state["since_check"] += 1
                 if not state["sized"] or state["since_check"] >= self._check_interval:
                     self._resize(state)
@@ -836,6 +876,7 @@ def emle_callback(model, qm_charge):
             _HARTREE_TO_KJ_PER_MOL * grad_q.double(),
         )
 
+    callback.model = model
     return callback
 
 
@@ -881,4 +922,5 @@ def emle_end_states_callback(model, qm_charges):
 
         return _HARTREE_TO_KJ_PER_MOL * energies
 
+    callback.model = model
     return callback
