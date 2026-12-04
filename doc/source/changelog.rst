@@ -225,8 +225,10 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   solve the system's constraints at either end state, e.g. for a perturbed hydrogen on a
   methyl group, when OpenMM's are used with a warning. REST2 is supported for both
   perturbable and non-perturbable atoms, while ``tune_pme`` raises an error since
-  cuPotential chooses its own PME parameters and tolerance. The plugin library is added to
-  the RPATH, so ``LD_LIBRARY_PATH`` doesn't need to be set.
+  cuPotential chooses its own PME parameters and tolerance. The support is built as a
+  separate library that is only loaded when ``use_cupotential`` is requested, so Sire
+  doesn't depend on the plugin otherwise. Its RPATH includes the plugin library, so
+  ``LD_LIBRARY_PATH`` doesn't need to be set.
 
 * Fixed exceptions between to and from ghost atoms, e.g. 1-4 pairs through a shared
   anchor, keeping a hard Coulomb interaction at intermediate lambda. Overlapping

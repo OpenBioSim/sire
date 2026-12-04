@@ -58,9 +58,7 @@
 
 #include <QDebug>
 
-#ifdef SIRE_USE_CUPOTENTIAL
-#include "nvopenmm/NonbondedForce.h"
-#endif
+#include "cupotential.h"
 
 using SireBase::PropertyMap;
 using SireCAS::LambdaSchedule;
@@ -1040,7 +1038,6 @@ void _set_pme_parameters(OpenMM::NonbondedForce &cljff,
     cljff.setPMEParameters(alpha, nx, ny, nz);
 }
 
-#ifdef SIRE_USE_CUPOTENTIAL
 /** Replace the "clj" NonbondedForce in 'system' with a cuPotential
  *  NvOpenMM::NonbondedForce converted from it. The new force is appended
  *  to the System and the lever's force indices are updated to match.
@@ -1048,6 +1045,16 @@ void _set_pme_parameters(OpenMM::NonbondedForce &cljff,
 void _convert_clj_to_cupotential(OpenMM::System &system,
                                  LambdaLever &lambda_lever)
 {
+    std::string error;
+    const auto *cupotential = loadCuPotential(&error);
+
+    if (cupotential == nullptr)
+        throw SireError::unsupported(QObject::tr(
+                                         "'use_cupotential' was requested, but Sire's cuPotential "
+                                         "support couldn't be loaded: %1")
+                                         .arg(QString::fromStdString(error)),
+                                     CODELOC);
+
     const int clj_idx = lambda_lever.getForceIndex("clj");
 
     if (clj_idx < 0)
@@ -1080,23 +1087,21 @@ void _convert_clj_to_cupotential(OpenMM::System &system,
 
     const double tolerance = cljff->getEwaldErrorTolerance();
 
-    if (std::abs(tolerance - NvOpenMM::NonbondedForce::ForceErrorTolerance) > 1e-12)
+    if (std::abs(tolerance - cupotential->getErrorTolerance()) > 1e-12)
         throw SireError::incompatible_error(QObject::tr(
                                                 "cuPotential requires a PME tolerance of %1, but %2 was "
                                                 "requested. Remove the 'tolerance' option, or set it to %1.")
-                                                .arg(NvOpenMM::NonbondedForce::ForceErrorTolerance)
+                                                .arg(cupotential->getErrorTolerance())
                                                 .arg(tolerance),
                                             CODELOC);
 
-    auto *nvff = new NvOpenMM::NonbondedForce(*cljff, NvOpenMM::NonbondedForce::AutoBoxSafety,
-                                              NvOpenMM::NonbondedForce::Prolate);
+    auto *nvff = cupotential->convert(*cljff);
     nvff->setName("CuPotentialNonbondedForce");
 
     system.removeForce(clj_idx);
     lambda_lever.removeForceIndex(clj_idx);
     lambda_lever.setForceIndex("clj", system.addForce(nvff));
 }
-#endif
 
 /** Set the coulomb and LJ cutoff in the passed NonbondedForce,
  *  based on the information in the passed ForceFieldInfo.
@@ -3557,15 +3562,7 @@ OpenMMMetaData SireOpenMM::sire_to_openmm_system(OpenMM::System &system,
     // Replace the completed clj force with cuPotential's equivalent, if requested.
     if (map.specified("use_cupotential") and map["use_cupotential"].value().asABoolean())
     {
-#ifdef SIRE_USE_CUPOTENTIAL
         _convert_clj_to_cupotential(system, lambda_lever);
-#else
-        throw SireError::unsupported(QObject::tr(
-                                         "'use_cupotential' was requested, but this version of Sire was "
-                                         "built without cuPotential support. Rebuild with "
-                                         "SIRE_CUPOTENTIAL_DIR set."),
-                                     CODELOC);
-#endif
     }
 
     ///
