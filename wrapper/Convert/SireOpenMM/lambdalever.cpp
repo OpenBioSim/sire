@@ -35,19 +35,11 @@
 
 #include "tostring.h"
 
-#ifdef SIRE_USE_CUPOTENTIAL
-#include "nvopenmm/NonbondedForce.h"
-#endif
+#include "cupotential.h"
 
 using namespace SireOpenMM;
 using namespace SireCAS;
 using namespace SireBase;
-
-#ifdef SIRE_USE_CUPOTENTIAL
-#define CLJ_CALL(call) (nv != nullptr ? nv->call : stock->call)
-#else
-#define CLJ_CALL(call) (stock->call)
-#endif
 
 namespace
 {
@@ -56,67 +48,79 @@ namespace
     class CLJForce
     {
     public:
-        explicit CLJForce(OpenMM::Force &force)
+        explicit CLJForce(OpenMM::Force &force) : force(force)
         {
             stock = dynamic_cast<OpenMM::NonbondedForce *>(&force);
-#ifdef SIRE_USE_CUPOTENTIAL
+
             if (stock == nullptr)
-                nv = dynamic_cast<NvOpenMM::NonbondedForce *>(&force);
-            if (stock == nullptr and nv == nullptr)
-#else
-            if (stock == nullptr)
-#endif
-                throw SireError::invalid_cast(QObject::tr(
-                                                  "Cannot cast the force called 'clj' to a NonbondedForce. "
-                                                  "We think it is a %1.")
-                                                  .arg(QString::fromStdString(force.getName())),
-                                              CODELOC);
+            {
+                nv = loadCuPotential();
+
+                if (nv == nullptr or not nv->isNonbondedForce(force))
+                    throw SireError::invalid_cast(QObject::tr(
+                                                      "Cannot cast the force called 'clj' to a NonbondedForce. "
+                                                      "We think it is a %1.")
+                                                      .arg(QString::fromStdString(force.getName())),
+                                                  CODELOC);
+            }
         }
 
         int getNumParticles() const
         {
-            return CLJ_CALL(getNumParticles());
+            return stock ? stock->getNumParticles() : nv->getNumParticles(force);
         }
 
         double getCutoffDistance() const
         {
-            return CLJ_CALL(getCutoffDistance());
+            return stock ? stock->getCutoffDistance() : nv->getCutoffDistance(force);
         }
 
         void getParticleParameters(int i, double &q, double &sig, double &eps) const
         {
-            CLJ_CALL(getParticleParameters(i, q, sig, eps));
+            if (stock)
+                stock->getParticleParameters(i, q, sig, eps);
+            else
+                nv->getParticleParameters(force, i, q, sig, eps);
         }
 
         void setParticleParameters(int i, double q, double sig, double eps)
         {
-            CLJ_CALL(setParticleParameters(i, q, sig, eps));
+            if (stock)
+                stock->setParticleParameters(i, q, sig, eps);
+            else
+                nv->setParticleParameters(force, i, q, sig, eps);
         }
 
         void getExceptionParameters(int i, int &a0, int &a1, double &qq, double &sig, double &eps) const
         {
-            CLJ_CALL(getExceptionParameters(i, a0, a1, qq, sig, eps));
+            if (stock)
+                stock->getExceptionParameters(i, a0, a1, qq, sig, eps);
+            else
+                nv->getExceptionParameters(force, i, a0, a1, qq, sig, eps);
         }
 
         void setExceptionParameters(int i, int a0, int a1, double qq, double sig, double eps)
         {
-            CLJ_CALL(setExceptionParameters(i, a0, a1, qq, sig, eps));
+            if (stock)
+                stock->setExceptionParameters(i, a0, a1, qq, sig, eps);
+            else
+                nv->setExceptionParameters(force, i, a0, a1, qq, sig, eps);
         }
 
         void updateParametersInContext(OpenMM::Context &context)
         {
-            CLJ_CALL(updateParametersInContext(context));
+            if (stock)
+                stock->updateParametersInContext(context);
+            else
+                nv->updateParametersInContext(force, context);
         }
 
     private:
+        OpenMM::Force &force;
         OpenMM::NonbondedForce *stock = nullptr;
-#ifdef SIRE_USE_CUPOTENTIAL
-        NvOpenMM::NonbondedForce *nv = nullptr;
-#endif
+        const CuPotentialInterface *nv = nullptr;
     };
 }
-
-#undef CLJ_CALL
 
 //////
 ////// Implementation of MolLambdaCache
