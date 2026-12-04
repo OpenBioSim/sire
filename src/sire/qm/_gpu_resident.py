@@ -482,20 +482,20 @@ class GpuResidentCallback:
         # atoms and virtual point charges.
         charges_qm = self._charges_qm
         charges_mm = switch[:, :num_mm] * self._charges_mm.expand(num_states, -1)
-        inv_r = 1.0 / r[:, :num_mm, :num_qm]
+        r_qm_mm = r[:, :, :num_qm]
 
-        if self._reaction_field is None:
-            kernel = inv_r
+        # Only the selected MM atoms have non-zero switched charges.
+        if idx is None:
+            q_sel, r_sel = charges_mm, r_qm_mm[:, :num_mm]
         else:
-            k_rf, c_rf, cutoff_rf = self._reaction_field
-            r_qm_mm = r[:, :num_mm, :num_qm]
-            kernel = torch.where(
-                r_qm_mm < cutoff_rf, inv_r + k_rf * r_qm_mm**2 - c_rf, 0.0
-            )
+            # The virtual point charges aren't in the MM force.
+            q_pad = torch.nn.functional.pad(charges_mm, (0, switch.shape[-1] - num_mm))
+            q_sel = torch.gather(q_pad, 1, idx)
+            r_sel = torch.gather(r_qm_mm, 1, idx.unsqueeze(-1).expand(-1, -1, num_qm))
 
-        coulomb = (charges_mm.unsqueeze(-1) * charges_qm.unsqueeze(1) * kernel).sum(
-            dim=(1, 2)
-        )
+        coulomb = (
+            q_sel.unsqueeze(-1) * charges_qm.unsqueeze(1) * self._coulomb_kernel(r_sel)
+        ).sum(dim=(1, 2))
 
         # Exceptions are scaled plain Coulomb, without the reaction field.
         corrections = []
@@ -503,11 +503,12 @@ class GpuResidentCallback:
             qm, mm, scales = self._coulomb_tensors[
                 min(i, len(self._coulomb_tensors) - 1)
             ]
+            r_exc = r_qm_mm[i, mm, qm]
             corrections.append(
                 (
                     charges_qm[i, qm]
                     * charges_mm[i, mm]
-                    * (scales * inv_r[i, mm, qm] - kernel[i, mm, qm])
+                    * (scales / r_exc - self._coulomb_kernel(r_exc))
                 ).sum()
             )
 
@@ -518,6 +519,15 @@ class GpuResidentCallback:
             charges = torch.gather(charges, 1, idx)
 
         return xyz_mm, charges, coulomb
+
+    def _coulomb_kernel(self, r):
+        """The QM-MM Coulomb kernel of the MM force, with any reaction field."""
+        import torch
+
+        if self._reaction_field is None:
+            return 1.0 / r
+        k_rf, c_rf, cutoff_rf = self._reaction_field
+        return torch.where(r < cutoff_rf, 1.0 / r + k_rf * r**2 - c_rf, 0.0)
 
     def _run(self):
         import torch
