@@ -54,9 +54,18 @@ namespace
 
             if (stock == nullptr)
             {
-                nv = loadCuPotential();
+                std::string error;
+                nv = loadCuPotential(&error);
 
-                if (nv == nullptr or not nv->isNonbondedForce(force))
+                if (nv == nullptr)
+                    throw SireError::invalid_cast(QObject::tr(
+                                                      "The force called 'clj' is a %1, which isn't a NonbondedForce, "
+                                                      "and Sire's cuPotential support couldn't be loaded: %2")
+                                                      .arg(QString::fromStdString(force.getName()))
+                                                      .arg(QString::fromStdString(error)),
+                                                  CODELOC);
+
+                if (not nv->isNonbondedForce(force))
                     throw SireError::invalid_cast(QObject::tr(
                                                       "Cannot cast the force called 'clj' to a NonbondedForce. "
                                                       "We think it is a %1.")
