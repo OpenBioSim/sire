@@ -53,6 +53,11 @@ else()
    set( SVN_VERSION_NUMBER "UNKNOWN VERSION | **UNCLEAN**" )
 endif()
 
+# Escape backslashes, e.g. in Windows paths, since these are written as C strings.
+foreach( var SVN_REPOSITORY_URL SVN_VERSION_NUMBER SVN_REPOSITORY_BRANCH )
+   string( REPLACE "\\" "\\\\" ${var} "${${var}}" )
+endforeach()
+
 # now write this version info to a header file
 configure_file( ${CMAKE_SOURCE_DIR}/build/cmake/sire_version_template.h
                 ${CMAKE_BINARY_DIR}/sire_version.h
