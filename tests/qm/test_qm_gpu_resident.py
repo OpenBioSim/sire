@@ -124,6 +124,7 @@ def _energy_and_forces(
     cutoff_type="pme",
     callback=None,
     max_mm_atoms=None,
+    cutoff=CUTOFF,
 ):
     if callback is None:
         callback = (
@@ -136,7 +137,7 @@ def _energy_and_forces(
         mols,
         qm_atoms,
         callback,
-        cutoff=f"{CUTOFF} A",
+        cutoff=f"{cutoff} A",
         mechanical_embedding=not electrostatic,
         switch_width=0.0,
         gpu_resident=gpu_resident,
@@ -249,6 +250,12 @@ def test_gpu_resident_link_atoms(electrostatic, cutoff_type):
     the excluded and scaled pairs and the reaction field of the subtracted
     Coulomb energy.
     """
+    system, qm_atoms = _link_atom_system()
+    _compare(system, qm_atoms, electrostatic, cutoff_type=cutoff_type)
+
+
+def _link_atom_system():
+    """A protein fragment and nearby waters, with a QM region that needs link atoms."""
     mols = sr.load_test_files("sulfur_link_atom.prm7", "sulfur_link_atom.rst7")
 
     # The residues around the QM region, which contain all of the link atoms,
@@ -263,7 +270,56 @@ def test_gpu_resident_link_atoms(electrostatic, cutoff_type):
     system.set_space(mols.space())
 
     qm_atoms = system[0]["atomnum 3933:3936,2075:2081,589:617,621:625"].atoms()
-    _compare(system, qm_atoms, electrostatic, cutoff_type=cutoff_type)
+    return system, qm_atoms
+
+
+def test_gpu_resident_max_mm_atoms_unselected_exceptions(monkeypatch):
+    """
+    Excluded and scaled QM-MM pairs whose MM atoms aren't among the selected
+    ones contribute nothing to the subtracted Coulomb energy, as when all MM
+    atoms are passed and those atoms are beyond the cutoff.
+    """
+    from sire.qm._gpu_resident import GpuResidentCallback, _distances
+
+    cutoff = 2.5
+    system, qm_atoms = _link_atom_system()
+
+    # Record whether any excluded or scaled pairs have MM atoms that weren't
+    # selected, i.e. beyond the cutoff and switched, with only some selected.
+    unselected = []
+    embed = GpuResidentCallback._embed
+
+    def record(self, xyz_qm, xyz_mm):
+        real = (self._numbers_tensor > 0).to(xyz_qm.dtype).unsqueeze(0)
+        with torch.no_grad():
+            r_min = _distances(xyz_qm, xyz_mm.unsqueeze(0), real, self._cell)[2][0]
+        mm = self._coulomb_tensors[0][1]
+        unselected.append(
+            self._max_mm_atoms < xyz_mm.shape[0]
+            and bool(((r_min[mm] >= cutoff) & ~self._unswitched[mm]).any())
+        )
+        return embed(self, xyz_qm, xyz_mm)
+
+    monkeypatch.setattr(GpuResidentCallback, "_embed", record)
+
+    # Select exactly the MM atoms within the cutoff and the unswitched ones.
+    def exact(self, state):
+        if not state["sized"]:
+            state["sized"] = True
+            self._max_mm_atoms = int(self._max_mm_seen.item())
+            state["tensors"]["_max_mm_atoms"] = self._max_mm_atoms
+
+    results = []
+    for resize in (lambda self, state: None, exact):
+        monkeypatch.setattr(GpuResidentCallback, "_resize", resize)
+        results.append(
+            _energy_and_forces(system, qm_atoms, True, gpu_resident=True, cutoff=cutoff)
+        )
+
+    assert unselected[-1]
+
+    assert results[1][0] == pytest.approx(results[0][0], abs=1e-3)
+    assert np.abs(results[1][1] - results[0][1]).max() < 1e-2
 
 
 def test_gpu_resident_requires_flag_types(ala_mols):
