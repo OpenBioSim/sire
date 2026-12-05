@@ -61,6 +61,22 @@ def _minimum_image(delta, cell):
     return delta - torch.matmul(torch.round(frac), cell)
 
 
+def _distances(xyz_qm, xyz_mm, real, cell):
+    """
+    Re-image the MM atoms of each state about the centre of its real QM atoms.
+    Returns them with their distances to the QM atoms and to the nearest real one.
+    """
+    import torch
+
+    centre = (real.unsqueeze(-1) * xyz_qm).sum(dim=1) / real.sum(dim=1, keepdim=True)
+    xyz_mm = centre.unsqueeze(1) + _minimum_image(xyz_mm - centre.unsqueeze(1), cell)
+
+    # Exact distances, since cdist's exact mode is slow for many MM atoms.
+    r = torch.linalg.vector_norm(xyz_mm.unsqueeze(2) - xyz_qm.unsqueeze(1), dim=-1)
+    r_min = torch.where(real.unsqueeze(1) > 0, r, torch.inf).min(dim=-1).values
+    return xyz_mm, r, r_min
+
+
 class GpuResidentCallback:
     """
     Run a Torch callback on OpenMM's device buffers, handling link atoms and
@@ -440,18 +456,39 @@ class GpuResidentCallback:
         num_states = xyz_qm.shape[0]
         num_qm = self._xyz_qm.shape[0]
         num_mm = self._xyz_mm.shape[0]
+        num_ext = self._charges_ext.shape[-1]
 
         real = (self._numbers_tensor.reshape(num_states, -1) > 0).to(xyz_qm.dtype)
-        centre = (real.unsqueeze(-1) * xyz_qm).sum(dim=1) / real.sum(
-            dim=1, keepdim=True
-        )
-        xyz_mm = centre.unsqueeze(1) + _minimum_image(
-            xyz_mm.unsqueeze(0) - centre.unsqueeze(1), self._cell
-        )
+        xyz_mm = xyz_mm.expand(num_states, -1, -1)
+        unswitched = self._unswitched.expand(num_states, -1)
+        charges_ext = self._charges_ext.expand(num_states, -1)
+        # The virtual point charges aren't in the MM force.
+        charges_mm = torch.nn.functional.pad(
+            self._charges_mm, (0, num_ext - num_mm)
+        ).expand(num_states, -1)
 
-        # Exact distances, since cdist's exact mode is slow for many MM atoms.
-        r = torch.linalg.vector_norm(xyz_mm.unsqueeze(2) - xyz_qm.unsqueeze(1), dim=-1)
-        r_min = torch.where(real.unsqueeze(1) > 0, r, torch.inf).min(dim=-1).values
+        # Pass only the nearest MM atoms, always including the unswitched ones.
+        # Any others within the cutoff are left to the MM force. They are chosen
+        # without gradients, and only the selected ones are embedded.
+        idx = None
+        if self._max_mm_atoms < num_ext:
+            with torch.no_grad():
+                r_min_all = _distances(xyz_qm, xyz_mm, real, self._cell)[2]
+                key = torch.where(unswitched, -1.0, r_min_all)
+                idx = torch.topk(
+                    key, self._max_mm_atoms, dim=-1, largest=False, sorted=False
+                ).indices
+            xyz_mm = torch.gather(xyz_mm, 1, idx.unsqueeze(-1).expand(-1, -1, 3))
+            unswitched, charges_ext, charges_mm = (
+                torch.gather(t, 1, idx) for t in (unswitched, charges_ext, charges_mm)
+            )
+
+        xyz_mm, r, r_min = _distances(xyz_qm, xyz_mm, real, self._cell)
+        if idx is None:
+            r_min_all = r_min
+
+        needed = ((r_min_all < self._cutoff) | self._unswitched).sum(dim=-1).max()
+        self._max_mm_seen.copy_(torch.maximum(self._max_mm_seen, needed))
 
         if self._use_switch:
             r_switch = (1.0 - self._switch_width) * self._cutoff
@@ -460,42 +497,25 @@ class GpuResidentCallback:
         else:
             switch = (r_min < self._cutoff).to(r_min.dtype)
 
-        switch = torch.where(self._unswitched, 1.0, switch)
-
-        needed = ((r_min < self._cutoff) | self._unswitched).sum(dim=-1).max()
-        self._max_mm_seen.copy_(torch.maximum(self._max_mm_seen, needed))
-
-        # Pass only the nearest MM atoms, always including the unswitched ones.
-        # Any others within the cutoff are left to the MM force.
-        idx = None
-        if self._max_mm_atoms < switch.shape[-1]:
-            key = torch.where(self._unswitched, -1.0, r_min)
-            idx = torch.topk(
-                key, self._max_mm_atoms, dim=-1, largest=False, sorted=False
-            ).indices
-            selected = torch.zeros_like(self._unswitched).expand_as(switch).clone()
-            switch = switch * selected.scatter_(1, idx, True)
-
-        charges = switch * self._charges_ext.expand(num_states, -1)
+        switch = torch.where(unswitched, 1.0, switch)
+        charges = switch * charges_ext
 
         # The QM atoms' MM charges with the switched MM charges, excluding link
         # atoms and virtual point charges.
         charges_qm = self._charges_qm
-        charges_mm = switch[:, :num_mm] * self._charges_mm.expand(num_states, -1)
+        charges_mm = switch * charges_mm
         r_qm_mm = r[:, :, :num_qm]
-
-        # Only the selected MM atoms have non-zero switched charges.
-        if idx is None:
-            q_sel, r_sel = charges_mm, r_qm_mm[:, :num_mm]
-        else:
-            # The virtual point charges aren't in the MM force.
-            q_pad = torch.nn.functional.pad(charges_mm, (0, switch.shape[-1] - num_mm))
-            q_sel = torch.gather(q_pad, 1, idx)
-            r_sel = torch.gather(r_qm_mm, 1, idx.unsqueeze(-1).expand(-1, -1, num_qm))
-
         coulomb = (
-            q_sel.unsqueeze(-1) * charges_qm.unsqueeze(1) * self._coulomb_kernel(r_sel)
+            charges_mm.unsqueeze(-1)
+            * charges_qm.unsqueeze(1)
+            * self._coulomb_kernel(r_qm_mm)
         ).sum(dim=(1, 2))
+
+        if idx is not None:
+            # The position of each MM atom among the selected ones, or -1.
+            local = torch.full_like(key, -1, dtype=idx.dtype).scatter_(
+                1, idx, torch.arange(idx.shape[1], device=idx.device).expand_as(idx)
+            )
 
         # Exceptions are scaled plain Coulomb, without the reaction field.
         corrections = []
@@ -503,20 +523,23 @@ class GpuResidentCallback:
             qm, mm, scales = self._coulomb_tensors[
                 min(i, len(self._coulomb_tensors) - 1)
             ]
+            if idx is None:
+                q_exc = charges_mm[i, mm]
+            else:
+                # Atoms that weren't selected have no switched charge.
+                mm = local[i, mm]
+                q_exc = torch.where(mm >= 0, charges_mm[i, mm.clamp(min=0)], 0.0)
+                mm = mm.clamp(min=0)
             r_exc = r_qm_mm[i, mm, qm]
             corrections.append(
                 (
                     charges_qm[i, qm]
-                    * charges_mm[i, mm]
+                    * q_exc
                     * (scales / r_exc - self._coulomb_kernel(r_exc))
                 ).sum()
             )
 
         coulomb = _COULOMB_CONSTANT * (coulomb + torch.stack(corrections))
-
-        if idx is not None:
-            xyz_mm = torch.gather(xyz_mm, 1, idx.unsqueeze(-1).expand(-1, -1, 3))
-            charges = torch.gather(charges, 1, idx)
 
         return xyz_mm, charges, coulomb
 
