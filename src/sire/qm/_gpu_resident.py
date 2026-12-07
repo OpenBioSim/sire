@@ -31,6 +31,7 @@ _STATE = (
     "_reaction_field",
     "_max_mm_atoms",
     "_max_mm_seen",
+    "_candidates",
 )
 
 
@@ -90,9 +91,15 @@ class GpuResidentCallback:
     _check_interval = 100
     _headroom = 1.25
 
-    def __init__(self, func, cuda_graph=False, max_mm_atoms=None):
+    # The size of the neighbour list, relative to 'max_mm_atoms'.
+    _list_factor = 1.5
+
+    def __init__(
+        self, func, cuda_graph=False, max_mm_atoms=None, neighbour_list_frequency=0
+    ):
         self._func = func
         self._cuda_graph = cuda_graph
+        self._list_frequency = neighbour_list_frequency
         self._initial_max_mm_atoms = max_mm_atoms
         self._numbers = None
         self._is_mechanical = False
@@ -300,6 +307,7 @@ class GpuResidentCallback:
                 max(self._initial_max_mm_atoms or num_ext, num_unswitched), num_ext
             )
             self._max_mm_seen = torch.zeros((), dtype=torch.int64, device=device)
+            self._candidates = None
 
             self._coulomb_tensors = [
                 (
@@ -438,6 +446,57 @@ class GpuResidentCallback:
             ),
         )
 
+    def _nearest(self, xyz_qm, xyz_mm, unswitched, count):
+        """
+        Return the indices of the 'count' MM atoms nearest the real QM atoms of
+        each state, always including the unswitched ones, and the distances of
+        all of them, in single precision, which is enough to rank them.
+        """
+        import torch
+
+        real = (self._numbers_tensor.reshape(xyz_qm.shape[0], -1) > 0).float()
+        cell = None if self._cell is None else self._cell.float()
+        r_min = _distances(xyz_qm.float(), xyz_mm.float(), real, cell)[2]
+        key = torch.where(unswitched, -1.0, r_min)
+        idx = torch.topk(key, count, dim=-1, largest=False, sorted=False).indices
+        return idx, r_min
+
+    def _update_neighbour_list(self, state):
+        """
+        Store the MM atoms nearest the QM region, which the ones passed to the
+        callback are chosen from until the next update.
+        """
+        import math
+
+        import torch
+
+        num_ext = self._charges_ext.shape[-1]
+        if self._max_mm_atoms >= num_ext:
+            return
+        count = min(math.ceil(self._list_factor * self._max_mm_atoms), num_ext)
+        num_states = 1 if self._end_state_numbers is None else 2
+
+        with torch.no_grad():
+            xyz_qm, xyz_mm = self._xyz_qm, self._xyz_mm
+            if self._links is None:
+                xyz_qm = xyz_qm.expand(num_states, -1, -1)
+            else:
+                ext = [self._extend(xyz_qm, xyz_mm, s) for s in self._link_scales]
+                xyz_qm, xyz_mm = torch.stack([e[0] for e in ext]), ext[0][1]
+            unswitched = self._unswitched.expand(num_states, -1)
+            idx, r_min = self._nearest(
+                xyz_qm, xyz_mm.expand(num_states, -1, -1), unswitched, count
+            )
+            # The list hides the atoms beyond it from the count in _embed.
+            needed = ((r_min < self._cutoff) | unswitched).sum(dim=-1).max()
+            self._max_mm_seen.copy_(torch.maximum(self._max_mm_seen, needed))
+
+        # The CUDA graph reads this buffer, so only replace it with the size.
+        if self._candidates is None or self._candidates.shape != idx.shape:
+            self._candidates = state["tensors"]["_candidates"] = idx
+        else:
+            self._candidates.copy_(idx)
+
     def _embed(self, xyz_qm, xyz_mm):
         """
         Re-image the MM atoms about the centre of the real QM atoms of each
@@ -469,15 +528,26 @@ class GpuResidentCallback:
 
         # Pass only the nearest MM atoms, always including the unswitched ones.
         # Any others within the cutoff are left to the MM force. They are chosen
-        # without gradients, and only the selected ones are embedded.
+        # without gradients, from the neighbour list if there is one, and only
+        # the selected ones are embedded.
         idx = None
+        ranked = unswitched
         if self._max_mm_atoms < num_ext:
             with torch.no_grad():
-                r_min_all = _distances(xyz_qm, xyz_mm, real, self._cell)[2]
-                key = torch.where(unswitched, -1.0, r_min_all)
-                idx = torch.topk(
-                    key, self._max_mm_atoms, dim=-1, largest=False, sorted=False
-                ).indices
+                cand = self._candidates
+                if cand is None:
+                    idx, r_min_all = self._nearest(
+                        xyz_qm, xyz_mm, ranked, self._max_mm_atoms
+                    )
+                else:
+                    ranked = torch.gather(unswitched, 1, cand)
+                    xyz_cand = torch.gather(
+                        xyz_mm, 1, cand.unsqueeze(-1).expand(-1, -1, 3)
+                    )
+                    idx, r_min_all = self._nearest(
+                        xyz_qm, xyz_cand, ranked, self._max_mm_atoms
+                    )
+                    idx = torch.gather(cand, 1, idx)
             xyz_mm = torch.gather(xyz_mm, 1, idx.unsqueeze(-1).expand(-1, -1, 3))
             unswitched, charges_ext, charges_mm = (
                 torch.gather(t, 1, idx) for t in (unswitched, charges_ext, charges_mm)
@@ -487,7 +557,7 @@ class GpuResidentCallback:
         if idx is None:
             r_min_all = r_min
 
-        needed = ((r_min_all < self._cutoff) | self._unswitched).sum(dim=-1).max()
+        needed = ((r_min_all < self._cutoff) | ranked).sum(dim=-1).max()
         self._max_mm_seen.copy_(torch.maximum(self._max_mm_seen, needed))
 
         if self._use_switch:
@@ -513,7 +583,9 @@ class GpuResidentCallback:
 
         if idx is not None:
             # The position of each MM atom among the selected ones, or -1.
-            local = torch.full_like(key, -1, dtype=idx.dtype).scatter_(
+            local = torch.full(
+                (num_states, num_ext), -1, dtype=idx.dtype, device=idx.device
+            ).scatter_(
                 1, idx, torch.arange(idx.shape[1], device=idx.device).expand_as(idx)
             )
 
@@ -734,6 +806,13 @@ class GpuResidentCallback:
             if reuse:
                 self._reuse()
                 return
+
+            if (
+                self._list_frequency > 0
+                and not self._is_mechanical
+                and state["calls"] % self._list_frequency == 0
+            ):
+                self._update_neighbour_list(state)
 
             if state["graph"] is not None:
                 state["graph"].replay()

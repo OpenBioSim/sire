@@ -125,6 +125,7 @@ def _energy_and_forces(
     callback=None,
     max_mm_atoms=None,
     cutoff=CUTOFF,
+    neighbour_list_frequency=0,
 ):
     if callback is None:
         callback = (
@@ -143,6 +144,7 @@ def _energy_and_forces(
         gpu_resident=gpu_resident,
         cuda_graph=cuda_graph,
         max_mm_atoms=max_mm_atoms,
+        neighbour_list_frequency=neighbour_list_frequency,
     )
 
     d = qm_mols.dynamics(
@@ -353,10 +355,14 @@ def test_gpu_resident_requires_flag_types(ala_mols):
 
 @pytest.mark.parametrize("max_mm_atoms", [None, 10])
 @pytest.mark.parametrize("cuda_graph", [False, True])
-def test_gpu_resident_max_mm_atoms(ala_mols, max_mm_atoms, cuda_graph):
+@pytest.mark.parametrize("neighbour_list_frequency", [0, 2])
+def test_gpu_resident_max_mm_atoms(
+    ala_mols, max_mm_atoms, cuda_graph, neighbour_list_frequency
+):
     """
     After the first call, only the MM atoms nearest the QM region are passed,
-    and a 'max_mm_atoms' that is too small is increased, with a warning.
+    with or without a neighbour list, and a 'max_mm_atoms' that is too small is
+    increased, with a warning.
     """
     mols = ala_mols.clone()
     num_mm = mols.num_atoms() - mols[0].num_atoms()
@@ -382,6 +388,7 @@ def test_gpu_resident_max_mm_atoms(ala_mols, max_mm_atoms, cuda_graph):
             cuda_graph=cuda_graph,
             callback=callback,
             max_mm_atoms=max_mm_atoms,
+            neighbour_list_frequency=neighbour_list_frequency,
         )
 
     warned = any("max_mm_atoms" in str(x.message) for x in w)
