@@ -521,6 +521,51 @@ def test_create_engine(ala_mols):
     assert energy(42) - energy(0) == pytest.approx(42)
 
 
+def test_interpolate_work(ala_mols):
+    """
+    Make sure that the non-equilibrium work sums the energy changes of the
+    lambda updates at fixed positions.
+    """
+
+    def callback(numbers_qm, charges_mm, xyz_qm, xyz_mm, cell=None, idx_mm=None):
+        return (42, [[0.0] * 3] * len(xyz_qm), [[0.0] * 3] * len(xyz_mm))
+
+    mols = ala_mols.clone()
+
+    qm_mols, engine = sr.qm.create_engine(mols, mols[0], callback, callback=None)
+
+    kwargs = dict(
+        timestep="1fs",
+        constraint="none",
+        qm_engine=engine,
+        cutoff_type="pme",
+        cutoff="7.5 A",
+        platform="cpu",
+    )
+
+    d = qm_mols.dynamics(lambda_interpolate=[0, 1], **kwargs)
+    d.run("5fs", energy_frequency="1fs", frame_frequency="1fs")
+    nrgs = d.energy_trajectory(to_pandas=True)
+    qm_mols = d.commit()
+
+    lambdas = list(nrgs["lambda"])
+    work = list(nrgs["work"])
+    first = qm_mols.num_frames() - len(lambdas)
+
+    assert work[0] == 0.0
+
+    # Each lambda update is made at the positions of the preceding frame.
+    for i in range(len(lambdas) - 1):
+        frame = qm_mols.trajectory()[first + i].current()
+        f = frame.dynamics(**kwargs)
+        f.set_lambda(lambdas[i])
+        nrg0 = f.current_potential_energy().value()
+        f.set_lambda(lambdas[i + 1])
+        nrg1 = f.current_potential_energy().value()
+
+        assert work[i + 1] - work[i] == pytest.approx(nrg1 - nrg0, abs=1e-3)
+
+
 def test_create_engine_perturbable(merged_ethane_methanol):
     """
     Make sure that a QM/MM engine can't be created for a perturbable molecule.

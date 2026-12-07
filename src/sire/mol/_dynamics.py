@@ -170,7 +170,6 @@ class DynamicsData:
                 self._is_interpolate = True
                 self._lambda_interpolate = lambda_interpolate
                 self._work = 0 * kcal_per_mol
-                self._nrg_prev = 0 * kcal_per_mol
 
             else:
                 self._is_interpolate = False
@@ -498,16 +497,8 @@ class DynamicsData:
                     openmm.unit.angstrom**3
                 )
 
-            # store the potential energy and accumulated non-equilibrium work
+            # store the accumulated non-equilibrium work
             if self._is_interpolate:
-                nrg = nrgs["potential"]
-
-                if (
-                    len(self._lambda_interpolate) == 2
-                    and sim_lambda_value != self._lambda_interpolate[0]
-                ):
-                    self._work += delta_lambda * (nrg - self._nrg_prev)
-                self._nrg_prev = nrg
                 nrgs["work"] = self._work
             else:
                 nrg = (nrgs["potential"] / kcal_per_mol).value()
@@ -580,6 +571,7 @@ class DynamicsData:
 
             # update the interpolation lambda value
             if self._is_interpolate:
+                old_lambda_value = sim_lambda_value
                 if delta_lambda:
                     sim_lambda_value += delta_lambda
                     # clamp to [0, 1]
@@ -588,6 +580,12 @@ class DynamicsData:
                     elif sim_lambda_value > 1.0:
                         sim_lambda_value = 1.0
                 self._omm_mols.set_lambda(sim_lambda_value)
+
+                # the work is the energy change from the lambda update at fixed positions
+                if sim_lambda_value != old_lambda_value:
+                    self._work += (
+                        self._omm_mols.get_potential_energy() - nrgs["potential"]
+                    )
 
         self._is_running = False
 

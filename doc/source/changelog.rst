@@ -359,6 +359,10 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   The Python callbacks of serialised forces are now released at exit, and each callback is
   registered once rather than every time it is serialised.
 
+* Fixed the non-equilibrium work accumulated with ``lambda_interpolate``, which was the
+  λ increment times the change in potential energy between energy saves. It is now the
+  sum of the energy changes of the λ updates at fixed positions.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
