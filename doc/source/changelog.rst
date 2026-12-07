@@ -256,14 +256,13 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   evaluates a PyTorch ML/MM callback on GPU-resident data on the OpenMM CUDA platform,
   avoiding copies between the GPU and host. A fixed number of the MM atoms nearest the
   QM region are passed to the callback, set by the ``max_mm_atoms`` option, which by
-  default is sized on the first call and increased as needed. They are chosen without
-  gradients, in single precision, from a neighbour list if ``neighbour_list_frequency``
-  is set, so that only they are embedded, and link atoms use the same charge-shift
-  scheme as the host implementation. The
-  ``cuda_graph`` option captures the callback in a CUDA graph. On Linux, the CUDA code is
-  built as a separate library, which needs only the CUDA headers, and is only loaded when
-  used. ``sire.qm.emle`` restricts ``ANI2xEMLE`` models to the elements in the QM region,
-  when supported by emle-engine.
+  default is sized on the first call and increased as needed. Only these atoms are
+  embedded. They are chosen without gradients, in single precision, and from a neighbour
+  list if ``neighbour_list_frequency`` is set. Link atoms use the same charge-shift
+  scheme as the host implementation. The ``cuda_graph`` option captures the callback in
+  a CUDA graph. On Linux, the CUDA code is built as a separate library, which needs only
+  the CUDA headers, and is only loaded when used. ``sire.qm.emle`` restricts
+  ``ANI2xEMLE`` models to the elements in the QM region, when supported by emle-engine.
   Setting ``SIRE_SHARED_CUDA_CONTEXT`` before importing Sire makes OpenMM's CUDA
   platform share the device's primary context with PyTorch. This is optional, but gives
   a further speed-up by avoiding a host sync and context switches at each step, and saves
