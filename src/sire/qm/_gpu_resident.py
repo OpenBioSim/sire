@@ -473,7 +473,11 @@ class GpuResidentCallback:
         idx = None
         if self._max_mm_atoms < num_ext:
             with torch.no_grad():
-                r_min_all = _distances(xyz_qm, xyz_mm, real, self._cell)[2]
+                # Single precision is enough to rank the atoms.
+                cell = None if self._cell is None else self._cell.float()
+                r_min_all = _distances(
+                    xyz_qm.float(), xyz_mm.float(), real.float(), cell
+                )[2]
                 key = torch.where(unswitched, -1.0, r_min_all)
                 idx = torch.topk(
                     key, self._max_mm_atoms, dim=-1, largest=False, sorted=False
