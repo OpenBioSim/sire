@@ -111,7 +111,9 @@ def create_engine(
         the QM region are passed (none with mechanical embedding), set by
         'max_mm_atoms', re-imaged about the centre of the QM region, with their
         charges scaled by the switching function and zero beyond the cutoff.
-        'neighbour_list_frequency' isn't used. It should return the energy in
+        With 'neighbour_list_frequency', they are chosen from a larger set of
+        the nearest MM atoms, updated at that frequency, rather than from all
+        of them. It should return the energy in
         kJ/mol, the QM and MM forces in kJ/mol/nm and, optionally, the
         gradient of the energy with respect to the MM charges in kJ/mol/e, as
         torch tensors.
@@ -288,20 +290,13 @@ def create_engine(
             )
 
     if gpu_resident:
-        if neighbour_list_frequency > 0:
-            import warnings as _warnings
-
-            _warnings.warn(
-                "'neighbour_list_frequency' is ignored with 'gpu_resident', since the "
-                "nearest MM atoms are selected on the GPU at every step."
-            )
-
         from ._gpu_resident import GpuResidentCallback
 
         py_object = GpuResidentCallback(
             getattr(py_object, callback) if callback else py_object,
             cuda_graph=cuda_graph,
             max_mm_atoms=max_mm_atoms,
+            neighbour_list_frequency=neighbour_list_frequency,
         )
         callback = ""
 

@@ -476,7 +476,8 @@ A fixed number of the MM atoms nearest the QM region are passed to the model,
 re-imaged around the QM region, with their charges scaled by the switching
 function and zero beyond the cutoff, using the ``cutoff`` and ``switch_width``
 passed to ``sr.qm.emle``. The model therefore doesn't need to be created with a
-cutoff, and the ``neighbour_list_frequency`` option isn't used. The number of
+cutoff. With ``neighbour_list_frequency``, they are chosen from a larger set of
+the nearest MM atoms, updated at that frequency. The number of
 MM atoms is set automatically after the first step and increased as needed, or
 can be given with ``max_mm_atoms``. When it is increased, the CUDA graph is
 captured again. Link atoms are supported, using the same charge-shift scheme as
