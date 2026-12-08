@@ -243,6 +243,23 @@ def test_gpu_resident_matches_host(ala_mols, electrostatic, cuda_graph):
     _compare(mols, mols[0], electrostatic, cuda_graph)
 
 
+@pytest.mark.parametrize("cuda_graph", [False, True])
+def test_gpu_resident_compile_fallback(ala_mols, monkeypatch, cuda_graph):
+    """The embedding runs eagerly, with a warning, if it can't be compiled."""
+
+    def compile(func):
+        def fail(*args, **kwargs):
+            raise RuntimeError("no compiler")
+
+        return fail
+
+    monkeypatch.setattr(torch, "compile", compile)
+
+    mols = ala_mols.clone()
+    with pytest.warns(UserWarning, match="Unable to compile the QM/MM embedding"):
+        _compare(mols, mols[0], True, cuda_graph)
+
+
 @pytest.mark.parametrize(
     "electrostatic, cutoff_type", [(False, "pme"), (True, "pme"), (True, "rf")]
 )

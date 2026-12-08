@@ -108,6 +108,8 @@ class GpuResidentCallback:
         self._states = {}
         self._stream = None
         self._end_state_numbers = None
+        self._compile_embed = True
+        self._compiled_embed = None
 
     def configure_end_states(
         self, numbers0, numbers1, scale_factors1=None, coulomb_scales1=None
@@ -497,6 +499,29 @@ class GpuResidentCallback:
         else:
             self._candidates.copy_(idx)
 
+    def _run_embed(self, xyz_qm, xyz_mm):
+        """
+        Run _embed compiled with torch.compile, which fuses its many small
+        kernels, or eagerly if it can't be compiled.
+        """
+        if self._compile_embed:
+            import torch
+
+            if self._compiled_embed is None:
+                self._compiled_embed = torch.compile(self._embed)
+            try:
+                return self._compiled_embed(xyz_qm, xyz_mm)
+            except Exception as e:
+                import warnings
+
+                warnings.warn(
+                    f"Unable to compile the QM/MM embedding, so it will run "
+                    f"without torch.compile: {e}"
+                )
+                self._compile_embed = False
+
+        return self._embed(xyz_qm, xyz_mm)
+
     def _embed(self, xyz_qm, xyz_mm):
         """
         Re-image the MM atoms about the centre of the real QM atoms of each
@@ -657,7 +682,9 @@ class GpuResidentCallback:
                 charges = self._charges_ext[..., :0]
                 coulomb = 0.0
             else:
-                xyz_mm_states, charges, coulomb = self._embed(xyz_qm_states, xyz_mm_ext)
+                xyz_mm_states, charges, coulomb = self._run_embed(
+                    xyz_qm_states, xyz_mm_ext
+                )
 
             vac, emb = self._end_state_energies(
                 self._numbers_tensor, charges, xyz_qm_states, xyz_mm_states
@@ -700,7 +727,7 @@ class GpuResidentCallback:
                 )[:2]
                 outputs, grads = [xyz_qm_ext], [-f_qm]
             else:
-                xyz_mm_emb, charges, coulomb = self._embed(
+                xyz_mm_emb, charges, coulomb = self._run_embed(
                     xyz_qm_ext.unsqueeze(0), xyz_mm_ext
                 )
                 xyz_mm_emb, charges, coulomb = xyz_mm_emb[0], charges[0], coulomb[0]
