@@ -58,8 +58,9 @@ def _minimum_image(delta, cell):
     inv_cell = torch.stack(
         (bc, torch.linalg.cross(c, a), torch.linalg.cross(a, b)), dim=1
     ) / torch.dot(a, bc)
-    frac = torch.matmul(delta, inv_cell)
-    return delta - torch.matmul(torch.round(frac), cell)
+    # Broadcast rather than matmul, so that torch.compile can fuse these.
+    frac = (delta.unsqueeze(-1) * inv_cell).sum(dim=-2)
+    return delta - (torch.round(frac).unsqueeze(-1) * cell).sum(dim=-2)
 
 
 def _distances(xyz_qm, xyz_mm, real, cell):
