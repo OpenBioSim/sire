@@ -117,9 +117,28 @@ extern "C" __global__ void wholeQM(double *__restrict__ xyz, int numQM,
         dx -= s * bx; dy -= s * by;
         dx -= round(dx / ax) * ax;
 
-        xyz[3 * i] = xyz[0] + dx;
-        xyz[3 * i + 1] = xyz[1] + dy;
-        xyz[3 * i + 2] = xyz[2] + dz;
+        // The reduction above is only exact within half the box's perpendicular
+        // width, so pick the nearest of the neighbouring images.
+        double best[3] = {dx, dy, dz};
+        double best_r2 = dx * dx + dy * dy + dz * dz;
+        for (int k = -1; k <= 1; k++)
+            for (int j = -1; j <= 1; j++)
+                for (int l = -1; l <= 1; l++)
+                {
+                    double ex = dx + l * ax + j * bx + k * cx;
+                    double ey = dy + j * by + k * cy;
+                    double ez = dz + k * cz;
+                    double r2 = ex * ex + ey * ey + ez * ez;
+                    if (r2 < best_r2)
+                    {
+                        best[0] = ex; best[1] = ey; best[2] = ez;
+                        best_r2 = r2;
+                    }
+                }
+
+        xyz[3 * i] = xyz[0] + best[0];
+        xyz[3 * i + 1] = xyz[1] + best[1];
+        xyz[3 * i + 2] = xyz[2] + best[2];
     }
 }
 
