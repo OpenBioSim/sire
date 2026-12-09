@@ -1,3 +1,4 @@
+import itertools
 import os
 
 import numpy as np
@@ -1655,6 +1656,83 @@ def test_gpu_resident_make_whole_triclinic(triclinic_protein):
     qm_mols, engine = sr.qm.create_engine(
         mols,
         f"molidx {pair[0]} or molidx {pair[1]}",
+        callback,
+        mechanical_embedding=True,
+        gpu_resident=True,
+    )
+
+    d = qm_mols.dynamics(
+        timestep="1 fs", constraint="none", qm_engine=engine, platform="cuda"
+    )
+    d.context().getState(getEnergy=True)
+
+    assert len(recorded) > 0
+    xyz = recorded[-1]
+    assert np.allclose(xyz - xyz[0], expected, atol=1e-3)
+
+
+def _reduced_image(delta, box):
+    """OpenMM's reduced-box imaging, as the GPU-resident engine used before #565."""
+    delta = delta - np.round(delta[:, 2] / box[2, 2])[:, None] * box[2]
+    delta = delta - np.round(delta[:, 1] / box[1, 1])[:, None] * box[1]
+    delta[:, 0] -= np.round(delta[:, 0] / box[0, 0]) * box[0, 0]
+    return delta
+
+
+def _nearest_image(delta, box):
+    shifts = np.array(list(itertools.product(range(-2, 3), repeat=3))) @ box
+    images = delta[:, None, :] - shifts[None]
+    nearest = np.linalg.norm(images, axis=-1).argmin(axis=1)
+    return images[np.arange(len(delta)), nearest]
+
+
+def test_gpu_resident_make_whole_triclinic_far(triclinic_protein):
+    """
+    As above, for a QM region with atoms further from the first than half the
+    box's perpendicular width, which reduced-box imaging alone gets wrong.
+    """
+    import openmm
+
+    mols = triclinic_protein.clone()
+
+    d = mols.dynamics(timestep="1 fs", constraint="none", platform="cuda")
+    state = d.context().getState(getPositions=True, enforcePeriodicBox=True)
+    positions = state.getPositions(asNumpy=True).value_in_unit(openmm.unit.angstrom)
+    box = np.array(
+        state.getPeriodicBoxVectors(asNumpy=True).value_in_unit(openmm.unit.angstrom)
+    )
+
+    sizes = [mol.num_atoms() for mol in mols.molecules()]
+    starts = np.cumsum([0] + sizes)[:-1]
+    waters = [i for i, size in enumerate(sizes) if size == 3]
+
+    # Waters within half the shortest box vector of the first, but beyond half
+    # the perpendicular width along c.
+    first = waters[0]
+    delta = _nearest_image(positions[starts[waters]] - positions[starts[first]], box)
+    far = [
+        water
+        for water, r in zip(waters, delta)
+        if abs(r[2]) > 0.5 * box[2, 2] + 1.0 and np.linalg.norm(r) < 0.45 * box[0, 0]
+    ]
+    assert len(far) >= 3
+    region = [first] + far[:3]
+
+    atoms = np.concatenate([np.arange(starts[i], starts[i] + 3) for i in region])
+    delta = positions[atoms] - positions[atoms[0]]
+    expected = _nearest_image(delta, box)
+    assert not np.allclose(_reduced_image(delta, box), expected, atol=1e-3)
+
+    recorded = []
+    gpu_callback = _gpu_callback(False)
+
+    def callback(numbers, charges_mm, xyz_qm, xyz_mm, cell):
+        recorded.append(xyz_qm.detach().cpu().numpy())
+        return gpu_callback(numbers, charges_mm, xyz_qm, xyz_mm, cell)
+
+    qm_mols, engine = sr.qm.create_engine(
+        mols,
+        " or ".join(f"molidx {i}" for i in region),
         callback,
         mechanical_embedding=True,
         gpu_resident=True,
