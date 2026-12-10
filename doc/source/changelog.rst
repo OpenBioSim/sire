@@ -363,6 +363,11 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   λ increment times the change in potential energy between energy saves. It is now the
   sum of the energy changes of the λ updates at fixed positions.
 
+* Fixed merging of bonds, angles, dihedrals, impropers and CMAPs when mutating a residue
+  using a donor residue that comes later in the same molecule, as in the residue mutation
+  tutorial. The perturbed-state terms were mapped through the merged molecule's atom layout
+  rather than the perturbed molecule's.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

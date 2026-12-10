@@ -918,9 +918,9 @@ PropertyList ThreeAtomFunctions::merge(const MolViewProperty &other,
 
     for (const auto &pert_ang : pert_angs)
     {
-        const auto atom0 = map1to0.value(info().atomIdx(pert_ang.atom0()));
-        const auto atom1 = map1to0.value(info().atomIdx(pert_ang.atom1()));
-        const auto atom2 = map1to0.value(info().atomIdx(pert_ang.atom2()));
+        const auto atom0 = map1to0.value(pert.info().atomIdx(pert_ang.atom0()));
+        const auto atom1 = map1to0.value(pert.info().atomIdx(pert_ang.atom1()));
+        const auto atom2 = map1to0.value(pert.info().atomIdx(pert_ang.atom2()));
 
         prop1.set(atom0, atom1, atom2, pert_ang.function());
 
