@@ -893,8 +893,8 @@ PropertyList TwoAtomFunctions::merge(const MolViewProperty &other,
 
     for (const auto &pert_bond : pert_bonds)
     {
-        const auto atom0 = map1to0.value(info().atomIdx(pert_bond.atom0()));
-        const auto atom1 = map1to0.value(info().atomIdx(pert_bond.atom1()));
+        const auto atom0 = map1to0.value(pert.info().atomIdx(pert_bond.atom0()));
+        const auto atom1 = map1to0.value(pert.info().atomIdx(pert_bond.atom1()));
 
         prop1.set(atom0, atom1, pert_bond.function());
 

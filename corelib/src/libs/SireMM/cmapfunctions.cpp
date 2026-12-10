@@ -692,11 +692,11 @@ PropertyList CMAPFunctions::merge(const MolViewProperty &other,
 
     for (const auto &pert_cmap : pert_cmaps)
     {
-        const auto atom0 = map1to0.value(info().atomIdx(pert_cmap.atom0()));
-        const auto atom1 = map1to0.value(info().atomIdx(pert_cmap.atom1()));
-        const auto atom2 = map1to0.value(info().atomIdx(pert_cmap.atom2()));
-        const auto atom3 = map1to0.value(info().atomIdx(pert_cmap.atom3()));
-        const auto atom4 = map1to0.value(info().atomIdx(pert_cmap.atom4()));
+        const auto atom0 = map1to0.value(pert.info().atomIdx(pert_cmap.atom0()));
+        const auto atom1 = map1to0.value(pert.info().atomIdx(pert_cmap.atom1()));
+        const auto atom2 = map1to0.value(pert.info().atomIdx(pert_cmap.atom2()));
+        const auto atom3 = map1to0.value(pert.info().atomIdx(pert_cmap.atom3()));
+        const auto atom4 = map1to0.value(pert.info().atomIdx(pert_cmap.atom4()));
 
         prop1.set(atom0, atom1, atom2, atom3, atom4, pert_cmap.parameter());
 

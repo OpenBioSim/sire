@@ -147,6 +147,35 @@ def test_merge_protein(neura_mols):
 
 
 @pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Does not run on Windows because there is no match support",
+)
+def test_merge_residue_before_donor(kigaki_mols):
+    protein = kigaki_mols[0]
+
+    ala = protein["resname ALA"][0]
+    lys = protein["resname LYS"][1]
+
+    assert ala.index().value() < lys.index().value()
+
+    mapping = sr.morph.match(ala, lys, match_light_atoms=True).align()
+
+    merged = mapping.merge(as_new_molecule=False)
+
+    assert merged.num_atoms() == 315
+    assert merged.num_residues() == 19
+
+    merged_ala = merged.perturbation().extract_reference()[ala.number()]
+    merged_lys = merged.perturbation().extract_perturbed()[ala.number()]
+
+    assert merged_ala.num_atoms() == ala.num_atoms()
+    assert merged_lys.num_atoms() == lys.num_atoms()
+
+    assert ala.energy().value() == pytest.approx(merged_ala.energy().value())
+    assert lys.energy().value() == pytest.approx(merged_lys.energy().value())
+
+
+@pytest.mark.skipif(
     "openmm" not in sr.convert.supported_formats() or KartografAtomMapper is None,
     reason="openmm or kartograf support is not available",
 )
