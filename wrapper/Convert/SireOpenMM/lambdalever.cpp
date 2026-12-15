@@ -2936,7 +2936,7 @@ void LambdaLever::removeForceIndex(int index)
 void LambdaLever::addRestraintIndex(const QString &restraint,
                                     int index)
 {
-    this->name_to_restraintidx.insertMulti(restraint, index);
+    this->name_to_restraintidx.insert(restraint, index);
 }
 
 /** Return the pointers to all of the forces from the passed System

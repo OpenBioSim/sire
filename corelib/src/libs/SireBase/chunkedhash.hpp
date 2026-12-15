@@ -64,7 +64,7 @@ namespace SireBase
     {
 
         friend SIREBASE_EXPORT QDataStream & ::operator<< <>(QDataStream &, const ChunkedHash<Key, T, N> &);
-        friend SIREBASE_EXPORT QDataStream & ::operator>><>(QDataStream &, ChunkedHash<Key, T, N> &);
+        friend SIREBASE_EXPORT QDataStream & ::operator>> <>(QDataStream &, ChunkedHash<Key, T, N> &);
 
         friend const void *SireBase::detail::get_shared_container_pointer<>(const ChunkedHash<Key, T, N> &);
 
@@ -200,7 +200,6 @@ namespace SireBase
         bool empty() const;
 
         iterator insert(const Key &key, const T &value);
-        iterator insertMulti(const Key &key, const T &value);
 
         bool isEmpty() const;
 
@@ -221,8 +220,6 @@ namespace SireBase
         T take(const Key &key);
 
         QList<Key> uniqueKeys() const;
-
-        ChunkedHash<Key, T, N> &unite(const ChunkedHash<Key, T, N> &other);
 
         const T value(const Key &key) const;
         const T value(const Key &key, const T &defaultValue) const;
@@ -900,8 +897,6 @@ namespace SireBase
                     it.chunks = &(_chunks);
                     it.current_chunk = i;
 
-                    // This used to be insertMulti, but this is deprecated
-                    // in Qt5. I suspect it should be insert()
                     it.current_it = chunks_array[i].insert(key, value);
 
                     return it;
@@ -929,34 +924,6 @@ namespace SireBase
         }
 
         return it;
-    }
-
-    /** Insert a new item into the hash with key 'key' - this will create a new
-        item if there is already an item with this key */
-    template <class Key, class T, int N>
-    SIRE_OUTOFLINE_TEMPLATE typename ChunkedHash<Key, T, N>::iterator ChunkedHash<Key, T, N>::insertMulti(const Key &key,
-                                                                                                          const T &value)
-    {
-        int idx = key_to_chunkidx.value(key, -1);
-
-        if (idx == -1)
-        {
-            // this item doesn't exist in the hash
-            return this->insert(key, value);
-        }
-        else
-        {
-            // add this value to the same chunk that contains the other value(s)
-            typename ChunkedHash<Key, T, N>::iterator it;
-
-            it.chunks = &_chunks;
-            it.current_chunk = idx;
-            it.current_it = _chunks[idx].insertMulti(key, value);
-
-            key_to_chunkidx.insert(key, idx);
-
-            return it;
-        }
     }
 
     /** Return whether or not this hash is empty */
@@ -1094,19 +1061,7 @@ namespace SireBase
     template <class Key, class T, int N>
     SIRE_OUTOFLINE_TEMPLATE QList<Key> ChunkedHash<Key, T, N>::uniqueKeys() const
     {
-        return key_to_chunkidx.uniqueKeys();
-    }
-
-    /** Unite this has with 'other' */
-    template <class Key, class T, int N>
-    SIRE_OUTOFLINE_TEMPLATE ChunkedHash<Key, T, N> &ChunkedHash<Key, T, N>::unite(const ChunkedHash<Key, T, N> &other)
-    {
-        for (typename ChunkedHash<Key, T, N>::const_iterator it = other.constBegin(); it != other.constEnd(); ++it)
-        {
-            this->insertMulti(it.key(), it.value());
-        }
-
-        return *this;
+        return key_to_chunkidx.keys();
     }
 
     /** Return the value associated with the key 'key', or a default constructed
@@ -1161,7 +1116,7 @@ namespace SireBase
         if (idx == -1)
             return QList<T>();
         else
-            return _chunks[idx].values(key);
+            return QList<T>({_chunks[idx].value(key)});
     }
 
     namespace detail
