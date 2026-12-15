@@ -63,6 +63,7 @@
 
 #include <QDateTime>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QtMath>
 
 using namespace SireBase;

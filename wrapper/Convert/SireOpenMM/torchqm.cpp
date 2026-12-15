@@ -42,6 +42,8 @@
 #include "SireVol/cartesian.h"
 #include "SireVol/triclinicbox.h"
 
+#include <QIODevice>
+
 #include "qmbox.h"
 #include "qmselection.h"
 #include "torchqm.h"

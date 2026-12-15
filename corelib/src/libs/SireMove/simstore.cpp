@@ -26,6 +26,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QIODevice>
 
 #include "simstore.h"
 

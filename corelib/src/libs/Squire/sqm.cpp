@@ -52,6 +52,7 @@
 #include "SireStream/shareddatastream.h"
 
 #include <QDebug>
+#include <QIODevice>
 #include <QRegularExpression>
 #include <QTime>
 

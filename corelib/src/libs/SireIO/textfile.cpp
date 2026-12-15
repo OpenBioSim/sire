@@ -31,6 +31,7 @@
 #include "SireIO/errors.h"
 
 #include <QFileInfo>
+#include <QIODevice>
 
 using namespace SireIO;
 

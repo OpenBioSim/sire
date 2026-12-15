@@ -60,6 +60,7 @@
 #include "tostring.h"
 
 #include <QDebug>
+#include <QIODevice>
 
 using namespace SireIO;
 using namespace SireIO::detail;

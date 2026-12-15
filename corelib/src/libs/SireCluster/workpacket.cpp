@@ -24,6 +24,7 @@
   *
 \*********************************************/
 
+#include <QIODevice>
 #include <QTextStream>
 
 #include "workpacket.h"

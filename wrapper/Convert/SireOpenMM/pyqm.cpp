@@ -30,6 +30,7 @@
 #include <mutex>
 
 #include <QHash>
+#include <QIODevice>
 #include <QUuid>
 
 #include "openmm/serialization/SerializationNode.h"

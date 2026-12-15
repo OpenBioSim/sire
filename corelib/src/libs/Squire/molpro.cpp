@@ -53,6 +53,7 @@
 
 #include <QDebug>
 #include <QElapsedTimer>
+#include <QIODevice>
 #include <QRegularExpression>
 
 using namespace Squire;

@@ -28,6 +28,7 @@
 
 #include <QDebug>
 #include <QFileInfo>
+#include <QIODevice>
 
 #include "SireBase/unittest.h"
 

@@ -46,6 +46,8 @@
 #include "SireStream/datastream.h"
 #include "SireStream/shareddatastream.h"
 
+#include <QIODevice>
+
 using namespace Squire;
 using namespace SireMol;
 using namespace SireIO;

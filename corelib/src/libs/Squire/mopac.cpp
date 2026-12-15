@@ -47,6 +47,7 @@
 #include "SireStream/shareddatastream.h"
 
 #include <QDebug>
+#include <QIODevice>
 #include <QRegularExpression>
 
 using namespace Squire;

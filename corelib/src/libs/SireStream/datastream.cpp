@@ -25,6 +25,7 @@
 \*********************************************/
 
 #include <QDataStream>
+#include <QIODevice>
 
 #include "datastream.h"
 #include "magic_error.h"

@@ -51,6 +51,8 @@
 #include "SireStream/magic_error.h"
 #include "SireStream/shareddatastream.h"
 
+#include <QIODevice>
+
 using namespace SireMol;
 using namespace SireVol;
 using namespace SireBase;

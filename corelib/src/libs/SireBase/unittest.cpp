@@ -29,6 +29,7 @@
 #include "SireError/exception.h"
 
 #include <QElapsedTimer>
+#include <QIODevice>
 #include <QTextStream>
 
 using namespace SireBase;

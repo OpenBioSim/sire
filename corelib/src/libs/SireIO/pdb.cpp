@@ -25,6 +25,7 @@
 \*********************************************/
 
 #include <QByteArray>
+#include <QIODevice>
 #include <QMap>
 #include <QString>
 #include <QStringList>
