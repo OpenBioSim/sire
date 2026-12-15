@@ -211,6 +211,13 @@ rattler-build = "*"
 ruff = "*"
 
 # =============================================================================
+# Qt6 feature (local development only, not included in recipes)
+# qt-main stays in [dependencies], but CMake picks Qt6 when both are present.
+# =============================================================================
+[feature.qt6.dependencies]
+qt6-main = "*"
+
+# =============================================================================
 # Environments
 # =============================================================================
 [environments]
@@ -220,6 +227,7 @@ emle = ["emle", "emle-cuda"]
 full = ["obs", "emle"]
 test = ["test"]
 dev = ["obs", "emle", "emle-cuda", "test", "lint"]
+qt6 = ["qt6", "test"]
 
 [activation]
 scripts = ["pixi.sh"]
