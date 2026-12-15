@@ -29,6 +29,6 @@
 
 #include <QVariant>
 
-SIRE_DECLARE_METATYPE(QVariant)
+Q_DECLARE_METATYPE(QVariant)
 
 #endif
