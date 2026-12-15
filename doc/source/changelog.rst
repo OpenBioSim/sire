@@ -368,8 +368,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   tutorial. The perturbed-state terms were mapped through the merged molecule's atom layout
   rather than the perturbed molecule's.
 
-* Added support for building against Qt 6 as well as Qt 5. Qt versions before 5.15 are
-  no longer supported.
+* Added support for building against Qt 6 as well as Qt 5, and switched the packages to
+  ``qt6-main``. Qt versions before 5.15 are no longer supported. Streamed (``.s3``) files
+  can be shared between Qt 5 and Qt 6 builds in either direction.
 
 * Fixed ``FFComponent::componentName()`` returning an empty string rather than the name
   of the component.

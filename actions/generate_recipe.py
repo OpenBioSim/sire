@@ -39,7 +39,7 @@ RUN_DEPS = {
     "openmm",
     "pandas",
     "python",
-    "qt-main",
+    "qt6-main",
     "rich",
     "tbb",
 }
