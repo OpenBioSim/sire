@@ -29,9 +29,9 @@
 
 #include <QVector>
 
+#include "SireBase/console.h"
 #include "SireBase/qvariant_metatype.h"
 #include "SireBase/slice.h"
-#include "SireBase/console.h"
 
 #include "beadidx.h"
 #include "beading.h"
@@ -465,7 +465,7 @@ namespace SireMol
 
         for (int i = 0; i < nvals; ++i)
         {
-            converted_vals_array[i].setValue<T>(props_array[i]);
+            converted_vals_array[i].setValue(props_array[i]);
         }
 
         return BeadProperty<QVariant>(converted_vals, this->beading());

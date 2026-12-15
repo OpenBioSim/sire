@@ -29,14 +29,14 @@
 
 #include <QVector>
 
+#include "SireBase/console.h"
 #include "SireBase/convert_property.hpp"
 #include "SireBase/qvariant_metatype.h"
 #include "SireBase/slice.h"
-#include "SireBase/console.h"
 
+#include "getghostparam.hpp"
 #include "moleculeinfodata.h"
 #include "molviewproperty.h"
-#include "getghostparam.hpp"
 
 #include "SireError/errors.h"
 
@@ -444,7 +444,7 @@ namespace SireMol
 
         for (int i = 0; i < nvals; ++i)
         {
-            converted_vals_array[i].setValue<T>(props_array[i]);
+            converted_vals_array[i].setValue(props_array[i]);
         }
 
         return CGProperty<QVariant>(converted_vals);
