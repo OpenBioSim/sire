@@ -4121,7 +4121,7 @@ SelectResult IDClosestEngine::select(const SelectResult &mols, const PropertyMap
                 minimum_distances.removeAt(0);
             }
 
-            num_to_return = std::min(n, minimum_distances.count());
+            num_to_return = std::min<qsizetype>(n, minimum_distances.count());
         }
 
         for (int i = 0; i < num_to_return; ++i)

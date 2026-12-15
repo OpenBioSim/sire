@@ -28,8 +28,8 @@
 
 #include "SireID/index.h"
 
-#include "SireBase/releasegil.h"
 #include "SireBase/progressbar.h"
+#include "SireBase/releasegil.h"
 
 #include "SireError/errors.h"
 
@@ -37,8 +37,8 @@
 #include <QDebug>
 #include <QFile>
 #include <QFileInfo>
-#include <QtEndian>
 #include <QMutex>
+#include <QtEndian>
 
 using namespace SireIO;
 
@@ -862,7 +862,7 @@ void FortranRecord::writeFloat64(const QVector<double> &values, int n)
 
     QByteArray d(8 * n, char('\0'));
 
-    int n_to_copy = std::min(n, values.count());
+    int n_to_copy = std::min<qsizetype>(n, values.count());
 
 #if Q_BYTE_ORDER == Q_LITTLE_ENDIAN
     if (is_little_endian)
@@ -903,7 +903,7 @@ void FortranRecord::writeFloat32(const QVector<float> &values, int n)
         throw SireError::incomplete_code(QObject::tr("Haven't written code to deal with non-32bit floats..."),
                                          CODELOC);
 
-    int n_to_copy = std::min(n, values.count());
+    int n_to_copy = std::min<qsizetype>(n, values.count());
 
     QByteArray d(4 * n, char('\0'));
 
@@ -944,7 +944,7 @@ void FortranRecord::writeInt32(const QVector<qint32> &values, int n)
 
     QByteArray d(4 * n, char('\0'));
 
-    int n_to_copy = std::min(n, values.count());
+    int n_to_copy = std::min<qsizetype>(n, values.count());
 
 #if Q_BYTE_ORDER == Q_LITTLE_ENDIAN
     if (is_little_endian)
@@ -990,7 +990,7 @@ void FortranRecord::writeInt64(const QVector<qint64> &values, int n)
         return;
 
     QByteArray d(8 * n, char('\0'));
-    int n_to_copy = std::min(n, values.count());
+    int n_to_copy = std::min<qsizetype>(n, values.count());
 
 #if Q_BYTE_ORDER == Q_LITTLE_ENDIAN
     if (is_little_endian)
