@@ -41,6 +41,7 @@
 #include <QVector>
 
 #include <QString>
+#include <QStringList>
 
 #include <memory>
 
@@ -706,6 +707,9 @@ namespace SireStream
 
     SIRESTREAM_EXPORT SharedDataStream &operator<<(SharedDataStream &sds, const QString &str);
     SIRESTREAM_EXPORT SharedDataStream &operator>>(SharedDataStream &sds, QString &str);
+
+    SIRESTREAM_EXPORT SharedDataStream &operator<<(SharedDataStream &sds, const QStringList &strings);
+    SIRESTREAM_EXPORT SharedDataStream &operator>>(SharedDataStream &sds, QStringList &strings);
 
     namespace detail
     {
