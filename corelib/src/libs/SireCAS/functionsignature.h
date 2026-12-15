@@ -42,8 +42,8 @@ namespace SireCAS
     class FunctionSignature;
 }
 
-QDataStream &operator<<(QDataStream &, const SireCAS::FunctionSignature &);
-QDataStream &operator>>(QDataStream &, SireCAS::FunctionSignature &);
+SIRECAS_EXPORT QDataStream &operator<<(QDataStream &, const SireCAS::FunctionSignature &);
+SIRECAS_EXPORT QDataStream &operator>>(QDataStream &, SireCAS::FunctionSignature &);
 
 namespace SireCAS
 {
