@@ -381,6 +381,11 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 
 * Fixed HETATM atoms not being flagged when converting molecules to gemmi.
 
+* Fixed energies being calculated without the periodic space and cutoff when the first
+  molecule in a collection, in hash order, had no ``space`` property. This depended on the
+  hash seed, so the energy of a system could change from run to run. Energies between two
+  groups of molecules also depended on the order of the groups.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
