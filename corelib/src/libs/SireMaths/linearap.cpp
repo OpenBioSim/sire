@@ -73,7 +73,7 @@ static void check_linear_assignment(const NMatrix &costs, const QVector<int> &ro
     BOOST_ASSERT(u.count() == dim);
     BOOST_ASSERT(v.count() == dim);
 
-    if (dim == 0)
+    if (dim <= 0)
         return;
 
     else if (dim == 1)
