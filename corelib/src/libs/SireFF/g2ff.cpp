@@ -198,8 +198,8 @@ void G2FF::assertContains(MGNum mgnum) const
                                                  "number %2. The only groups it contains have numbers %4 and %5.")
                                          .arg(this->name())
                                          .arg(mgnum.value())
-                                         .arg(molgroup[0].number())
-                                         .arg(molgroup[1].number()),
+                                         .arg(molgroup[0].number().value())
+                                         .arg(molgroup[1].number().value()),
                                      CODELOC);
 }
 

@@ -193,13 +193,13 @@ QString Improper::toString() const
 
     return QObject::tr("Improper( %1:%2 <= %3:%4 => %5:%6 -- %7:%8 )")
         .arg(a0.name())
-        .arg(a0.number())
+        .arg(a0.number().value())
         .arg(a1.name())
-        .arg(a1.number())
+        .arg(a1.number().value())
         .arg(a2.name())
-        .arg(a2.number())
+        .arg(a2.number().value())
         .arg(a3.name())
-        .arg(a3.number());
+        .arg(a3.number().value());
 }
 
 Atom Improper::atom0() const

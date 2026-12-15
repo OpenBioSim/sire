@@ -69,7 +69,7 @@ void SireFF::detail::assertCompatible(const FFMoleculeBase &mol0,
                                                 "You cannot construct a ChangedMolecule from two different "
                                                 "molecules! (%1 vs. %2)")
                                                 .arg(mol0.number().value())
-                                                .arg(mol1.number()),
+                                                .arg(mol1.number().value()),
                                             CODELOC);
 }
 

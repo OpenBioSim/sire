@@ -176,7 +176,7 @@ QString Bond::toString() const
     auto a0 = this->atom0();
     auto a1 = this->atom1();
 
-    return QObject::tr("Bond( %1:%2 => %3:%4 )").arg(a0.name()).arg(a0.number()).arg(a1.name()).arg(a1.number());
+    return QObject::tr("Bond( %1:%2 => %3:%4 )").arg(a0.name()).arg(a0.number().value()).arg(a1.name()).arg(a1.number().value());
 }
 
 Atom Bond::atom0() const
