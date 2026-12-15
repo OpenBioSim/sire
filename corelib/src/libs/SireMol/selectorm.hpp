@@ -3059,6 +3059,12 @@ namespace SireMol
 
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
+Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Atom>);
+Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Residue>);
+Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Chain>);
+Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Segment>);
+Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::CutGroup>);
+
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 
 template class SireMol::SelectorM<SireMol::Atom>;

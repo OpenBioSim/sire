@@ -312,11 +312,6 @@ namespace SireMol
 } // namespace SireMol
 
 Q_DECLARE_METATYPE(SireMol::SelectorMol);
-Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Atom>);
-Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Residue>);
-Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Chain>);
-Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Segment>);
-Q_DECLARE_METATYPE(SireMol::SelectorM<SireMol::CutGroup>);
 
 SIRE_EXPOSE_CLASS(SireMol::SelectorMol)
 

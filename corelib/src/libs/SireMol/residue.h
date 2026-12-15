@@ -368,8 +368,6 @@ namespace SireMol
 } // end of namespace SireMol
 
 Q_DECLARE_METATYPE(SireMol::Residue);
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Residue>);
-Q_DECLARE_METATYPE(SireMol::Selector<SireMol::Residue>);
 
 // Q_DECLARE_METATYPE(SireMol::Mover< SireMol::Selector<SireMol::Residue> >);
 
@@ -378,9 +376,11 @@ SIRE_EXPOSE_CLASS(SireMol::Residue)
 SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMol::Residue>, SireMol::Mover_Residue_)
 SIRE_EXPOSE_ALIAS(SireMol::Selector<SireMol::Residue>, SireMol::Selector_Residue_)
 
-#ifdef SIRE_INSTANTIATE_TEMPLATES
-
 #include "mover.hpp"
+
+Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Residue>);
+
+#ifdef SIRE_INSTANTIATE_TEMPLATES
 
 template class SireMol::Mover<SireMol::Residue>;
 

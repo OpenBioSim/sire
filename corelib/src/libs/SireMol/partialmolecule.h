@@ -138,15 +138,17 @@ namespace SireMol
 } // namespace SireMol
 
 Q_DECLARE_METATYPE(SireMol::PartialMolecule);
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::PartialMolecule>);
 
 SIRE_EXPOSE_CLASS(SireMol::PartialMolecule)
 
 SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMol::PartialMolecule>, SireMol::Mover_PartialMolecule_)
 
+#include "mover.hpp"
+
+Q_DECLARE_METATYPE(SireMol::Mover<SireMol::PartialMolecule>);
+
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 
-#include "mover.hpp"
 #include "selector.hpp"
 
 template class SireMol::Mover<SireMol::PartialMolecule>;
