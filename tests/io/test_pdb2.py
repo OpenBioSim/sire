@@ -52,3 +52,25 @@ def test_pdb_space():
         assert vec0[i].value() == pytest.approx(pdb_vec0[i].value(), abs=1e-2)
         assert vec1[i].value() == pytest.approx(pdb_vec1[i].value(), abs=1e-2)
         assert vec2[i].value() == pytest.approx(pdb_vec2[i].value(), abs=1e-2)
+
+
+def test_pdb_empty_codes(tmpdir, ala_mols):
+    """
+    Test that empty alternate location and insertion codes are written
+    as if they were unset.
+    """
+
+    c = ala_mols[0].cursor()
+
+    for atom in c.atoms():
+        atom["alt_loc"] = ""
+
+    for residue in c.residues():
+        residue["insert_code"] = ""
+
+    pdb_file = str(tmpdir.join("empty_codes.pdb"))
+    sr.save(c.commit(), pdb_file)
+
+    pdb_mol = sr.load(pdb_file)[0]
+
+    assert pdb_mol.num_atoms() == ala_mols[0].num_atoms()

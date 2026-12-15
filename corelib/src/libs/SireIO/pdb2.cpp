@@ -305,6 +305,12 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
         charge = 0;
 }
 
+/** Return the first character of 's', or a null QChar if 's' is empty */
+static QChar firstChar(const QString &s)
+{
+    return s.isEmpty() ? QChar() : s.at(0);
+}
+
 /** Constructor.
     @param atom
         A reference to a SireMol::Atom object.
@@ -345,7 +351,7 @@ PDBAtom::PDBAtom(const SireMol::Atom &atom, bool is_ter, const PropertyMap &map,
 
         // Optional insertion code property.
         if (atom.residue().hasProperty("insert_code"))
-            insert_code = atom.residue().property<QString>(map["insert_code"])[0];
+            insert_code = firstChar(atom.residue().property<QString>(map["insert_code"]));
     }
 
     // The atom is within a chain.
@@ -353,7 +359,7 @@ PDBAtom::PDBAtom(const SireMol::Atom &atom, bool is_ter, const PropertyMap &map,
     {
         // TODO: Make sure we can handle situations where the
         // chain ID is a string.
-        chain_id = atom.chain().name().value().at(0);
+        chain_id = firstChar(atom.chain().name().value());
     }
 
     // Extract the occupancy.
@@ -404,7 +410,7 @@ PDBAtom::PDBAtom(const SireMol::Atom &atom, bool is_ter, const PropertyMap &map,
     // Set the alternate location code.
     if (atom.hasProperty(map["alt_loc"]))
     {
-        alt_loc = atom.property<QString>(map["alt_loc"])[0];
+        alt_loc = firstChar(atom.property<QString>(map["alt_loc"]));
     }
 }
 
