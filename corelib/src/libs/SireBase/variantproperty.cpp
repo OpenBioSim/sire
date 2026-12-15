@@ -130,13 +130,13 @@ VariantProperty &VariantProperty::operator=(const VariantProperty &other)
 /** Comparison operator */
 bool VariantProperty::operator==(const VariantProperty &other) const
 {
-    return QVariant::operator==(other);
+    return static_cast<const QVariant &>(*this) == static_cast<const QVariant &>(other);
 }
 
 /** Comparison operator */
 bool VariantProperty::operator!=(const VariantProperty &other) const
 {
-    return QVariant::operator!=(other);
+    return static_cast<const QVariant &>(*this) != static_cast<const QVariant &>(other);
 }
 
 const char *VariantProperty::typeName()
