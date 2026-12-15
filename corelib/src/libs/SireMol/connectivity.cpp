@@ -491,7 +491,7 @@ QString ConnectivityBase::toString() const
     {
         lines.append(QObject::tr("Connected residues:"));
 
-        for (int i = 0; i < std::min(5, connected_res.count()); ++i)
+        for (int i = 0; i < std::min<qsizetype>(5, connected_res.count()); ++i)
         {
             QStringList resnums;
 
@@ -515,7 +515,7 @@ QString ConnectivityBase::toString() const
     {
         lines.append(QObject::tr("Connected atoms:"));
 
-        for (int i = 0; i < std::min(10, connected_atoms.count()); ++i)
+        for (int i = 0; i < std::min<qsizetype>(10, connected_atoms.count()); ++i)
         {
             QStringList atoms;
 

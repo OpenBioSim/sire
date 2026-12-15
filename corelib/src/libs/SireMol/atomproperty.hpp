@@ -32,12 +32,12 @@
 #include "SireBase/convert_property.hpp"
 #include "SireBase/qvariant_metatype.h"
 
-#include "atomselection.h"
 #include "atomidxmapping.h"
+#include "atomselection.h"
+#include "getghostparam.hpp"
 #include "moleculeinfo.h"
 #include "moleculeinfodata.h"
 #include "molviewproperty.h"
-#include "getghostparam.hpp"
 
 #include "SireBase/packedarray2d.hpp"
 #include "SireBase/quickcopy.hpp"
@@ -1150,7 +1150,7 @@ namespace SireMol
             vals_array[i] = this->at(moldata.cgAtomIdx(i));
         }
 
-        return AtomProperty<T>(vals);
+        return AtomProperty<T>(PackedArray2D<T>(vals));
     }
 
     /** Divide the AtomProperty into beads according to the passed atom selections,

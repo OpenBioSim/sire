@@ -849,7 +849,7 @@ MoleculeInfoData::MoleculeInfoData(const StructureEditor &editor) : RefCountData
     if (nats == 0)
     {
         // this is an empty molecule!
-        uid = 0;
+        uid = QUuid();
         return;
     }
 
