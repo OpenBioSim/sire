@@ -253,122 +253,122 @@ namespace SireError
 
     const char *program_bug::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<program_bug>());
+        return "SireError::program_bug";
     }
 
     const char *unsupported::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<unsupported>());
+        return "SireError::unsupported";
     }
 
     const char *id_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<id_error>());
+        return "SireError::id_error";
     }
 
     const char *invalid_key::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<invalid_key>());
+        return "SireError::invalid_key";
     }
 
     const char *invalid_index::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<invalid_index>());
+        return "SireError::invalid_index";
     }
 
     const char *invalid_cast::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<invalid_cast>());
+        return "SireError::invalid_cast";
     }
 
     const char *noncopyable_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<noncopyable_error>());
+        return "SireError::noncopyable_error";
     }
 
     const char *nullptr_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<nullptr_error>());
+        return "SireError::nullptr_error";
     }
 
     const char *lock_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<lock_error>());
+        return "SireError::lock_error";
     }
 
     const char *assertation_failed::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<assertation_failed>());
+        return "SireError::assertation_failed";
     }
 
     const char *incompatible_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<incompatible_error>());
+        return "SireError::incompatible_error";
     }
 
     const char *file_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<file_error>());
+        return "SireError::file_error";
     }
 
     const char *io_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<io_error>());
+        return "SireError::io_error";
     }
 
     const char *process_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<process_error>());
+        return "SireError::process_error";
     }
 
     const char *invalid_arg::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<invalid_arg>());
+        return "SireError::invalid_arg";
     }
 
     const char *invalid_state::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<invalid_state>());
+        return "SireError::invalid_state";
     }
 
     const char *invalid_operation::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<invalid_operation>());
+        return "SireError::invalid_operation";
     }
 
     const char *unavailable_resource::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<unavailable_resource>());
+        return "SireError::unavailable_resource";
     }
 
     const char *incomplete_code::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<incomplete_code>());
+        return "SireError::incomplete_code";
     }
 
     const char *std_exception::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<std_exception>());
+        return "SireError::std_exception";
     }
 
     const char *unknown_exception::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<unknown_exception>());
+        return "SireError::unknown_exception";
     }
 
     const char *unknown_type::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<unknown_type>());
+        return "SireError::unknown_type";
     }
 
     const char *dependency_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<dependency_error>());
+        return "SireError::dependency_error";
     }
 
     const char *interrupt_error::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<interrupt_error>());
+        return "SireError::interrupt_error";
     }
 
 } // namespace SireError
