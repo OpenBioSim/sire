@@ -1252,7 +1252,7 @@ void InterLJPotential::_pvt_calculateLJPotential(const InterLJPotential::Molecul
             grid_pot_array[j] += MolarEnergy(scale_potential * total_potential);
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Calculate the field caused by the molecule 'mol' on the grid points in
@@ -1389,7 +1389,7 @@ void InterLJPotential::_pvt_calculateLJField(const InterLJPotential::Molecule &m
             grid_field_array[j] += scale_field * total_field;
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Add to the fields in 'fields0' the fields acting on the probe
@@ -1651,9 +1651,9 @@ void IntraLJPotential::assertCompatible(const IntraLJPotential::Molecule &mol,
                                                         "in the same molecule as %3 (%4), or the molecule layout "
                                                         "IDs may be different!")
                                                 .arg(mol.molecule().name())
-                                                .arg(mol.number())
+                                                .arg(mol.number().value())
                                                 .arg(rest_of_mol.molecule().name())
-                                                .arg(rest_of_mol.number()),
+                                                .arg(rest_of_mol.number().value()),
                                             CODELOC);
     }
     else if (mol.parameters().intraScaleFactors() != rest_of_mol.parameters().intraScaleFactors())
@@ -1662,7 +1662,7 @@ void IntraLJPotential::assertCompatible(const IntraLJPotential::Molecule &mol,
                                                         "are different to the ones for the rest of the molecule. "
                                                         "This is probably caused by a program bug...")
                                                 .arg(mol.molecule().name())
-                                                .arg(mol.number()),
+                                                .arg(mol.number().value()),
                                             CODELOC);
     }
 }

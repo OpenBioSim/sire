@@ -145,7 +145,7 @@ void IDAssigner::validateGroup(const MoleculeGroup &new_group) const
                                                             "Only molecules with completely compatible coordinates "
                                                             "properties can be used in an IDAssigner.")
                                                     .arg(coords_property.toString())
-                                                    .arg(first_mol.number())
+                                                    .arg(first_mol.number().value())
                                                     .arg(it.key()),
                                                 CODELOC);
     }

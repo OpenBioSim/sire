@@ -140,7 +140,7 @@ void FFMolGroupPvt::assertNotNull() const
         throw SireError::program_bug(QObject::tr("There is a problem - the parent forcefield of %1 (%2) "
                                                  "is null!")
                                          .arg(this->name())
-                                         .arg(this->number()),
+                                         .arg(this->number().value()),
                                      CODELOC);
 }
 

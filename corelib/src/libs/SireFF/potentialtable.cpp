@@ -410,7 +410,7 @@ QVector<MolarEnergy> MolPotentialTable::toVector(const AtomSelection &selection)
             if (i == -1)
                 throw SireMol::missing_atom(QObject::tr("Cannot return the potentials as while atoms in CutGroup %1 "
                                                         "are selected, this CutGroup is not present in the forcetable.")
-                                                .arg(cgidx),
+                                                .arg(cgidx.value()),
                                             CODELOC);
 
             const MolarEnergy *grouppotentials = PackedArray2D<MolarEnergy>::constData(i);
@@ -771,14 +771,14 @@ void MolPotentialTable::add(const MolPotentialTable &other)
         throw SireError::incompatible_error(
             QObject::tr("You cannot combine the potential table for molecule %1 with the "
                         "potential table for molecule %2. The molecules must be the same.")
-                .arg(molnum)
-                .arg(other.molnum),
+                .arg(molnum.value())
+                .arg(other.molnum.value()),
             CODELOC);
 
     if (moluid != other.moluid)
         throw SireError::incompatible_error(QObject::tr("You cannot combine together the tables for molecule %1 as the "
                                                         "layout UIDs are different (%2 vs. %3). They must be the same.")
-                                                .arg(molnum)
+                                                .arg(molnum.value())
                                                 .arg(moluid.toString(), other.moluid.toString()),
                                             CODELOC);
 
@@ -1697,7 +1697,7 @@ void PotentialTable::assertContainsTableFor(MolNum molnum) const
         throw SireError::unavailable_resource(
             QObject::tr("This PotentialTable does not contain an entry for the molecule "
                         "with number %1.")
-                .arg(molnum),
+                .arg(molnum.value()),
             CODELOC);
 }
 
@@ -1851,7 +1851,7 @@ int PotentialTable::indexOf(MolNum molnum) const
 
     if (it == molnum_to_idx.constEnd())
         throw SireMol::missing_molecule(
-            QObject::tr("There is no molecule with number %1 in this potential table.").arg(molnum), CODELOC);
+            QObject::tr("There is no molecule with number %1 in this potential table.").arg(molnum.value()), CODELOC);
 
     return it.value();
 }

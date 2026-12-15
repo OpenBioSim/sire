@@ -1241,7 +1241,7 @@ void InterCoulombPotential::_pvt_calculateCoulombPotential(const InterCoulombPot
             grid_pot_array[j] += MolarEnergy(scale_potential * total_potential);
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Calculate the coulomb field caused by the molecule 'mol' on the grid points in
@@ -1365,7 +1365,7 @@ void InterCoulombPotential::_pvt_calculateCoulombField(const InterCoulombPotenti
             grid_field_array[j] += scale_field * total_field;
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Add to the fields in 'fields0' the fields acting on the passed probe
@@ -1611,9 +1611,9 @@ void IntraCoulombPotential::assertCompatible(const IntraCoulombPotential::Molecu
                                                         "in the same molecule as %3 (%4), or the molecule layout "
                                                         "IDs may be different!")
                                                 .arg(mol.molecule().name())
-                                                .arg(mol.number())
+                                                .arg(mol.number().value())
                                                 .arg(rest_of_mol.molecule().name())
-                                                .arg(rest_of_mol.number()),
+                                                .arg(rest_of_mol.number().value()),
                                             CODELOC);
     }
     else if (mol.parameters().intraScaleFactors() != rest_of_mol.parameters().intraScaleFactors())
@@ -1622,7 +1622,7 @@ void IntraCoulombPotential::assertCompatible(const IntraCoulombPotential::Molecu
                                                         "are different to the ones for the rest of the molecule. "
                                                         "This is probably caused by a program bug...")
                                                 .arg(mol.molecule().name())
-                                                .arg(mol.number()),
+                                                .arg(mol.number().value()),
                                             CODELOC);
     }
 }
@@ -2272,8 +2272,8 @@ void IntraCoulombPotential::calculateCoulombForce(const CoulombNBPairs::CGPairs 
                 group_forces0_array[i] += scale_force * total_force;
 
             } // end of loop over i atoms
-        }     // end of whether there are intra scale factors
-    }         // end of whether within feather region
+        } // end of whether there are intra scale factors
+    } // end of whether within feather region
 }
 
 void IntraCoulombPotential::calculateCoulombForce(const CoulombNBPairs::CGPairs &group_pairs, const QSet<Index> &atoms0,
@@ -2452,8 +2452,8 @@ void IntraCoulombPotential::calculateCoulombForce(const CoulombNBPairs::CGPairs 
                 group_forces0_array[i] += scale_force * total_force;
 
             } // end of loop over i atoms
-        }     // end of whether there are intra scale factors
-    }         // end of whether within feather region
+        } // end of whether there are intra scale factors
+    } // end of whether within feather region
 }
 
 /** Calculate the coulomb forces between the atoms in the molecule 'mol'

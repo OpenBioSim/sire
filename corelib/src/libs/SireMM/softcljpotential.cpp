@@ -56,7 +56,7 @@
 #endif
 #endif
 
-//#undef SIRE_USE_SSE
+// #undef SIRE_USE_SSE
 
 #include <QDebug>
 
@@ -2907,9 +2907,9 @@ void IntraSoftCLJPotential::assertCompatible(const IntraSoftCLJPotential::Molecu
                                                         "in the same molecule as %3 (%4), or the molecule layout "
                                                         "IDs may be different!")
                                                 .arg(mol.molecule().name())
-                                                .arg(mol.number())
+                                                .arg(mol.number().value())
                                                 .arg(rest_of_mol.molecule().name())
-                                                .arg(rest_of_mol.number()),
+                                                .arg(rest_of_mol.number().value()),
                                             CODELOC);
     }
     else if (mol.parameters().intraScaleFactors() != rest_of_mol.parameters().intraScaleFactors())
@@ -2918,7 +2918,7 @@ void IntraSoftCLJPotential::assertCompatible(const IntraSoftCLJPotential::Molecu
                                                         "are different to the ones for the rest of the molecule. "
                                                         "This is probably caused by a program bug...")
                                                 .arg(mol.molecule().name())
-                                                .arg(mol.number()),
+                                                .arg(mol.number().value()),
                                             CODELOC);
     }
 }
@@ -3049,8 +3049,8 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(const CLJNBPairs::CGPairs &grou
                             }
                         }
                     } // quint j
-                }     // do both
-            }         // quint i
+                } // do both
+            } // quint i
         }
         else if (use_reaction_field)
         {
@@ -3139,8 +3139,8 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(const CLJNBPairs::CGPairs &grou
                             }
                         }
                     } // quint j
-                }     // do both
-            }         // quint i
+                } // do both
+            } // quint i
         }
         else if (use_atomistic_cutoff)
         {
@@ -3212,8 +3212,8 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(const CLJNBPairs::CGPairs &grou
                             }
                         }
                     } // quint j
-                }     // do both
-            }         // quint i
+                } // do both
+            } // quint i
         }
         else
         {
@@ -3350,7 +3350,7 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(const CLJNBPairs::CGPairs &grou
                         }
                     }
                 } // for (quint32 j
-            }     // for quint 32 i
+            } // for quint 32 i
         }
         else if (use_reaction_field)
         {
@@ -3420,7 +3420,7 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(const CLJNBPairs::CGPairs &grou
                         }
                     }
                 } // for (quint32 j
-            }     // for quint 32 i
+            } // for quint 32 i
         }
         else if (use_atomistic_cutoff)
         {
@@ -3476,7 +3476,7 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(const CLJNBPairs::CGPairs &grou
                         }
                     }
                 } // for (quint32 j
-            }     // for quint 32 i
+            } // for quint 32 i
         }
         else // JM normal group based cutoff
         {
@@ -3642,7 +3642,7 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(
                         }
                     }
                 } // for each j
-            }     // for each i
+            } // for each i
         }
         else if (use_reaction_field)
         {
@@ -3709,7 +3709,7 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(
                         }
                     }
                 } // for each j
-            }     // for each i
+            } // for each i
         }
         else if (use_atomistic_cutoff)
         {
@@ -3762,7 +3762,7 @@ void IntraSoftCLJPotential::_pvt_calculateEnergy(
                         }
                     }
                 } // for each j
-            }     // for each i
+            } // for each i
         }
         else // group-based feathered cutoff
         {

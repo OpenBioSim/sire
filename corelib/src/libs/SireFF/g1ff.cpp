@@ -128,8 +128,8 @@ const MoleculeGroup &G1FF::at(MGNum mgnum) const
                                                  "%4.")
                                          .arg(this->name())
                                          .arg(this->what())
-                                         .arg(mgnum)
-                                         .arg(molgroup.number()),
+                                         .arg(mgnum.value())
+                                         .arg(molgroup.number().value()),
                                      CODELOC);
 
     return molgroup;
@@ -165,8 +165,8 @@ void G1FF::assertContains(MGNum mgnum) const
         throw SireMol::missing_group(QObject::tr("The forcefield %1 does not contain a group with "
                                                  "number %2. The only group it contains has number %4.")
                                          .arg(this->name())
-                                         .arg(mgnum)
-                                         .arg(molgroup.number()),
+                                         .arg(mgnum.value())
+                                         .arg(molgroup.number().value()),
                                      CODELOC);
 }
 
@@ -247,9 +247,9 @@ void G1FF::assertNoOverlap(const MoleculeGroup &group, const MoleculeView &molvi
         throw SireMol::duplicate_atom(QObject::tr("Some of the atoms in the view of the molecule %1 (%2) "
                                                   "are already present in the forcefield group %3 (%4).")
                                           .arg(molview.data().name())
-                                          .arg(molview.data().number())
+                                          .arg(molview.data().number().value())
                                           .arg(group.name())
-                                          .arg(group.number()),
+                                          .arg(group.number().value()),
                                       CODELOC);
 }
 
