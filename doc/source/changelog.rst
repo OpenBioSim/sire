@@ -388,6 +388,10 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 
 * Fixed the PDB writer ignoring a mapped ``insert_code`` property.
 
+* Fixed the AMBER parm parser reading the wrong element of the 10-12 HBond coefficient
+  arrays. It read past the end of the arrays, so it could intermittently fail to load
+  valid files, or miss real 10-12 HBond parameters.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

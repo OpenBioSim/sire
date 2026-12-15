@@ -5,6 +5,35 @@ import sire as sr
 import pytest
 
 
+def test_hbond_coefficients(tmpdir, ala_mols):
+    """
+    Test that a 10-12 HBond pair is read from the right element of the
+    HBond coefficient arrays.
+    """
+    from sire.legacy.IO import AmberPrm
+
+    top = [f for f in ala_mols.property("filenames") if f.endswith(".top")][0]
+
+    with open(top) as f:
+        lines = f.read().split("\n")
+
+    # The HBond pair referenced by NONBONDED_PARM_INDEX is zero, so is ignored.
+    AmberPrm(top)
+
+    # Give it non-zero coefficients, which Sire doesn't support.
+    for flag in ("%FLAG HBOND_ACOEF", "%FLAG HBOND_BCOEF"):
+        i = [n for n, line in enumerate(lines) if line.startswith(flag)][0]
+        lines[i + 2] = "  1.00000000E+00"
+
+    hbond_top = str(tmpdir.join("hbond.top"))
+
+    with open(hbond_top, "w") as f:
+        f.write("\n".join(lines))
+
+    with pytest.raises(Exception, match="10-12 HBond"):
+        AmberPrm(hbond_top)
+
+
 def test_single_molecule_prmtop(tmpdir, ose_mols):
     mols = ose_mols
 

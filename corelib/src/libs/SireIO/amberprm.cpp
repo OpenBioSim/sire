@@ -544,8 +544,9 @@ void AmberPrm::rebuildLJParameters()
 
             if (idx < 0)
             {
-                auto a = hbond_acoeffs_data[1 - idx];
-                auto b = hbond_bcoeffs_data[1 - idx];
+                // negative indices are 1-based indices into the HBond arrays
+                auto a = hbond_acoeffs_data[-idx - 1];
+                auto b = hbond_bcoeffs_data[-idx - 1];
 
                 if ((a > 1e-6) and (b > 1e-6))
                 {
