@@ -86,6 +86,7 @@ void register_QDir_class(){
                 , absolutePath_function_value );
 
         }
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         { //::QDir::addResourceSearchPath
 
             typedef void ( *addResourceSearchPath_function_type )( ::QString const & );
@@ -97,6 +98,7 @@ void register_QDir_class(){
                 , ( bp::arg("path") ) );
 
         }
+#endif
         { //::QDir::canonicalPath
 
             typedef ::QString ( ::QDir::*canonicalPath_function_type )(  ) const;
@@ -141,12 +143,9 @@ void register_QDir_class(){
         }
         { //::QDir::count
 
-            typedef ::uint ( ::QDir::*count_function_type )(  ) const;
-            count_function_type count_function_value( &::QDir::count );
-
             QDir_exposer.def(
                 "count"
-                , count_function_value );
+                , +[]( ::QDir const &self ) -> ::uint { return self.count(); } );
 
         }
         { //::QDir::current
@@ -402,23 +401,17 @@ void register_QDir_class(){
         }
         { //::QDir::mkdir
 
-            typedef bool ( ::QDir::*mkdir_function_type )( ::QString const & ) const;
-            mkdir_function_type mkdir_function_value( &::QDir::mkdir );
-
             QDir_exposer.def(
                 "mkdir"
-                , mkdir_function_value
+                , +[]( ::QDir const &self, ::QString const &dirName ) -> bool { return self.mkdir(dirName); }
                 , ( bp::arg("dirName") ) );
 
         }
         { //::QDir::mkpath
 
-            typedef bool ( ::QDir::*mkpath_function_type )( ::QString const & ) const;
-            mkpath_function_type mkpath_function_value( &::QDir::mkpath );
-
             QDir_exposer.def(
                 "mkpath"
-                , mkpath_function_value
+                , +[]( ::QDir const &self, ::QString const &dirPath ) -> bool { return self.mkpath(dirPath); }
                 , ( bp::arg("dirPath") ) );
 
         }
@@ -458,12 +451,9 @@ void register_QDir_class(){
         }
         { //::QDir::operator=
 
-            typedef ::QDir & ( ::QDir::*assign_function_type )( ::QString const & ) ;
-            assign_function_type assign_function_value( &::QDir::operator= );
-
             QDir_exposer.def(
                 "assign"
-                , assign_function_value
+                , +[]( ::QDir &self, ::QString const &path ) -> ::QDir & { self.setPath(path); return self; }
                 , ( bp::arg("path") )
                 , bp::return_self< >() );
 
@@ -471,12 +461,9 @@ void register_QDir_class(){
         QDir_exposer.def( bp::self == bp::self );
         { //::QDir::operator[]
 
-            typedef ::QString ( ::QDir::*__getitem___function_type )( int ) const;
-            __getitem___function_type __getitem___function_value( &::QDir::operator[] );
-
             QDir_exposer.def(
                 "__getitem__"
-                , __getitem___function_value
+                , +[]( ::QDir const &self, int arg0 ) -> ::QString { return self[arg0]; }
                 , ( bp::arg("arg0") ) );
 
         }

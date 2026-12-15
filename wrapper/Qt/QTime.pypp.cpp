@@ -56,12 +56,13 @@ void register_QTime_class(){
         }
         { //::QTime::elapsed
 
-            typedef int ( ::QTime::*elapsed_function_type )(  ) const;
-            elapsed_function_type elapsed_function_value( &::QTime::elapsed );
-
             QTime_exposer.def(
                 "elapsed"
-                , elapsed_function_value );
+                , +[]( ::QTime const &self ) -> int {
+                    int n = self.msecsTo(::QTime::currentTime());
+                    if (n < 0)
+                        n += 86400 * 1000;
+                    return n; } );
 
         }
   /*      { //::QTime::fromString
@@ -149,12 +150,9 @@ void register_QTime_class(){
         }
         { //::QTime::msecsTo
 
-            typedef int ( ::QTime::*msecsTo_function_type )( ::QTime const & ) const;
-            msecsTo_function_type msecsTo_function_value( &::QTime::msecsTo );
-
             QTime_exposer.def(
                 "msecsTo"
-                , msecsTo_function_value
+                , +[]( ::QTime const &self, ::QTime const &arg0 ) -> int { return self.msecsTo(arg0); }
                 , ( bp::arg("arg0") ) );
 
         }
@@ -166,12 +164,15 @@ void register_QTime_class(){
         QTime_exposer.def( bp::self >= bp::self );
         { //::QTime::restart
 
-            typedef int ( ::QTime::*restart_function_type )(  ) ;
-            restart_function_type restart_function_value( &::QTime::restart );
-
             QTime_exposer.def(
                 "restart"
-                , restart_function_value );
+                , +[]( ::QTime &self ) -> int {
+                    const ::QTime t = ::QTime::currentTime();
+                    int n = self.msecsTo(t);
+                    if (n < 0)
+                        n += 86400 * 1000;
+                    self = t;
+                    return n; } );
 
         }
         { //::QTime::second
@@ -186,12 +187,9 @@ void register_QTime_class(){
         }
         { //::QTime::secsTo
 
-            typedef int ( ::QTime::*secsTo_function_type )( ::QTime const & ) const;
-            secsTo_function_type secsTo_function_value( &::QTime::secsTo );
-
             QTime_exposer.def(
                 "secsTo"
-                , secsTo_function_value
+                , +[]( ::QTime const &self, ::QTime const &arg0 ) -> int { return self.secsTo(arg0); }
                 , ( bp::arg("arg0") ) );
 
         }
@@ -208,12 +206,9 @@ void register_QTime_class(){
         }
         { //::QTime::start
 
-            typedef void ( ::QTime::*start_function_type )(  ) ;
-            start_function_type start_function_value( &::QTime::start );
-
             QTime_exposer.def(
                 "start"
-                , start_function_value );
+                , +[]( ::QTime &self ) { self = ::QTime::currentTime(); } );
 
         }
    /*     { //::QTime::toString
