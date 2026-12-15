@@ -791,8 +791,8 @@ SelectorImproper SelectorImproper::add(const Improper &improper) const
     {
         throw SireError::incompatible_error(QObject::tr("You cannot add Impropers from a different molecule (%1) to "
                                                         "a set of Impropers from molecule %2.")
-                                                .arg(improper.data().number())
-                                                .arg(this->data().number()),
+                                                .arg(improper.data().number().value())
+                                                .arg(this->data().number().value()),
                                             CODELOC);
     }
 

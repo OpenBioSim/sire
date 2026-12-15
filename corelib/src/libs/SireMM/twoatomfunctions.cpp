@@ -275,7 +275,7 @@ bool TwoAtomFunctions::operator!=(const TwoAtomFunctions &other) const
 
 inline QString _id_string(const MoleculeInfoData &info, int atom)
 {
-    return QString("%1:%2").arg(info.name(AtomIdx(atom))).arg(info.number(AtomIdx(atom)));
+    return QString("%1:%2").arg(info.name(AtomIdx(atom))).arg(info.number(AtomIdx(atom)).value());
 }
 
 inline QString _pretty_string(const MoleculeInfoData &info, const IDPair &pair, const Expression &func)

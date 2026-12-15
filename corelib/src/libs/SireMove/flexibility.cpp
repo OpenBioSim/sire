@@ -30,12 +30,12 @@
 
 #include "SireMol/angleid.h"
 #include "SireMol/atomidx.h"
+#include "SireMol/atomidxmapping.h"
 #include "SireMol/bondid.h"
 #include "SireMol/dihedralid.h"
 #include "SireMol/molecule.h"
 #include "SireMol/mover.hpp"
 #include "SireMol/partialmolecule.h"
-#include "SireMol/atomidxmapping.h"
 
 #include "SireUnits/convert.h"
 #include "SireUnits/units.h"
@@ -320,7 +320,7 @@ const MoleculeInfoData &Flexibility::info() const
 
 static QString getAtom(const AtomIdx &idx, const MoleculeInfoData &molinfo)
 {
-    return QString("%1:%2").arg(molinfo.name(idx)).arg(molinfo.number(idx));
+    return QString("%1:%2").arg(molinfo.name(idx)).arg(molinfo.number(idx).value());
 }
 
 /** Return a string representation of this flexibility */
