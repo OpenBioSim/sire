@@ -48,12 +48,16 @@ using boost::python::register_tuple;
 
 void register_SireCAS_containers()
 {
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     register_list<QList<Expression>>();
+#endif
     register_list<QVector<Expression>>();
 
     register_list<QList<Factor>>();
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     register_list<QList<Symbol>>();
+#endif
     register_list<QVector<Symbol>>();
 
     register_list<QList<SymbolValue>>();

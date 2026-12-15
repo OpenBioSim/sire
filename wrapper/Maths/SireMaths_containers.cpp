@@ -27,29 +27,29 @@
 #include <Python.h>
 #include <boost/python.hpp>
 
-#include <QVector>
 #include <QSet>
+#include <QVector>
 
 #include <boost/tuple/tuple.hpp>
 
-#include "Helpers/convertlist.hpp"
 #include "Helpers/convertdict.hpp"
+#include "Helpers/convertlist.hpp"
 #include "Helpers/convertset.hpp"
-#include "Helpers/tuples.hpp"
 #include "Helpers/pair.hpp"
+#include "Helpers/tuples.hpp"
 
-#include "SireMaths/vector.h"
+#include "SireMaths/accumulator.h"
+#include "SireMaths/freeenergyaverage.h"
+#include "SireMaths/histogram.h"
 #include "SireMaths/matrix.h"
+#include "SireMaths/multidouble.h"
+#include "SireMaths/multifixed.h"
+#include "SireMaths/multifloat.h"
+#include "SireMaths/multiuint.h"
 #include "SireMaths/nmatrix.h"
 #include "SireMaths/nvector.h"
-#include "SireMaths/accumulator.h"
-#include "SireMaths/multifloat.h"
-#include "SireMaths/multifixed.h"
-#include "SireMaths/multidouble.h"
-#include "SireMaths/multiuint.h"
-#include "SireMaths/histogram.h"
 #include "SireMaths/sphere.h"
-#include "SireMaths/freeenergyaverage.h"
+#include "SireMaths/vector.h"
 
 using namespace SireMaths;
 
@@ -57,23 +57,24 @@ using boost::python::register_tuple;
 
 void register_SireMaths_containers()
 {
-    register_list< QList<Vector> >();
-    register_list< QVector<Vector> >();
-    register_list< QVector<Sphere> >();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    register_list<QList<Vector>>();
+#endif
+    register_list<QVector<Vector>>();
+    register_list<QVector<Sphere>>();
 
-    register_list< QVector<MultiFloat> >();
-    register_list< QVector<MultiFixed> >();
-    register_list< QVector<MultiDouble> >();
-    register_list< QVector<MultiUInt> >();
+    register_list<QVector<MultiFloat>>();
+    register_list<QVector<MultiFixed>>();
+    register_list<QVector<MultiDouble>>();
+    register_list<QVector<MultiUInt>>();
 
-    register_list< QVector<AverageAndStddev> >();
-    register_list< QVector<FreeEnergyAverage> >();
+    register_list<QVector<AverageAndStddev>>();
+    register_list<QVector<FreeEnergyAverage>>();
 
-    register_list< QVector<HistogramValue> >();
+    register_list<QVector<HistogramValue>>();
 
-    register_pair< NVector,NMatrix >();
+    register_pair<NVector, NMatrix>();
 
-    register_tuple< boost::tuple<Vector,Vector,Vector> >();
-    register_tuple< boost::tuple<Matrix,Matrix,Matrix> >();
+    register_tuple<boost::tuple<Vector, Vector, Vector>>();
+    register_tuple<boost::tuple<Matrix, Matrix, Matrix>>();
 }
-

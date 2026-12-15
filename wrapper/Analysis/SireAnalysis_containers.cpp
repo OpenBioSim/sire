@@ -27,20 +27,20 @@
 #include <Python.h>
 #include <boost/python.hpp>
 
-#include <QVector>
 #include <QSet>
+#include <QVector>
 
 #include <boost/tuple/tuple.hpp>
 
-#include "Helpers/convertlist.hpp"
+#include "Base/convertpackedarray.hpp"
 #include "Helpers/convertdict.hpp"
+#include "Helpers/convertlist.hpp"
 #include "Helpers/convertset.hpp"
 #include "Helpers/tuples.hpp"
-#include "Base/convertpackedarray.hpp"
 
-#include "SireMaths/freeenergyaverage.h"
-#include "SireAnalysis/ti.h"
 #include "SireAnalysis/bennetts.h"
+#include "SireAnalysis/ti.h"
+#include "SireMaths/freeenergyaverage.h"
 
 using namespace SireMaths;
 using namespace SireAnalysis;
@@ -49,14 +49,15 @@ using boost::python::register_tuple;
 
 void register_SireAnalysis_containers()
 {
-    register_list< QList<Gradients> >();
-    register_list< QList<FEPDeltas> >();
-    register_list< QList<BennettsRatios> >();
-    register_list< QVector<DataPoint> >();
-    register_list< QList<DataPoint> >();
+    register_list<QList<Gradients>>();
+    register_list<QList<FEPDeltas>>();
+    register_list<QList<BennettsRatios>>();
+    register_list<QVector<DataPoint>>();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    register_list<QList<DataPoint>>();
+#endif
 
-    register_dict< QMap<double,FreeEnergyAverage> >();
-    register_dict< QMap<double,BennettsFreeEnergyAverage> >();
-    register_dict< QMap<double,AverageAndStddev> >();
+    register_dict<QMap<double, FreeEnergyAverage>>();
+    register_dict<QMap<double, BennettsFreeEnergyAverage>>();
+    register_dict<QMap<double, AverageAndStddev>>();
 }
-

@@ -27,52 +27,51 @@
 #include <Python.h>
 #include <boost/python.hpp>
 
-#include <QVector>
 #include <QSet>
+#include <QVector>
 
 #include <boost/tuple/tuple.hpp>
 
-#include "Helpers/convertlist.hpp"
+#include "Base/convertpackedarray.hpp"
 #include "Helpers/convertdict.hpp"
+#include "Helpers/convertlist.hpp"
 #include "Helpers/convertset.hpp"
 #include "Helpers/tuples.hpp"
-#include "Base/convertpackedarray.hpp"
 
 #include "SireMol/atom.h"
-#include "SireMol/atomidxmapping.h"
-#include "SireMol/beadnum.h"
-#include "SireMol/element.h"
+#include "SireMol/atomforces.h"
 #include "SireMol/atomidentifier.h"
-#include "SireMol/cutgroup.h"
-#include "SireMol/residue.h"
-#include "SireMol/chain.h"
-#include "SireMol/element.h"
-#include "SireMol/segment.h"
-#include "SireMol/molecule.h"
-#include "SireMol/atomselection.h"
+#include "SireMol/atomidxmapping.h"
 #include "SireMol/atommatch.h"
-#include "SireMol/moleculegroup.h"
-#include "SireMol/moleculegroups.h"
-#include "SireMol/mgnum.h"
-#include "SireMol/mgname.h"
-#include "SireMol/molname.h"
-#include "SireMol/molidx.h"
-#include "SireMol/mgidsandmaps.h"
-#include "SireMol/partialmolecule.h"
-#include "SireMol/perturbation.h"
+#include "SireMol/atomselection.h"
+#include "SireMol/atomvelocities.h"
+#include "SireMol/beadnum.h"
+#include "SireMol/chain.h"
+#include "SireMol/core.h"
+#include "SireMol/cutgroup.h"
+#include "SireMol/element.h"
 #include "SireMol/geometryperturbation.h"
 #include "SireMol/improperid.h"
-#include "SireMol/atomvelocities.h"
-#include "SireMol/atomforces.h"
-#include "SireMol/selectormol.h"
+#include "SireMol/mgidsandmaps.h"
+#include "SireMol/mgname.h"
+#include "SireMol/mgnum.h"
+#include "SireMol/molecule.h"
+#include "SireMol/moleculegroup.h"
+#include "SireMol/moleculegroups.h"
+#include "SireMol/molidx.h"
+#include "SireMol/molname.h"
+#include "SireMol/partialmolecule.h"
+#include "SireMol/perturbation.h"
+#include "SireMol/residue.h"
+#include "SireMol/segment.h"
 #include "SireMol/selector.hpp"
-#include "SireMol/core.h"
+#include "SireMol/selectormol.h"
 
 #include "Base/convertpackedarray.hpp"
 #include "SireBase/packedarray2d.hpp"
 
-#include "SireMol/bondid.h"
 #include "SireMol/angleid.h"
+#include "SireMol/bondid.h"
 #include "SireMol/dihedralid.h"
 
 #include "SireVol/space.h"
@@ -88,7 +87,9 @@ void register_SireMol_containers()
 {
     register_viewsofmol_list();
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     register_list<QList<AtomIdx>>();
+#endif
     register_list<QList<QList<AtomIdx>>>();
     register_list<QVector<AtomIdx>>();
 
@@ -99,7 +100,9 @@ void register_SireMol_containers()
     register_list<QList<ResNum>>();
     register_list<QList<ChainName>>();
     register_list<QList<SegName>>();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     register_list<QList<Element>>();
+#endif
 
     register_list<QList<BondID>>();
     register_list<QList<AngleID>>();
@@ -112,7 +115,9 @@ void register_SireMol_containers()
 
     register_list<QList<MolIdx>>();
     register_list<QList<MolName>>();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     register_list<QList<MolNum>>();
+#endif
     register_list<QVector<MolNum>>();
     register_list<QList<MGNum>>();
     register_list<QList<MGName>>();
@@ -122,7 +127,9 @@ void register_SireMol_containers()
     register_list<QList<Molecule>>();
     register_list<QList<MolGroupPtr>>();
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     register_list<QList<SelectorMol>>();
+#endif
     register_list<QVector<SelectorMol>>();
 
     register_list<QList<MGIdentifier>>();

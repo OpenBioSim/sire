@@ -55,7 +55,9 @@ void register_SireFF_containers()
     register_list<QVector<ForceField>>();
     register_list<QVector<ForceFields>>();
     register_list<QVector<PointPtr>>();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     register_list<QList<PointPtr>>();
+#endif
 
     register_dict<QHash<FFName, Properties>>();
 }
