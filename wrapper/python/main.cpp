@@ -2,6 +2,8 @@
 #include <Python.h>
 
 #include <cstdio>
+#include <list>
+#include <string>
 
 #include <QDir>
 
@@ -110,7 +112,8 @@ int main(int argc, char **argv)
                 "variable! Must be a positive integer."));
         }
 
-        QList<std::wstring> warg_strings;
+        // std::list, as python_argv holds pointers into these strings
+        std::list<std::wstring> warg_strings;
 
         for (int i = 0; i < argc; ++i)
         {
@@ -140,8 +143,8 @@ int main(int argc, char **argv)
             }
             else
             {
-                warg_strings.append(arg.toStdWString());
-                python_argv[python_argc] = const_cast<wchar_t *>(warg_strings.last().data());
+                warg_strings.push_back(arg.toStdWString());
+                python_argv[python_argc] = const_cast<wchar_t *>(warg_strings.back().data());
                 python_argc += 1;
             }
         }
@@ -200,8 +203,8 @@ int main(int argc, char **argv)
                     python_argv[i] = python_argv[i - 1];
                 }
 
-                warg_strings.append(my_script.absoluteFilePath().toStdWString());
-                python_argv[1] = const_cast<wchar_t *>(warg_strings.last().data());
+                warg_strings.push_back(my_script.absoluteFilePath().toStdWString());
+                python_argv[1] = const_cast<wchar_t *>(warg_strings.back().data());
                 python_argc += 1;
 
                 // we must not now run ipython
@@ -229,8 +232,8 @@ int main(int argc, char **argv)
                     python_argv[i] = python_argv[i - 1];
                 }
 
-                warg_strings.append(ipython_file.absoluteFilePath().toStdWString());
-                python_argv[1] = const_cast<wchar_t *>(warg_strings.last().data());
+                warg_strings.push_back(ipython_file.absoluteFilePath().toStdWString());
+                python_argv[1] = const_cast<wchar_t *>(warg_strings.back().data());
                 python_argc += 1;
             }
         }
