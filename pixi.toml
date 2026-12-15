@@ -227,7 +227,7 @@ emle = ["emle", "emle-cuda"]
 full = ["obs", "emle"]
 test = ["test"]
 dev = ["obs", "emle", "emle-cuda", "test", "lint"]
-qt6 = ["qt6", "test"]
+qt6 = ["obs", "emle", "emle-cuda", "test", "lint", "qt6"]
 
 [activation]
 scripts = ["pixi.sh"]
