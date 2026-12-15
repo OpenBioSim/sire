@@ -134,7 +134,7 @@ QDataStream &operator<<(QDataStream &ds, const ProtoMS &protoms)
 
     SharedDataStream sds(ds);
 
-    sds << protoms.paramfiles << protoms.protoms_exe;
+    sds << plainList(protoms.paramfiles) << protoms.protoms_exe;
 
     return ds;
 }
@@ -148,7 +148,7 @@ QDataStream &operator>>(QDataStream &ds, ProtoMS &protoms)
     {
         SharedDataStream sds(ds);
 
-        sds >> protoms.paramfiles >> protoms.protoms_exe;
+        sds >> plainList(protoms.paramfiles) >> protoms.protoms_exe;
     }
     else
         throw version_error(v, "1", r_protoms, CODELOC);

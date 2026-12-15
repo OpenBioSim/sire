@@ -380,18 +380,4 @@ namespace SireStream
         return sds;
     }
 
-    /** Qt5 streams a QStringList as a plain list, which must be kept now
-        that Qt6 makes QStringList the same type as QVector<QString> */
-    SharedDataStream &operator<<(SharedDataStream &sds, const QStringList &strings)
-    {
-        sds.standardSave(strings);
-        return sds;
-    }
-
-    SharedDataStream &operator>>(SharedDataStream &sds, QStringList &strings)
-    {
-        sds.standardLoad(strings);
-        return sds;
-    }
-
 } // end of namespace SireStream

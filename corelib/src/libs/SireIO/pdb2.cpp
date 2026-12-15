@@ -104,7 +104,7 @@ QDataStream &operator<<(QDataStream &ds, const PDB2 &pdb2)
 
     SharedDataStream sds(ds);
 
-    sds << pdb2.atoms << pdb2.residues << pdb2.chains << pdb2.parse_warnings
+    sds << pdb2.atoms << pdb2.residues << pdb2.chains << plainList(pdb2.parse_warnings)
         << static_cast<const MoleculeParser &>(pdb2);
 
     return ds;
@@ -118,7 +118,7 @@ QDataStream &operator>>(QDataStream &ds, PDB2 &pdb2)
     {
         SharedDataStream sds(ds);
 
-        sds >> pdb2.atoms >> pdb2.residues >> pdb2.chains >> pdb2.parse_warnings >> static_cast<MoleculeParser &>(pdb2);
+        sds >> pdb2.atoms >> pdb2.residues >> pdb2.chains >> plainList(pdb2.parse_warnings) >> static_cast<MoleculeParser &>(pdb2);
     }
     else
         throw version_error(v, "1", r_pdb2, CODELOC);

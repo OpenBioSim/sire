@@ -46,13 +46,13 @@
 
 #include "SireBase/generalunitproperty.h"
 #include "SireBase/parallel.h"
+#include "SireBase/progressbar.h"
+#include "SireBase/releasegil.h"
 #include "SireBase/stringproperty.h"
 #include "SireBase/timeproperty.h"
-#include "SireBase/releasegil.h"
-#include "SireBase/progressbar.h"
 
-#include "SireIO/errors.h"
 #include "SireError/errors.h"
+#include "SireIO/errors.h"
 
 #include "SireStream/shareddatastream.h"
 
@@ -79,7 +79,7 @@ QDataStream &operator<<(QDataStream &ds, const FileTrajectoryParser &traj)
 
     SharedDataStream sds(ds);
 
-    sds << traj.frame_parser << traj.filenames << traj.current_idx
+    sds << traj.frame_parser << plainList(traj.filenames) << traj.current_idx
         << static_cast<const MoleculeParser &>(traj);
 
     return ds;
@@ -93,7 +93,7 @@ QDataStream &operator>>(QDataStream &ds, FileTrajectoryParser &traj)
     {
         SharedDataStream sds(ds);
 
-        sds >> traj.frame_parser >> traj.filenames >> traj.current_idx >> static_cast<MoleculeParser &>(traj);
+        sds >> traj.frame_parser >> plainList(traj.filenames) >> traj.current_idx >> static_cast<MoleculeParser &>(traj);
     }
     else
         throw version_error(v, "1", r_traj, CODELOC);

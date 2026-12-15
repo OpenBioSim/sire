@@ -80,7 +80,7 @@ QDataStream &operator<<(QDataStream &ds, const Gro87 &gro87)
     SharedDataStream sds(ds);
 
     sds << gro87.ttle << gro87.current_time << gro87.coords << gro87.vels << gro87.box_v1 << gro87.box_v2
-        << gro87.box_v3 << gro87.resnums << gro87.resnams << gro87.atmnums << gro87.atmnams << gro87.parse_warnings
+        << gro87.box_v3 << gro87.resnums << gro87.resnams << gro87.atmnums << gro87.atmnams << plainList(gro87.parse_warnings)
         << static_cast<const MoleculeParser &>(gro87);
 
     return ds;
@@ -95,7 +95,7 @@ QDataStream &operator>>(QDataStream &ds, Gro87 &gro87)
         SharedDataStream sds(ds);
 
         sds >> gro87.ttle >> gro87.current_time >> gro87.coords >> gro87.vels >> gro87.box_v1 >> gro87.box_v2 >>
-            gro87.box_v3 >> gro87.resnums >> gro87.resnams >> gro87.atmnums >> gro87.atmnams >> gro87.parse_warnings >>
+            gro87.box_v3 >> gro87.resnums >> gro87.resnams >> gro87.atmnums >> gro87.atmnams >> plainList(gro87.parse_warnings) >>
             static_cast<MoleculeParser &>(gro87);
     }
     else

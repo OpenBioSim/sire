@@ -708,8 +708,42 @@ namespace SireStream
     SIRESTREAM_EXPORT SharedDataStream &operator<<(SharedDataStream &sds, const QString &str);
     SIRESTREAM_EXPORT SharedDataStream &operator>>(SharedDataStream &sds, QString &str);
 
-    SIRESTREAM_EXPORT SharedDataStream &operator<<(SharedDataStream &sds, const QStringList &strings);
-    SIRESTREAM_EXPORT SharedDataStream &operator>>(SharedDataStream &sds, QStringList &strings);
+    namespace detail
+    {
+        struct ConstPlainStringList
+        {
+            const QStringList &strings;
+        };
+
+        struct PlainStringList
+        {
+            QStringList &strings;
+        };
+    } // namespace detail
+
+    /** Stream 'strings' as a plain list. Qt5 streamed a QStringList this way,
+        but Qt6 would stream it as a shared container, like QVector<QString> */
+    inline detail::ConstPlainStringList plainList(const QStringList &strings)
+    {
+        return detail::ConstPlainStringList{strings};
+    }
+
+    inline detail::PlainStringList plainList(QStringList &strings)
+    {
+        return detail::PlainStringList{strings};
+    }
+
+    inline SharedDataStream &operator<<(SharedDataStream &sds, detail::ConstPlainStringList list)
+    {
+        sds.standardSave(list.strings);
+        return sds;
+    }
+
+    inline SharedDataStream &operator>>(SharedDataStream &sds, detail::PlainStringList list)
+    {
+        sds.standardLoad(list.strings);
+        return sds;
+    }
 
     namespace detail
     {

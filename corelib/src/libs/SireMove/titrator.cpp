@@ -66,7 +66,8 @@ QDataStream &operator<<(QDataStream &ds, const Titrator &titrator)
 
     sds << titrator.mgname << titrator.mgnum << titrator.mgversion << titrator.chgs << titrator.desired_chgs
         << titrator.neutral_template << titrator.negative_template << titrator.positive_template
-        << titrator.neutral_properties << titrator.negative_properties << titrator.positive_properties
+        << plainList(titrator.neutral_properties) << plainList(titrator.negative_properties)
+        << plainList(titrator.positive_properties)
         << titrator.neutral_map << titrator.negative_map << titrator.positive_map << titrator.propmap
         << titrator.pos_charge << titrator.neg_charge << static_cast<const Property &>(titrator);
 
@@ -83,7 +84,8 @@ QDataStream &operator>>(QDataStream &ds, Titrator &titrator)
 
         sds >> titrator.mgname >> titrator.mgnum >> titrator.mgversion >> titrator.chgs >> titrator.desired_chgs >>
             titrator.neutral_template >> titrator.negative_template >> titrator.positive_template >>
-            titrator.neutral_properties >> titrator.negative_properties >> titrator.positive_properties >>
+            plainList(titrator.neutral_properties) >> plainList(titrator.negative_properties) >>
+            plainList(titrator.positive_properties) >>
             titrator.neutral_map >> titrator.negative_map >> titrator.positive_map >> titrator.propmap >>
             titrator.pos_charge >> titrator.neg_charge >> static_cast<Property &>(titrator);
     }

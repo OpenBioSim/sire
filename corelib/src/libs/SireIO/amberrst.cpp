@@ -1520,7 +1520,7 @@ QDataStream &operator<<(QDataStream &ds, const AmberRst &rst)
 
     SharedDataStream sds(ds);
 
-    sds << rst.current_frame << rst.parse_warnings
+    sds << rst.current_frame << plainList(rst.parse_warnings)
         << rst.nframes << rst.frame_idx
         << static_cast<const MoleculeParser &>(rst);
 
@@ -1535,7 +1535,7 @@ QDataStream &operator>>(QDataStream &ds, AmberRst &rst)
     {
         SharedDataStream sds(ds);
 
-        sds >> rst.current_frame >> rst.parse_warnings >> rst.nframes >> rst.frame_idx >> static_cast<MoleculeParser &>(rst);
+        sds >> rst.current_frame >> plainList(rst.parse_warnings) >> rst.nframes >> rst.frame_idx >> static_cast<MoleculeParser &>(rst);
     }
     else
         throw version_error(v, "3", r_rst, CODELOC);

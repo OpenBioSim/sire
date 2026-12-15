@@ -82,7 +82,7 @@ QDataStream &operator<<(QDataStream &ds, const XTC &xtc)
 
     SharedDataStream sds(ds);
 
-    sds << xtc.current_frame << xtc.parse_warnings
+    sds << xtc.current_frame << plainList(xtc.parse_warnings)
         << xtc.nframes << xtc.frame_idx
         << static_cast<const MoleculeParser &>(xtc);
 
@@ -97,7 +97,7 @@ QDataStream &operator>>(QDataStream &ds, XTC &xtc)
     {
         SharedDataStream sds(ds);
 
-        sds >> xtc.current_frame >> xtc.parse_warnings >> xtc.nframes >> xtc.frame_idx >> static_cast<MoleculeParser &>(xtc);
+        sds >> xtc.current_frame >> plainList(xtc.parse_warnings) >> xtc.nframes >> xtc.frame_idx >> static_cast<MoleculeParser &>(xtc);
     }
     else
         throw version_error(v, "1", r_xtc, CODELOC);

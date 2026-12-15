@@ -593,7 +593,7 @@ QDataStream &operator<<(QDataStream &ds, const SDF &sdf)
 
     SharedDataStream sds(ds);
 
-    sds << sdf.molecules << sdf.parse_warnings << static_cast<const MoleculeParser &>(sdf);
+    sds << sdf.molecules << plainList(sdf.parse_warnings) << static_cast<const MoleculeParser &>(sdf);
 
     return ds;
 }
@@ -606,7 +606,7 @@ QDataStream &operator>>(QDataStream &ds, SDF &sdf)
     {
         SharedDataStream sds(ds);
 
-        sds >> sdf.molecules >> sdf.parse_warnings >> static_cast<MoleculeParser &>(sdf);
+        sds >> sdf.molecules >> plainList(sdf.parse_warnings) >> static_cast<MoleculeParser &>(sdf);
     }
     else
         throw version_error(v, "1", r_sdf, CODELOC);

@@ -176,7 +176,7 @@ QDataStream &operator<<(QDataStream &ds, const System &system)
     SireMM::LJDBIOLock dblock = SireMM::LJParameterDB::saveParameters(sds);
 
     sds << system.uid << system.sysname << system.molgroups[0] << system.molgroups[1] << system.sysmonitors
-        << system.cons << system.shared_properties << static_cast<const MolGroupsBase &>(system);
+        << system.cons << plainList(system.shared_properties) << static_cast<const MolGroupsBase &>(system);
 
     return ds;
 }
@@ -193,7 +193,7 @@ QDataStream &operator>>(QDataStream &ds, System &system)
         SireMM::LJDBIOLock dblock = SireMM::LJParameterDB::loadParameters(sds);
 
         sds >> system.uid >> system.sysname >> system.molgroups[0] >> system.molgroups[1] >> system.sysmonitors >>
-            system.cons >> system.shared_properties >> static_cast<MolGroupsBase &>(system);
+            system.cons >> plainList(system.shared_properties) >> static_cast<MolGroupsBase &>(system);
 
         system.rebuildIndex();
 

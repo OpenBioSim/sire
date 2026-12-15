@@ -126,7 +126,7 @@ QDataStream &operator<<(QDataStream &ds, const AmberPrm &parm)
     SharedDataStream sds(ds);
 
     sds << parm.flag_to_line << parm.int_data << parm.float_data << parm.string_data << parm.ffield
-        << parm.lj_exceptions << parm.warns << parm.comb_rules
+        << parm.lj_exceptions << plainList(parm.warns) << parm.comb_rules
         << static_cast<const MoleculeParser &>(parm);
 
     return ds;
@@ -1046,7 +1046,7 @@ QDataStream &operator>>(QDataStream &ds, AmberPrm &parm)
         parm.comb_rules = "arithmetic";
 
         if (v == 3)
-            sds >> parm.lj_exceptions >> parm.warns >> parm.comb_rules;
+            sds >> parm.lj_exceptions >> plainList(parm.warns) >> parm.comb_rules;
         else
             parm.lj_exceptions.clear();
 
