@@ -41,7 +41,9 @@ namespace SireMaths
 
     SIREMATHS_EXPORT SireBase::PropertyPtr wrap(const Sphere &sphere);
     SIREMATHS_EXPORT SireBase::PropertyPtr wrap(const QVector<Sphere> &spheres);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     SIREMATHS_EXPORT SireBase::PropertyPtr wrap(const QList<Sphere> &spheres);
+#endif
 
 } // namespace SireMaths
 

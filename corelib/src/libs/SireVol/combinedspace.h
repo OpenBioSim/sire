@@ -67,7 +67,9 @@ namespace SireVol
         CombinedSpace(const Space &space);
         CombinedSpace(const Space &space0, const Space &space1);
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         CombinedSpace(const QList<SpacePtr> &spaces);
+#endif
         CombinedSpace(const QVector<SpacePtr> &spaces);
 
         CombinedSpace(const CombinedSpace &other);

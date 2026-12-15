@@ -100,7 +100,9 @@ namespace SireMaths
         virtual void accumulate(double value);
 
         virtual void accumulate(const QVector<double> &values);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         virtual void accumulate(const QList<double> &values);
+#endif
 
         virtual void clear();
 

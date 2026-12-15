@@ -41,10 +41,12 @@ namespace SireMaths
         return PropertyPtr(SphereArrayProperty(sphere));
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     PropertyPtr SIREMATHS_EXPORT wrap(const QList<Sphere> &sphere)
     {
         return PropertyPtr(SphereArrayProperty(sphere));
     }
+#endif
 } // namespace SireMaths
 
 namespace SireBase

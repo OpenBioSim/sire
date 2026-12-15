@@ -27,11 +27,13 @@
 #endif
 #endif
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 template <class T>
 inline QSet<T> convert_to_qset(const QList<T> &l)
 {
     return QSet<T>(l.begin(), l.end());
 }
+#endif
 
 template <class T>
 inline QSet<T> convert_to_qset(const QVector<T> &v)

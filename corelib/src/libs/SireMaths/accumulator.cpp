@@ -111,6 +111,7 @@ void Accumulator::accumulate(const QVector<double> &values)
     }
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Accumulate many values */
 void Accumulator::accumulate(const QList<double> &values)
 {
@@ -119,6 +120,7 @@ void Accumulator::accumulate(const QList<double> &values)
         this->accumulate(value);
     }
 }
+#endif
 
 /** Completely clear the statistics in this accumulator */
 void Accumulator::clear()

@@ -783,6 +783,7 @@ MoleculeInfoData::MoleculeInfoData(const QString &resname, qint64 resnum,
     uid = QUuid::createUuid();
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 MoleculeInfoData::MoleculeInfoData(const QString &resname, qint64 resnum,
                                    const QStringList &atomnames,
                                    const QList<qint64> &atomnums)
@@ -792,6 +793,7 @@ MoleculeInfoData::MoleculeInfoData(const QString &resname, qint64 resnum,
                                      QVector<QString>(atomnames.constBegin(), atomnames.constEnd()),
                                      QVector<qint64>(atomnums.constBegin(), atomnums.constEnd())));
 }
+#endif
 
 MoleculeInfoData::MoleculeInfoData(const QVector<QString> &resnames,
                                    const QVector<qint64> &resnums,
@@ -803,6 +805,7 @@ MoleculeInfoData::MoleculeInfoData(const QVector<QString> &resnames,
     throw SireError::incomplete_code(QObject::tr("Not implemented yet..."), CODELOC);
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 MoleculeInfoData::MoleculeInfoData(const QStringList &resnames,
                                    const QList<qint64> &resnums,
                                    const QList<QStringList> &atomnames,
@@ -827,6 +830,7 @@ MoleculeInfoData::MoleculeInfoData(const QStringList &resnames,
         QVector<qint64>(resnums.constBegin(), resnums.constEnd()),
         names, nums));
 }
+#endif
 
 /** Construct from the passed StructureEditor */
 MoleculeInfoData::MoleculeInfoData(const StructureEditor &editor) : RefCountData()
@@ -3042,6 +3046,7 @@ int MoleculeInfoData::_pvt_nAtoms(const QVector<ResIdx> &residxs) const
     return nats;
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 int MoleculeInfoData::_pvt_nAtoms(const QList<ResIdx> &residxs) const
 {
     int nats = 0;
@@ -3053,6 +3058,7 @@ int MoleculeInfoData::_pvt_nAtoms(const QList<ResIdx> &residxs) const
 
     return nats;
 }
+#endif
 
 int MoleculeInfoData::_pvt_nAtoms(ChainIdx chainidx) const
 {

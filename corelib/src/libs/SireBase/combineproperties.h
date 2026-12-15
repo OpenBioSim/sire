@@ -71,8 +71,10 @@ namespace SireBase
 
         CombineProperties(const PropertyName &property0, const PropertyName &property1);
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         CombineProperties(const QList<PropertyName> &properties);
         CombineProperties(const QList<QString> &properties);
+#endif
 
         CombineProperties(const QVector<PropertyName> &properties);
         CombineProperties(const QVector<QString> &properties);

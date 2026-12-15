@@ -30,8 +30,8 @@
 
 #include "SireID/index.h"
 
-#include "SireMaths/rangenerator.h"
 #include "SireMaths/align.h"
+#include "SireMaths/rangenerator.h"
 
 #include "SireError/errors.h"
 #include "SireVol/errors.h"
@@ -100,6 +100,7 @@ CombinedSpace::CombinedSpace(const Space &space0, const Space &space1) : Concret
     spces.squeeze();
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct a combined space from the passed spaces */
 CombinedSpace::CombinedSpace(const QList<SpacePtr> &spaces) : ConcreteProperty<CombinedSpace, Space>()
 {
@@ -115,6 +116,7 @@ CombinedSpace::CombinedSpace(const QList<SpacePtr> &spaces) : ConcreteProperty<C
         spces.squeeze();
     }
 }
+#endif
 
 /** Construct a combined space from the passed spaces */
 CombinedSpace::CombinedSpace(const QVector<SpacePtr> &spaces) : ConcreteProperty<CombinedSpace, Space>(), spces(spaces)

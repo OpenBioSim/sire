@@ -91,7 +91,9 @@ namespace SireMol
         SelectorMol(const MolGroupsBase &mols);
         SelectorMol(const SelectResult &mols);
         SelectorMol(const QList<Molecule> &mols);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         SelectorMol(const QVector<Molecule> &mols);
+#endif
 
         template <class T>
         SelectorMol(const SelectorM<T> &other);
@@ -106,7 +108,9 @@ namespace SireMol
         SelectorMol(const SelectorM<T> &other, const MolID &molid);
 
         SelectorMol(const QList<SelectorMol> &others);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         SelectorMol(const QVector<SelectorMol> &others);
+#endif
 
         SelectorMol(const SelectorMol &other);
 

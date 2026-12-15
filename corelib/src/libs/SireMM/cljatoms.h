@@ -160,7 +160,9 @@ namespace SireMM
         CLJAtoms();
         CLJAtoms(const CLJAtom &atom);
         CLJAtoms(const QVector<CLJAtom> &atoms);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         CLJAtoms(const QList<CLJAtom> &atoms);
+#endif
         CLJAtoms(const CLJAtom *atoms, int natoms);
 
         CLJAtoms(const QVector<Vector> &coordinates, const QVector<Charge> &charges, const QVector<LJParameter> &ljparams,

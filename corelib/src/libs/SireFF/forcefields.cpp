@@ -50,8 +50,8 @@
 #include "SireCAS/identities.h"
 
 #include "SireBase/combineproperties.h"
-#include "SireBase/linktoproperty.h"
 #include "SireBase/lazyevaluator.h"
+#include "SireBase/linktoproperty.h"
 
 #include "tostring.h"
 
@@ -1998,6 +1998,7 @@ ForceFields::ForceFields(const FF &forcefield) : ConcreteProperty<ForceFields, M
     this->rebuildIndex();
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct a group that holds lots of forcefields */
 ForceFields::ForceFields(const QList<FFPtr> &forcefields) : ConcreteProperty<ForceFields, MolGroupsBase>()
 {
@@ -2020,6 +2021,7 @@ ForceFields::ForceFields(const QList<FFPtr> &forcefields) : ConcreteProperty<For
 
     this->rebuildIndex();
 }
+#endif
 
 /** Construct a group that holds lots of forcefields */
 ForceFields::ForceFields(const QVector<FFPtr> &forcefields)

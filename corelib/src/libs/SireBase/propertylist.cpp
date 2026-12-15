@@ -116,6 +116,7 @@ namespace SireBase
         return BooleanProperty(value);
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     PropertyPtr wrap(const QList<int> &values)
     {
         QVector<qint64> ivals;
@@ -133,6 +134,7 @@ namespace SireBase
     {
         return DoubleArrayProperty(values);
     }
+#endif
 
     PropertyPtr wrap(const QVector<int> &values)
     {
@@ -152,17 +154,19 @@ namespace SireBase
         return DoubleArrayProperty(values);
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     PropertyPtr wrap(const QList<QString> &values)
     {
         return StringArrayProperty(values);
     }
 
-    PropertyPtr wrap(const QVector<QString> &values)
+    PropertyPtr wrap(const QStringList &values)
     {
         return StringArrayProperty(values);
     }
+#endif
 
-    PropertyPtr wrap(const QStringList &values)
+    PropertyPtr wrap(const QVector<QString> &values)
     {
         return StringArrayProperty(values);
     }
@@ -196,6 +200,7 @@ namespace SireBase
         }
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     PropertyPtr wrap(const QList<QVariant> &values)
     {
         if (values.count() == 0)
@@ -217,6 +222,7 @@ namespace SireBase
             return vals;
         }
     }
+#endif
 } // namespace SireBase
 
 ////////

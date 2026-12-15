@@ -65,10 +65,14 @@ namespace SireVol
         CombineSpaces(const PropertyName &source);
         CombineSpaces(const PropertyName &source0, const PropertyName &source1);
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         CombineSpaces(const QList<PropertyName> &sources);
+#endif
         CombineSpaces(const QVector<PropertyName> &sources);
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         CombineSpaces(const QList<QString> &sources);
+#endif
         CombineSpaces(const QVector<QString> &sources);
 
         CombineSpaces(const CombineSpaces &other);

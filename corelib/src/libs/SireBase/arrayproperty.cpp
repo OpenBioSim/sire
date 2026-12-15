@@ -74,10 +74,12 @@ DoubleArrayProperty::DoubleArrayProperty() : ConcreteProperty<DoubleArrayPropert
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 DoubleArrayProperty::DoubleArrayProperty(const QList<double> &array)
     : ConcreteProperty<DoubleArrayProperty, ArrayProperty<double>>(array)
 {
 }
+#endif
 
 DoubleArrayProperty::DoubleArrayProperty(const QVector<double> &array)
     : ConcreteProperty<DoubleArrayProperty, ArrayProperty<double>>(array)
@@ -258,10 +260,12 @@ IntegerArrayProperty::IntegerArrayProperty() : ConcreteProperty<IntegerArrayProp
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 IntegerArrayProperty::IntegerArrayProperty(const QList<qint64> &array)
     : ConcreteProperty<IntegerArrayProperty, ArrayProperty<qint64>>(array)
 {
 }
+#endif
 
 IntegerArrayProperty::IntegerArrayProperty(const QVector<qint64> &array)
     : ConcreteProperty<IntegerArrayProperty, ArrayProperty<qint64>>(array)
@@ -437,10 +441,12 @@ StringArrayProperty::StringArrayProperty() : ConcreteProperty<StringArrayPropert
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 StringArrayProperty::StringArrayProperty(const QList<QString> &array)
     : ConcreteProperty<StringArrayProperty, ArrayProperty<QString>>(array)
 {
 }
+#endif
 
 StringArrayProperty::StringArrayProperty(const QVector<QString> &array)
     : ConcreteProperty<StringArrayProperty, ArrayProperty<QString>>(array)

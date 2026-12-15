@@ -128,8 +128,10 @@ namespace SireSystem
         IdentityConstraint(const SireFF::PointRef &point, const MoleculeGroup &molgroup,
                            const PropertyMap &map = PropertyMap());
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         IdentityConstraint(const QList<SireFF::PointPtr> &points, const MoleculeGroup &molgroup,
                            const PropertyMap &map = PropertyMap());
+#endif
 
         IdentityConstraint(const QVector<SireFF::PointPtr> &points, const MoleculeGroup &molgroup,
                            const PropertyMap &map = PropertyMap());
@@ -163,8 +165,10 @@ namespace SireSystem
         static SireMol::MolGroupPtr constrain(const MoleculeGroup &molgroup, const QVector<SireFF::PointPtr> &points,
                                               const PropertyMap &map = PropertyMap());
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         static SireMol::MolGroupPtr constrain(const MoleculeGroup &molgroup, const QList<SireFF::PointPtr> &points,
                                               const PropertyMap &map = PropertyMap());
+#endif
 
     protected:
         void setSystem(const System &system);

@@ -134,19 +134,23 @@ namespace SireMol
                          const QVector<QString> &atomnames,
                          const QVector<qint64> &atomnums);
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         MoleculeInfoData(const QString &resname, qint64 resnum,
                          const QStringList &atomnames,
                          const QList<qint64> &atomnums);
+#endif
 
         MoleculeInfoData(const QVector<QString> &resnames,
                          const QVector<qint64> &resnums,
                          const QVector<QVector<QString>> &atomnames,
                          const QVector<QVector<qint64>> &atomnums);
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         MoleculeInfoData(const QStringList &resnames,
                          const QList<qint64> &resnums,
                          const QList<QStringList> &atomnames,
                          const QList<QList<qint64>> &atomnums);
+#endif
 
         MoleculeInfoData(const MoleculeInfoData &other);
 
@@ -424,7 +428,9 @@ namespace SireMol
         QList<AtomIdx> _pvt_getAtomsIn(const QList<ResIdx> &residxs, const AtomName &name) const;
 
         int _pvt_nAtoms(const QVector<ResIdx> &residxs) const;
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         int _pvt_nAtoms(const QList<ResIdx> &residxs) const;
+#endif
         int _pvt_nAtoms(ChainIdx chainidx) const;
 
         QVector<CGAtomIdx> _pvt_cgAtomIdxs(const QList<AtomIdx> &atomidxs) const;

@@ -2353,6 +2353,7 @@ void IdentityConstraint::useSinglePointAlgorithm()
     this->setSystem(System());
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct the constraint that constrains the identities of the
     points.count() molecules from the passed molecule group so that
     the first molecule is identified by the first point, the second
@@ -2376,6 +2377,7 @@ IdentityConstraint::IdentityConstraint(const QList<PointPtr> &points, const Mole
 
     space_property = map["space"];
 }
+#endif
 
 /** Copy constructor */
 IdentityConstraint::IdentityConstraint(const IdentityConstraint &other)
@@ -2607,6 +2609,7 @@ MolGroupPtr IdentityConstraint::constrain(const MoleculeGroup &molgroup, const Q
     return ::constrain(molgroup, constraint, map);
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Static function used to constrain the identities of the molecules
     in 'molgroup' against the identity points in 'points' - the
     first npoints molecules in the group are constrained in order
@@ -2617,3 +2620,4 @@ MolGroupPtr IdentityConstraint::constrain(const MoleculeGroup &molgroup, const Q
     IdentityConstraint constraint(points, molgroup, map);
     return ::constrain(molgroup, constraint, map);
 }
+#endif

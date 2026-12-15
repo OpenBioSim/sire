@@ -135,6 +135,7 @@ CombineProperties::CombineProperties(const PropertyName &property0, const Proper
     property_sources = ::combine_properties(props);
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct to combine together the list of passed properties */
 CombineProperties::CombineProperties(const QList<PropertyName> &properties)
     : Property(), property_sources(::combine_properties(properties))
@@ -146,6 +147,7 @@ CombineProperties::CombineProperties(const QList<QString> &properties)
     : Property(), property_sources(::combine_properties(properties))
 {
 }
+#endif
 
 /** Construct to combine together the list of passed properties */
 CombineProperties::CombineProperties(const QVector<PropertyName> &properties)

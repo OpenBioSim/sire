@@ -81,11 +81,13 @@ CombineSpaces::CombineSpaces(const PropertyName &source0, const PropertyName &so
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct to combine together the spaces from the passed sources */
 CombineSpaces::CombineSpaces(const QList<PropertyName> &sources)
     : ConcreteProperty<CombineSpaces, CombineProperties>(sources)
 {
 }
+#endif
 
 /** Construct to combine together the spaces from the passed sources */
 CombineSpaces::CombineSpaces(const QVector<PropertyName> &sources)
@@ -93,11 +95,13 @@ CombineSpaces::CombineSpaces(const QVector<PropertyName> &sources)
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct to combine together the spaces from the passed sources */
 CombineSpaces::CombineSpaces(const QList<QString> &sources)
     : ConcreteProperty<CombineSpaces, CombineProperties>(sources)
 {
 }
+#endif
 
 /** Construct to combine together the spaces from the passed sources */
 CombineSpaces::CombineSpaces(const QVector<QString> &sources)

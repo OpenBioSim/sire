@@ -726,6 +726,7 @@ namespace SireStream
 
     } // end of namespace detail
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE SharedDataStream &operator<<(SharedDataStream &sds, const QList<T> &list)
     {
@@ -737,6 +738,7 @@ namespace SireStream
     {
         return detail::sharedLoadContainer(sds, list);
     }
+#endif
 
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE SharedDataStream &operator<<(SharedDataStream &sds, const QVector<T> &vector)
