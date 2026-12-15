@@ -14,9 +14,9 @@
 #include "SireError/errors.h"
 #include "SireError/printerror.h"
 
-#include "SireBase/sire_process.h"
-#include "SireBase/getinstalldir.h"
 #include "SireBase/cpuid.h"
+#include "SireBase/getinstalldir.h"
+#include "SireBase/sire_process.h"
 
 #include "SireCluster/cluster.h"
 
@@ -120,7 +120,7 @@ int main(int argc, char **argv)
             // Command-line arg takes precedence over all environment variables.
             if (arg.startsWith("--ppn"))
             {
-                QStringList parts = arg.split("=", QString::SkipEmptyParts);
+                QStringList parts = arg.split("=", Qt::SkipEmptyParts);
 
                 if (parts.count() > 1)
                 {

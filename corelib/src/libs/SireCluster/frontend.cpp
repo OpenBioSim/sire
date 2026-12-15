@@ -39,7 +39,7 @@ using std::shared_ptr;
 /////////
 
 /** Constructor */
-FrontendBase::FrontendBase() : boost::noncopyable(), datamutex(QMutex::Recursive)
+FrontendBase::FrontendBase() : boost::noncopyable(), datamutex()
 {
 }
 

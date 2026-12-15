@@ -42,13 +42,13 @@ using namespace SireBase;
 using namespace SireBase;
 using namespace SireStream;
 
-Q_GLOBAL_STATIC_WITH_ARGS(QMutex, getGlobalMutex, ((QMutex::Recursive)));
+Q_GLOBAL_STATIC(QRecursiveMutex, getGlobalMutex);
 
 namespace SireBase
 {
 
     /** Return a pointer to a global mutex */
-    QMutex *globalLock()
+    QRecursiveMutex *globalLock()
     {
         return getGlobalMutex();
     }

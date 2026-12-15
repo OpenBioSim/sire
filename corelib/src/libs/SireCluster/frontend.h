@@ -80,7 +80,7 @@ namespace SireCluster
 
     private:
         /** Mutex to protect access to this Frontend */
-        QMutex datamutex;
+        QRecursiveMutex datamutex;
     };
 
     /** This is the generic holder of a Frontend - a Frontend is an object

@@ -33,7 +33,6 @@
 #include <QSharedDataPointer>
 
 #include <QHash>
-#include <QLinkedList>
 #include <QList>
 #include <QMap>
 #include <QMultiHash>
