@@ -1310,7 +1310,7 @@ void Gro87::parseLines(const PropertyMap &map)
 
             // residue number is the first 5 characters (integer)
             bool ok;
-            qint64 resnum = line.midRef(0, 5).toInt(&ok);
+            qint64 resnum = QStringView(line).mid(0, 5).toInt(&ok);
 
             if (not ok)
             {
@@ -1329,7 +1329,7 @@ void Gro87::parseLines(const PropertyMap &map)
             QString atmnam = line.mid(10, 5).simplified();
 
             // the atom number is the next 5 characters (integer)
-            qint64 atmnum = line.midRef(15, 5).toInt(&ok);
+            qint64 atmnum = QStringView(line).mid(15, 5).toInt(&ok);
 
             if (not ok)
             {
@@ -1449,9 +1449,9 @@ void Gro87::parseLines(const PropertyMap &map)
             }
 
             bool ok_x, ok_y, ok_z;
-            double x = vals.midRef(0, n).toDouble(&ok_x);
-            double y = vals.midRef(n, n).toDouble(&ok_y);
-            double z = vals.midRef(2 * n, n).toDouble(&ok_z);
+            double x = QStringView(vals).mid(0, n).toDouble(&ok_x);
+            double y = QStringView(vals).mid(n, n).toDouble(&ok_y);
+            double z = QStringView(vals).mid(2 * n, n).toDouble(&ok_z);
 
             if (not(ok_x and ok_y and ok_z))
             {
@@ -1485,9 +1485,9 @@ void Gro87::parseLines(const PropertyMap &map)
                 return;
             }
 
-            x = vals.midRef(3 * n, n).toDouble(&ok_x);
-            y = vals.midRef(4 * n, n).toDouble(&ok_y);
-            z = vals.midRef(5 * n, n).toDouble(&ok_z);
+            x = QStringView(vals).mid(3 * n, n).toDouble(&ok_x);
+            y = QStringView(vals).mid(4 * n, n).toDouble(&ok_y);
+            z = QStringView(vals).mid(5 * n, n).toDouble(&ok_z);
 
             if (not(ok_x and ok_y and ok_z))
             {

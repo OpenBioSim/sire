@@ -240,10 +240,12 @@ namespace SireIO
 
                 for (int j = 0; j < nvalues; ++j)
                 {
-                    auto ref = line.midRef(j * format.width(), format.width());
+                    const int pos = j * format.width();
 
-                    if (not ref.isNull())
+                    if (pos <= line.size() and not line.isNull())
                     {
+                        const auto ref = QStringView(line).mid(pos, format.width());
+
                         bool ok = true;
                         qint64 value = ref.toLong(&ok);
 
@@ -393,10 +395,12 @@ namespace SireIO
 
                 for (int j = 0; j < nvalues; ++j)
                 {
-                    auto ref = line.midRef(j * format.width(), format.width());
+                    const int pos = j * format.width();
 
-                    if (not ref.isNull())
+                    if (pos <= line.size() and not line.isNull())
                     {
+                        const auto ref = QStringView(line).mid(pos, format.width());
+
                         bool ok = true;
                         double value = ref.toDouble(&ok);
 
@@ -549,11 +553,11 @@ namespace SireIO
 
                 for (int j = 0; j < nvalues; ++j)
                 {
-                    auto ref = line.midRef(j * format.width(), format.width());
+                    const int pos = j * format.width();
 
-                    if (not ref.isNull())
+                    if (pos <= line.size() and not line.isNull())
                     {
-                        data.append(ref.toString());
+                        data.append(line.mid(pos, format.width()));
                         read_score += 1;
                     }
                     else if (errors)

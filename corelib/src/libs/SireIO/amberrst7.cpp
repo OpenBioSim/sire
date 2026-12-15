@@ -121,9 +121,9 @@ void AmberRst7::readBoxInfo(int boxidx)
         bool y_ok = true;
         bool z_ok = true;
 
-        const double x = line.midRef(0, 12).toDouble(&x_ok);
-        const double y = line.midRef(12, 12).toDouble(&y_ok);
-        const double z = line.midRef(24, 12).toDouble(&z_ok);
+        const double x = QStringView(line).mid(0, 12).toDouble(&x_ok);
+        const double y = QStringView(line).mid(12, 12).toDouble(&y_ok);
+        const double z = QStringView(line).mid(24, 12).toDouble(&z_ok);
 
         if (not(x_ok and y_ok and z_ok))
         {
@@ -145,9 +145,9 @@ void AmberRst7::readBoxInfo(int boxidx)
         bool y_ok = true;
         bool z_ok = true;
 
-        const double x = line.midRef(36, 12).toDouble(&x_ok);
-        const double y = line.midRef(48, 12).toDouble(&y_ok);
-        const double z = line.midRef(60, 12).toDouble(&z_ok);
+        const double x = QStringView(line).mid(36, 12).toDouble(&x_ok);
+        const double y = QStringView(line).mid(48, 12).toDouble(&y_ok);
+        const double z = QStringView(line).mid(60, 12).toDouble(&z_ok);
 
         if (not(x_ok and y_ok and z_ok))
         {
@@ -273,9 +273,9 @@ void AmberRst7::parse(const PropertyMap &map)
         bool y_ok = true;
         bool z_ok = true;
 
-        const double x = line.midRef(column, 12).toDouble(&x_ok);
-        const double y = line.midRef(column + 12, 12).toDouble(&y_ok);
-        const double z = line.midRef(column + 24, 12).toDouble(&z_ok);
+        const double x = QStringView(line).mid(column, 12).toDouble(&x_ok);
+        const double y = QStringView(line).mid(column + 12, 12).toDouble(&y_ok);
+        const double z = QStringView(line).mid(column + 24, 12).toDouble(&z_ok);
 
         if (not(x_ok and y_ok and z_ok))
         {
@@ -379,9 +379,9 @@ void AmberRst7::parse(const PropertyMap &map)
         bool y_ok = true;
         bool z_ok = true;
 
-        const double x = line.midRef(column, 12).toDouble(&x_ok);
-        const double y = line.midRef(column + 12, 12).toDouble(&y_ok);
-        const double z = line.midRef(column + 24, 12).toDouble(&z_ok);
+        const double x = QStringView(line).mid(column, 12).toDouble(&x_ok);
+        const double y = QStringView(line).mid(column + 12, 12).toDouble(&y_ok);
+        const double z = QStringView(line).mid(column + 24, 12).toDouble(&z_ok);
 
         if (not(x_ok and y_ok and z_ok))
         {

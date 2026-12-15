@@ -279,7 +279,7 @@ public:
                 }
                 else
                 {
-                    line.midRef(pos, 8).toDouble(&ok);
+                    QStringView(line).mid(pos, 8).toDouble(&ok);
                 }
 
                 if (not ok)
@@ -497,7 +497,7 @@ public:
                     break;
 
                 bool ok = false;
-                double val = line.midRef(pos, 8).toDouble(&ok);
+                double val = QStringView(line).mid(pos, 8).toDouble(&ok);
 
                 if (not ok)
                     // assume the rest of the line is corrupted

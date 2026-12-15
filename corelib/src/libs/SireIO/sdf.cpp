@@ -312,7 +312,7 @@ namespace SireIO
                             continue;
 
                         bool ok;
-                        int nvals = line.midRef(0, 3).toInt(&ok);
+                        int nvals = QStringView(line).mid(0, 3).toInt(&ok);
 
                         if (not ok)
                             continue;
@@ -325,7 +325,7 @@ namespace SireIO
 
                         for (int i = 0; i < nvals; ++i)
                         {
-                            int idx = line.midRef(3 + (i * 8), 4).toInt(&ok);
+                            int idx = QStringView(line).mid(3 + (i * 8), 4).toInt(&ok);
 
                             if (not ok)
                                 continue;
@@ -1465,24 +1465,24 @@ void SDF::parseMoleculeLines(const PropertyMap &map, const QStringList &l)
             return true;
         };
 
-        atom.x = line.midRef(0, 10).toDouble(&ok);
+        atom.x = QStringView(line).mid(0, 10).toDouble(&ok);
 
         if (not assert_ok(ok, i + 1, line, "x"))
             return;
 
-        atom.y = line.midRef(10, 10).toDouble(&ok);
+        atom.y = QStringView(line).mid(10, 10).toDouble(&ok);
 
         if (not assert_ok(ok, i + 1, line, "y"))
             return;
 
-        atom.z = line.midRef(20, 10).toDouble(&ok);
+        atom.z = QStringView(line).mid(20, 10).toDouble(&ok);
 
         if (not assert_ok(ok, i + 1, line, "z"))
             return;
 
         atom.name = line.mid(31, 3);
 
-        atom.mass_difference = line.midRef(34, 2).toInt(&ok);
+        atom.mass_difference = QStringView(line).mid(34, 2).toInt(&ok);
 
         if (not assert_ok(ok, i + 1, line, "mass difference"))
             return;
@@ -1497,7 +1497,7 @@ void SDF::parseMoleculeLines(const PropertyMap &map, const QStringList &l)
             return;
         }
 
-        atom.chg_difference = line.midRef(36, 3).toInt(&ok);
+        atom.chg_difference = QStringView(line).mid(36, 3).toInt(&ok);
 
         if (not assert_ok(ok, i + 1, line, "charge difference"))
             return;
@@ -1552,22 +1552,22 @@ void SDF::parseMoleculeLines(const PropertyMap &map, const QStringList &l)
             return true;
         };
 
-        bond.atom0 = line.midRef(0, 3).toInt(&ok);
+        bond.atom0 = QStringView(line).mid(0, 3).toInt(&ok);
 
         if (not assert_ok(ok, i + 1, line, "atom0"))
             return;
 
-        bond.atom1 = line.midRef(3, 3).toInt(&ok);
+        bond.atom1 = QStringView(line).mid(3, 3).toInt(&ok);
 
         if (not assert_ok(ok, i + 1, line, "atom1"))
             return;
 
-        bond.typ = line.midRef(6, 3).toInt(&ok);
+        bond.typ = QStringView(line).mid(6, 3).toInt(&ok);
 
         if (not assert_ok(ok, i + 1, line, "bond type"))
             return;
 
-        bond.stereochemistry = line.midRef(9, 3).toInt(&ok);
+        bond.stereochemistry = QStringView(line).mid(9, 3).toInt(&ok);
 
         if (not assert_ok(ok, i + 1, line, "stereoscopy"))
             return;

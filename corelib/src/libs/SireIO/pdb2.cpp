@@ -151,12 +151,12 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     }
 
     // Flag that this is a HETATM record.
-    if (line.leftRef(6) == "HETATM")
+    if (line.startsWith("HETATM"))
         is_het = true;
 
     // Extract the atom serial number.
     bool ok;
-    serial = line.midRef(6, 5).toInt(&ok);
+    serial = QStringView(line).mid(6, 5).toInt(&ok);
 
     if (not ok)
     {
@@ -182,7 +182,7 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     chain_id = line[21];
 
     // Extract the residue sequence number.
-    res_num = line.midRef(22, 4).toInt(&ok);
+    res_num = QStringView(line).mid(22, 4).toInt(&ok);
 
     if (not ok)
     {
@@ -199,9 +199,9 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
 
     // Now try to extract the coordinate data.
     bool ok_x, ok_y, ok_z;
-    double x = line.midRef(30, 8).toDouble(&ok_x);
-    double y = line.midRef(38, 8).toDouble(&ok_y);
-    double z = line.midRef(46, 8).toDouble(&ok_z);
+    double x = QStringView(line).mid(30, 8).toDouble(&ok_x);
+    double y = QStringView(line).mid(38, 8).toDouble(&ok_y);
+    double z = QStringView(line).mid(46, 8).toDouble(&ok_z);
 
     if (not(ok_x and ok_y and ok_z))
     {
@@ -221,7 +221,7 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     // match the format from the PDB standard (don't bail out).
 
     // Extract occupancy data.
-    double tmp_dbl = line.midRef(54, 6).toDouble(&ok);
+    double tmp_dbl = QStringView(line).mid(54, 6).toDouble(&ok);
 
     if (not ok)
     {
@@ -246,7 +246,7 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     }
 
     // Extract temperature data.
-    tmp_dbl = line.midRef(60, 6).toDouble(&ok);
+    tmp_dbl = QStringView(line).mid(60, 6).toDouble(&ok);
 
     if (not ok)
     {
@@ -1305,7 +1305,7 @@ void PDB2::parseLines(const PropertyMap &map)
         {
             // Check whether this is a "real" TER record.
             // Standalone TER records are used to end molecules, e.g. a Tip4P molecule.
-            if ((lines()[iline + 1].leftRef(6) == "TER   ") and (lines()[iline + 1].simplified() != "TER"))
+            if ((lines()[iline + 1].startsWith("TER   ")) and (lines()[iline + 1].simplified() != "TER"))
             {
                 atom.setTerminal(true);
             }
@@ -1337,11 +1337,11 @@ void PDB2::parseLines(const PropertyMap &map)
             // This should be 4 characters starting at column 11, but we'll assume
             // that it could be the entirety of the rest of the line.
             bool ok;
-            int nmod = line.rightRef(line.count() - 6).toInt(&ok);
+            int nmod = QStringView(line).mid(6).toInt(&ok);
 
             // If this failed, try just extracting columns 11-14, as in the PDB standard.
             if (not ok)
-                nmod = line.midRef(10, 4).toInt(&ok);
+                nmod = QStringView(line).mid(10, 4).toInt(&ok);
 
             // Check that the model entry number is correct.
             // These must be in ascending order, starting at 1.
@@ -1389,9 +1389,9 @@ void PDB2::parseLines(const PropertyMap &map)
 
             // Extract the unit cell dimensions.
             bool ok_x, ok_y, ok_z;
-            this->cell_x = line.midRef(6, 9).toDouble(&ok_x);
-            this->cell_y = line.midRef(15, 9).toDouble(&ok_y);
-            this->cell_z = line.midRef(24, 9).toDouble(&ok_z);
+            this->cell_x = QStringView(line).mid(6, 9).toDouble(&ok_x);
+            this->cell_y = QStringView(line).mid(15, 9).toDouble(&ok_y);
+            this->cell_z = QStringView(line).mid(24, 9).toDouble(&ok_z);
 
             if (not ok_x or not ok_y or not ok_z)
             {
@@ -1401,9 +1401,9 @@ void PDB2::parseLines(const PropertyMap &map)
             }
 
             // Extract the angles.
-            this->cell_alpha = line.midRef(33, 7).toDouble(&ok_x);
-            this->cell_beta = line.midRef(40, 7).toDouble(&ok_y);
-            this->cell_gamma = line.midRef(47, 7).toDouble(&ok_z);
+            this->cell_alpha = QStringView(line).mid(33, 7).toDouble(&ok_x);
+            this->cell_beta = QStringView(line).mid(40, 7).toDouble(&ok_y);
+            this->cell_gamma = QStringView(line).mid(47, 7).toDouble(&ok_z);
 
             if (not ok_z or not ok_y or not ok_z)
             {
