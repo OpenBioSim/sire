@@ -8,7 +8,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
-#include <QRegExp>
+#include <QRegularExpression>
 
 #include "SireError/errors.h"
 #include "SireError/printerror.h"
@@ -330,11 +330,13 @@ QString getNextName(QString old_name)
 
     QString base_name = filename.baseName();
 
-    QRegExp regexp("([\\w\\d]+)_(\\d+)");
+    static const QRegularExpression regexp("([\\w\\d]+)_(\\d+)");
 
-    if (regexp.indexIn(base_name) != -1)
+    const auto match = regexp.match(base_name);
+
+    if (match.hasMatch())
     {
-        base_name = QString("%1_%2").arg(regexp.cap(1)).arg(regexp.cap(2).toInt() + 1);
+        base_name = QString("%1_%2").arg(match.captured(1)).arg(match.captured(2).toInt() + 1);
     }
     else
     {

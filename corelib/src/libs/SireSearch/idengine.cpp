@@ -49,8 +49,6 @@
 
 #include "tostring.h"
 
-#include <QRegExp>
-
 using namespace SireSearch;
 using namespace SireMol;
 using namespace SireMM;

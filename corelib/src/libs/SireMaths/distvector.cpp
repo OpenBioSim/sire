@@ -34,7 +34,6 @@
 
 #include "SireError/errors.h"
 
-#include <QRegExp>
 #include <QString>
 
 #include <cmath>

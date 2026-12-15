@@ -47,6 +47,7 @@
 #include "SireStream/shareddatastream.h"
 
 #include <QDebug>
+#include <QRegularExpression>
 
 using namespace Squire;
 using namespace SireFF;
@@ -503,14 +504,16 @@ double Mopac::extractEnergy(const QStringList &lines) const
 {
     // Looking for the line;
     // FINAL HEAT OF FORMATION =        -59.22261 KCAL
-    QRegExp regexp("FINAL HEAT OF FORMATION\\s*=\\s*([-\\d\\.]+)\\s* KCAL");
+    const QRegularExpression regexp("FINAL HEAT OF FORMATION\\s*=\\s*([-\\d\\.]+)\\s* KCAL");
 
     foreach (const QString &line, lines)
     {
-        if (regexp.indexIn(line) != -1)
+        const auto match = regexp.match(line);
+
+        if (match.hasMatch())
         {
             // we've found the FINAL HEAT OF FORMATION line
-            QString num = regexp.cap(1);
+            QString num = match.captured(1);
 
             bool ok;
 
@@ -518,7 +521,7 @@ double Mopac::extractEnergy(const QStringList &lines) const
 
             if (not ok)
                 throw SireError::process_error(QObject::tr("The energy obtained from Mopac is garbled (%1) - %2.")
-                                                   .arg(regexp.cap(1), regexp.cap(0)),
+                                                   .arg(match.captured(1), match.captured(0)),
                                                CODELOC);
 
             // the energy is already in kcal per mol
@@ -797,7 +800,7 @@ AtomCharges Mopac::calculateCharges(const Molecule &molecule, const PropertyMap 
 
             // we are looking for the line
             //           MULLIKEN POPULATIONS AND CHARGES
-            int idx = lines.indexOf(QRegExp("\\s*MULLIKEN POPULATIONS AND CHARGES\\s*"));
+            int idx = lines.indexOf(QRegularExpression("\\s*MULLIKEN POPULATIONS AND CHARGES\\s*"));
 
             if (idx == -1)
                 throw SireError::process_error(QObject::tr("Could not find the partial charges in the mopac output!\n"

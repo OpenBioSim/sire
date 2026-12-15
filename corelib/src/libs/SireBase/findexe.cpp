@@ -28,7 +28,7 @@
 
 #include <QDir>
 #include <QProcess>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QStringList>
 
 #include "SireError/errors.h"
@@ -51,16 +51,17 @@ QFileInfo SireBase::findExe(const QString &exe)
     // try to find exe in the application PATH
     QStringList env_variables = QProcess::systemEnvironment();
 
-    QRegExp rexp("^PATH=(.*)");
-    rexp.setCaseSensitivity(Qt::CaseInsensitive);
+    const QRegularExpression rexp("^PATH=(.*)", QRegularExpression::CaseInsensitiveOption);
 
     QStringList path;
 
     foreach (QString env_variable, env_variables)
     {
-        if (rexp.indexIn(env_variable) != -1)
+        const auto match = rexp.match(env_variable);
+
+        if (match.hasMatch())
         {
-            path = rexp.cap(1).split(splitChar, Qt::SkipEmptyParts);
+            path = match.captured(1).split(splitChar, Qt::SkipEmptyParts);
             break;
         }
     }

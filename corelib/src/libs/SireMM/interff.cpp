@@ -49,7 +49,6 @@
 
 #include <QDebug>
 #include <QElapsedTimer>
-#include <QRegExp>
 
 using namespace SireMM;
 using namespace SireMol;

@@ -26,11 +26,10 @@
 
 #include <Python.h>
 
-#include <boost/python.hpp>
 #include <QChar>
-#include <QString>
-#include <QRegExp>
 #include <QDebug>
+#include <QString>
+#include <boost/python.hpp>
 #include <wchar.h>
 
 #include "Helpers/str.hpp"

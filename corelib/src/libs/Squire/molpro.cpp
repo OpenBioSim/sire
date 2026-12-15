@@ -53,6 +53,7 @@
 
 #include <QDebug>
 #include <QElapsedTimer>
+#include <QRegularExpression>
 
 using namespace Squire;
 using namespace SireMM;
@@ -727,7 +728,7 @@ double Molpro::extractEnergy(QFile &molpro_output) const
 {
     QTextStream ts(&molpro_output);
 
-    QRegExp regexp("SIRE_FINAL_ENERGY\\s*=\\s*([-\\d\\.]+)");
+    const QRegularExpression regexp("SIRE_FINAL_ENERGY\\s*=\\s*([-\\d\\.]+)");
 
     QStringList lines;
 
@@ -736,10 +737,12 @@ double Molpro::extractEnergy(QFile &molpro_output) const
         QString line = ts.readLine();
         lines.append(line);
 
-        if (regexp.indexIn(line) != -1)
+        const auto match = regexp.match(line);
+
+        if (match.hasMatch())
         {
             // we've found the SIRE_FINAL_ENERGY line
-            QString num = regexp.cap(1);
+            QString num = match.captured(1);
 
             bool ok;
 
@@ -747,7 +750,7 @@ double Molpro::extractEnergy(QFile &molpro_output) const
 
             if (not ok)
                 throw SireError::process_error(QObject::tr("The energy obtained from Molpro is garbled (%1) - %2.")
-                                                   .arg(regexp.cap(1), regexp.cap(0)),
+                                                   .arg(match.captured(1), match.captured(0)),
                                                CODELOC);
 
             // the energy is in hartrees - convert it to kcal per mol
@@ -767,10 +770,12 @@ double Molpro::extractEnergy(QFile &molpro_output) const
         QString line = ts2.readLine();
         lines.append(line);
 
-        if (regexp.indexIn(line) != -1)
+        const auto match = regexp.match(line);
+
+        if (match.hasMatch())
         {
             // we've found the SIRE_FINAL_ENERGY line
-            QString num = regexp.cap(1);
+            QString num = match.captured(1);
 
             bool ok;
 
@@ -778,7 +783,7 @@ double Molpro::extractEnergy(QFile &molpro_output) const
 
             if (not ok)
                 throw SireError::process_error(QObject::tr("The energy obtained from Molpro is garbled (%1) - %2.")
-                                                   .arg(regexp.cap(1), regexp.cap(0)),
+                                                   .arg(match.captured(1), match.captured(0)),
                                                CODELOC);
 
             // the energy is in hartrees - convert it to kcal per mol
@@ -1049,12 +1054,11 @@ QHash<QString, double> Molpro::extractPotentials(QFile &molpro_output) const
 {
     QTextStream ts(&molpro_output);
 
-    QRegExp coords_regexp("OPERATOR POT(.*)COORDINATES:\\s*([-\\d.]+)\\s+([-\\d.]+)\\s+([-\\d.]+)");
+    const QRegularExpression coords_regexp(
+        "OPERATOR POT(.*)COORDINATES:\\s*([-\\d.]+)\\s+([-\\d.]+)\\s+([-\\d.]+)",
+        QRegularExpression::CaseInsensitiveOption);
 
-    QRegExp nrg_regexp("TOTAL POT\\s+([-\\d.]+)");
-
-    coords_regexp.setCaseSensitivity(Qt::CaseInsensitive);
-    nrg_regexp.setCaseSensitivity(Qt::CaseInsensitive);
+    const QRegularExpression nrg_regexp("TOTAL POT\\s+([-\\d.]+)", QRegularExpression::CaseInsensitiveOption);
 
     QStringList lines;
 
@@ -1070,16 +1074,20 @@ QHash<QString, double> Molpro::extractPotentials(QFile &molpro_output) const
         QString line = ts.readLine();
         lines.append(line);
 
-        if (coords_regexp.indexIn(line) != -1)
+        const auto coords_match = coords_regexp.match(line);
+        const auto nrg_match = nrg_regexp.match(line);
+
+        if (coords_match.hasMatch())
         {
-            point = Vector(coords_regexp.cap(2).toDouble() * bohr_radii, coords_regexp.cap(3).toDouble() * bohr_radii,
-                           coords_regexp.cap(4).toDouble() * bohr_radii);
+            point = Vector(coords_match.captured(2).toDouble() * bohr_radii,
+                           coords_match.captured(3).toDouble() * bohr_radii,
+                           coords_match.captured(4).toDouble() * bohr_radii);
 
             have_point = true;
         }
-        else if (nrg_regexp.indexIn(line) != -1)
+        else if (nrg_match.hasMatch())
         {
-            nrg = nrg_regexp.cap(1).toDouble();
+            nrg = nrg_match.captured(1).toDouble();
             have_nrg = true;
         }
 

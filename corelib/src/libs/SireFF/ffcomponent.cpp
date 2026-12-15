@@ -31,7 +31,7 @@
 
 #include "SireError/errors.h"
 
-#include <QRegExp>
+#include <QRegularExpression>
 
 using namespace SireFF;
 using namespace SireCAS;
@@ -63,7 +63,7 @@ QDataStream &operator>>(QDataStream &ds, FFComponent &ffcomp)
     return ds;
 }
 
-static QRegExp name_regexp("E\\_\\{(.+)\\}\\^\\{(.+)\\}");
+static const QRegularExpression name_regexp("E\\_\\{(.+)\\}\\^\\{(.+)\\}");
 
 /** Constructor */
 FFComponent::FFComponent(const FFName &ffname, const QString &name) : Symbol(FFComponent::symbolName(ffname, name))
@@ -76,9 +76,9 @@ FFComponent::FFComponent(const FFName &ffname, const QString &name) : Symbol(FFC
 */
 FFComponent::FFComponent(const Symbol &symbol, const QString &name) : Symbol(symbol)
 {
-    QRegExp local_copy = name_regexp;
+    const auto match = name_regexp.match(Symbol::toString());
 
-    if (local_copy.indexIn(Symbol::toString()) == -1)
+    if (not match.hasMatch())
         // we could not interpret the symbol
         throw SireError::incompatible_error(
             QObject::tr("The symbol \"%1\" is not a valid FFComponent symbol. "
@@ -88,10 +88,10 @@ FFComponent::FFComponent(const Symbol &symbol, const QString &name) : Symbol(sym
                 .arg(symbol.toString()),
             CODELOC);
 
-    if (name != local_copy.cap(2))
+    if (name != match.captured(2))
         throw SireError::incompatible_error(QObject::tr("The symbol \"%1\" is for the wrong component! (%2). "
                                                         "The correct component is called \"%3\".")
-                                                .arg(symbol.toString(), local_copy.cap(2), name),
+                                                .arg(symbol.toString(), match.captured(2), name),
                                             CODELOC);
 }
 
@@ -108,28 +108,28 @@ FFComponent::~FFComponent()
 /** Return the name of the forcefield that owns this component */
 FFName FFComponent::forceFieldName() const
 {
-    QRegExp local_copy = name_regexp;
+    const auto match = name_regexp.match(Symbol::toString());
 
-    if (local_copy.indexIn(Symbol::toString()) == -1)
+    if (not match.hasMatch())
         // we could not interpret the name!
         throw SireError::program_bug(
             QObject::tr("Could not interpret this symbol (%1) as an FFComponent.").arg(Symbol::toString()), CODELOC);
 
-    return FFName(local_copy.cap(1));
+    return FFName(match.captured(1));
 }
 
 /** Return the name of the component of the potential energy
     surface that this symbol represents */
 QString FFComponent::componentName() const
 {
-    QRegExp local_copy = name_regexp;
+    const auto match = name_regexp.match(Symbol::toString());
 
-    if (local_copy.indexIn(Symbol::toString()) == -1)
+    if (not match.hasMatch())
         // we could not interpret the name!
         throw SireError::program_bug(
             QObject::tr("Could not interpret this symbol (%1) as an FFComponent.").arg(Symbol::toString()), CODELOC);
 
-    return local_copy.cap(2);
+    return match.captured(2);
 }
 
 /** Protected function used to set the energy of the component with symbol

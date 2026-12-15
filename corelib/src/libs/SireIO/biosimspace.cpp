@@ -31,6 +31,8 @@
 
 #include <functional>
 
+#include <QRegularExpression>
+
 #include "SireBase/getinstalldir.h"
 
 #include "SireError/errors.h"
@@ -114,7 +116,8 @@ namespace SireIO
                 auto name = atom.name().value();
 
                 // Remove all non letter characters.
-                name = name.remove(QRegExp("[^a-zA-Z]"));
+                static const QRegularExpression non_letters("[^a-zA-Z]");
+                name = name.remove(non_letters);
 
                 // Try to infer the element from the atom name.
                 const auto element = Element::biologicalElement(name);

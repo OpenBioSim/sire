@@ -29,7 +29,7 @@
 #include "sincos.h"
 #include "vector.h"
 
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QString>
 #include <cmath>
 
@@ -381,16 +381,19 @@ QString Quaternion::toString() const
     return QString("(%1, %2, %3, %4)").arg(sc[0]).arg(sc[1]).arg(sc[2]).arg(sc[3]);
 }
 
-QRegExp quatregexp("([0-9.-]+),\\s{0,}([0-9.-]+),\\s{0,}([0-9.-]+),\\s{0,}([0-9.-]+)");
-
 /** Construct a Vector from the QString representation returned by 'toString()' */
 Quaternion Quaternion::fromString(const QString &str)
 {
+    static const QRegularExpression quatregexp(
+        "([0-9.-]+),\\s{0,}([0-9.-]+),\\s{0,}([0-9.-]+),\\s{0,}([0-9.-]+)");
+
     // use a regexp to extract the contents...
-    if (quatregexp.indexIn(str) != -1)
+    const auto match = quatregexp.match(str);
+
+    if (match.hasMatch())
     {
-        Quaternion q(quatregexp.cap(1).toFloat(), quatregexp.cap(2).toFloat(), quatregexp.cap(3).toFloat(),
-                     quatregexp.cap(4).toFloat());
+        Quaternion q(match.captured(1).toFloat(), match.captured(2).toFloat(), match.captured(3).toFloat(),
+                     match.captured(4).toFloat());
         q.renormalise();
         return q;
     }

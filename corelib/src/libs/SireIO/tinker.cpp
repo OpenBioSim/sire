@@ -25,7 +25,7 @@
 \*********************************************/
 
 #include <QFile>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QString>
 #include <QStringList>
 #include <QTextStream>
@@ -473,11 +473,11 @@ void Tinker::loadParameters(const QString &prmfile)
     if (not f.open(QIODevice::ReadOnly))
         throw SireError::file_error(f, CODELOC);
 
-    // QRegExp objects to match the parts of the file we are interested in
+    // QRegularExpression objects to match the parts of the file we are interested in
 
     // atom      1     1    HA      "Nonpolar Hydrogen"         1      1.008     1
-    QRegExp atom_regexp("atom\\s+(\\d+)\\s+(\\d+)\\s+(\\w+)\\s+"
-                        "\"([\\w\\s\\d]+)\"\\s+(\\d+)\\s+([\\d\\.]+)\\s+(\\d+)");
+    const QRegularExpression atom_regexp("atom\\s+(\\d+)\\s+(\\d+)\\s+(\\w+)\\s+"
+                                         "\"([\\w\\s\\d]+)\"\\s+(\\d+)\\s+([\\d\\.]+)\\s+(\\d+)");
 
     QTextStream ts(&f);
 

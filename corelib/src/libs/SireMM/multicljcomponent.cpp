@@ -30,7 +30,7 @@
 
 #include "SireStream/datastream.h"
 
-#include <QRegExp>
+#include <QRegularExpression>
 
 using namespace SireMM;
 using namespace SireFF;
@@ -41,12 +41,13 @@ namespace SireMM
 {
     boost::tuple<QString, QString> getSubscriptedProperty(QString name)
     {
-        QRegExp key_regexp("\\[(.*)\\]$");
+        static const QRegularExpression key_regexp("\\[(.*)\\]$");
 
-        int idx = key_regexp.indexIn(name);
-        if (idx != -1)
+        const auto match = key_regexp.match(name);
+        if (match.hasMatch())
         {
-            QString cljkey = key_regexp.cap(1).trimmed();
+            int idx = match.capturedStart(0);
+            QString cljkey = match.captured(1).trimmed();
             QString cljprop = name;
             cljprop.truncate(idx);
             cljprop = cljprop.trimmed();

@@ -28,7 +28,7 @@
 
 #include <QDebug>
 #include <QObject>
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QString>
 
 #ifdef __INTEL_COMPILER
@@ -90,7 +90,7 @@ namespace SireError
 
         // This is achieved by the following regexp
         //              (unit )  (symbol)   (offset)          (address)
-        QRegExp regexp("([^(]+)\\(([^)^+]+)(\\+[^)]+)\\)\\s(\\[[^]]+\\])");
+        const QRegularExpression regexp("([^(]+)\\(([^)^+]+)(\\+[^)]+)\\)\\s(\\[[^]]+\\])");
 
         // However, on OS X the output looks something like this;
         // 2 libSireBase.0.dylib 0x00da01a5 _ZNK8SireBase10PropertiesixERKNS_12PropertyNameE + 595
@@ -100,16 +100,18 @@ namespace SireError
 
         for (int i = 0; i < nfuncs; i++)
         {
-            if (regexp.indexIn(symbols[i]) != -1)
+            const auto match = regexp.match(symbols[i]);
+
+            if (match.hasMatch())
             {
                 // get the library or app that contains this symbol
-                QString unit = regexp.cap(1);
+                QString unit = match.captured(1);
                 // get the symbol
-                QString symbol = regexp.cap(2);
+                QString symbol = match.captured(2);
                 // get the offset
-                QString offset = regexp.cap(3);
+                QString offset = match.captured(3);
                 // get the address
-                QString address = regexp.cap(4);
+                QString address = match.captured(4);
 
                 // now try and demangle the symbol
                 int stat;
