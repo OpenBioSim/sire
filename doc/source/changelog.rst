@@ -378,6 +378,8 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   returned a default-constructed value rather than the one passed for keys held in other
   chunks or missing, and read out of bounds when the hash was empty.
 
+* Fixed HETATM atoms not being flagged when converting molecules to gemmi.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
