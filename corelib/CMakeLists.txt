@@ -697,14 +697,20 @@ set (SIRE_FOUND_OPENMM FALSE)
 set (SIRE_FOUND_NETCDF FALSE)
 
 if ( NOT ${SIRE_FOUND_QT} )
-  # look for Qt5 in the system - this should be found from conda
-  find_package( Qt5Core REQUIRED )
+  # look for Qt6, then Qt5, in the system - this should be found from conda
+  find_package( QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core )
+  find_package( Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core )
 endif()
 
-get_target_property(QT5_LOCATION Qt5::Core LOCATION)
-get_filename_component(SIRE_QT5CORE_DIR ${QT5_LOCATION} PATH)
-message( STATUS "Qt5Core location ${SIRE_QT5CORE_DIR}" )
-save_sire_variable( "SIRE_QT5CORE_DIR" "${SIRE_QT5CORE_DIR}" )
+if ( QT_VERSION VERSION_LESS "5.15" )
+  message( FATAL_ERROR "Sire requires Qt 5.15 or later. Found Qt ${QT_VERSION}." )
+endif()
+
+get_target_property(QTCORE_LOCATION Qt${QT_VERSION_MAJOR}::Core LOCATION)
+get_filename_component(SIRE_QTCORE_DIR ${QTCORE_LOCATION} PATH)
+message( STATUS "Qt${QT_VERSION_MAJOR}Core location ${SIRE_QTCORE_DIR}" )
+save_sire_variable( "SIRE_QTCORE_DIR" "${SIRE_QTCORE_DIR}" )
+save_sire_variable( "SIRE_QT_VERSION_MAJOR" "${QT_VERSION_MAJOR}" )
 
 if ( NOT ${SIRE_FOUND_NETCDF} )
   # look for netcdf in the system from conda
