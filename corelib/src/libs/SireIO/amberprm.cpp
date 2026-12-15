@@ -69,8 +69,8 @@
 #include "SireMM/atomljs.h"
 #include "SireMM/cljnbpairs.h"
 #include "SireMM/internalff.h"
-#include "SireMM/ljparameter.h"
 #include "SireMM/lj1264parameter.h"
+#include "SireMM/ljparameter.h"
 
 #include "SireVol/cartesian.h"
 #include "SireVol/periodicbox.h"
@@ -80,9 +80,9 @@
 #include "SireUnits/units.h"
 
 #include "SireBase/findexe.h"
-#include "SireBase/tempdir.h"
 #include "SireBase/progressbar.h"
 #include "SireBase/propertylist.h"
+#include "SireBase/tempdir.h"
 
 #include "SireIO/errors.h"
 
@@ -4506,35 +4506,35 @@ void AmberPrm::assertSane() const
     int natoms = this->nAtoms();
 
     live_test([&]()
-              { SireBase::assert_equal(this->stringData("ATOM_NAME").count(), natoms, CODELOC); },
+              { SireBase::assert_equal<qsizetype>(this->stringData("ATOM_NAME").count(), natoms, CODELOC); },
               errors);
 
     live_test([&]()
-              { SireBase::assert_equal(this->floatData("CHARGE").count(), natoms, CODELOC); },
+              { SireBase::assert_equal<qsizetype>(this->floatData("CHARGE").count(), natoms, CODELOC); },
               errors);
 
     live_test([&]()
-              { SireBase::assert_equal(this->intData("ATOMIC_NUMBER").count(), natoms, CODELOC); },
+              { SireBase::assert_equal<qsizetype>(this->intData("ATOMIC_NUMBER").count(), natoms, CODELOC); },
               errors);
 
     live_test([&]()
-              { SireBase::assert_equal(this->floatData("MASS").count(), natoms, CODELOC); },
+              { SireBase::assert_equal<qsizetype>(this->floatData("MASS").count(), natoms, CODELOC); },
               errors);
 
     live_test([&]()
-              { SireBase::assert_equal(this->intData("ATOM_TYPE_INDEX").count(), natoms, CODELOC); },
+              { SireBase::assert_equal<qsizetype>(this->intData("ATOM_TYPE_INDEX").count(), natoms, CODELOC); },
               errors);
 
     live_test([&]()
-              { SireBase::assert_equal(this->floatData("RADII").count(), natoms, CODELOC); },
+              { SireBase::assert_equal<qsizetype>(this->floatData("RADII").count(), natoms, CODELOC); },
               errors);
 
     live_test([&]()
-              { SireBase::assert_equal(this->floatData("SCREEN").count(), natoms, CODELOC); },
+              { SireBase::assert_equal<qsizetype>(this->floatData("SCREEN").count(), natoms, CODELOC); },
               errors);
 
     live_test([&]()
-              { SireBase::assert_equal(this->stringData("TREE_CHAIN_CLASSIFICATION").count(), natoms, CODELOC); },
+              { SireBase::assert_equal<qsizetype>(this->stringData("TREE_CHAIN_CLASSIFICATION").count(), natoms, CODELOC); },
               errors);
 
     if (not errors.isEmpty())
@@ -5440,15 +5440,15 @@ System AmberPrm::startSystem(const PropertyMap &map) const
         if (not out_of_order.isEmpty())
         {
             qWarning().noquote() << QObject::tr(
-                "WARNING: One or more residues have been reordered relative to the "
-                "original topology when loading this file. This happens when covalent "
-                "bonds cross AMBER's molecule boundaries (e.g. a metal ion bonded to a "
-                "small molecule ligand), which forces Sire to group the bonded atoms "
-                "into the same molecule. The following residues appear out of "
-                "residue-number order in the loaded system: %1. "
-                "To avoid ordering issues, access residues by name rather than by "
-                "position (e.g. mols.residues()[\"resname ML1\"] instead of mols.residues()[1]).")
-                .arg(out_of_order.join(", "));
+                                        "WARNING: One or more residues have been reordered relative to the "
+                                        "original topology when loading this file. This happens when covalent "
+                                        "bonds cross AMBER's molecule boundaries (e.g. a metal ion bonded to a "
+                                        "small molecule ligand), which forces Sire to group the bonded atoms "
+                                        "into the same molecule. The following residues appear out of "
+                                        "residue-number order in the loaded system: %1. "
+                                        "To avoid ordering issues, access residues by name rather than by "
+                                        "position (e.g. mols.residues()[\"resname ML1\"] instead of mols.residues()[1]).")
+                                        .arg(out_of_order.join(", "));
         }
     }
 
