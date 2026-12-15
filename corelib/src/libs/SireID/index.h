@@ -158,7 +158,7 @@ namespace SireID
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
     /** Return a hash of this index */
-    SIRE_ALWAYS_INLINE uint qHash(const IndexBase &index)
+    SIRE_ALWAYS_INLINE size_t qHash(const IndexBase &index)
     {
         return index.hash();
     }

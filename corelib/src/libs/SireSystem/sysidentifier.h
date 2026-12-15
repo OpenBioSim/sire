@@ -99,7 +99,7 @@ namespace SireSystem
         std::shared_ptr<SysID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const SysIdentifier &sysid)
+    SIRE_ALWAYS_INLINE size_t qHash(const SysIdentifier &sysid)
     {
         return sysid.hash();
     }

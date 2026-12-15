@@ -99,7 +99,7 @@ namespace SireMol
         std::shared_ptr<ChainID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const ChainIdentifier &chainid)
+    SIRE_ALWAYS_INLINE size_t qHash(const ChainIdentifier &chainid)
     {
         return chainid.hash();
     }

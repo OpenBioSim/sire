@@ -473,7 +473,7 @@ namespace SireMM
         return v.index.ii == other.v.index.ii and v.index.jj == other.v.index.jj and v.index.kk == other.v.index.kk;
     }
 
-    SIRE_ALWAYS_INLINE uint qHash(const CLJBoxIndex &index)
+    SIRE_ALWAYS_INLINE size_t qHash(const CLJBoxIndex &index)
     {
         return index.hash();
     }

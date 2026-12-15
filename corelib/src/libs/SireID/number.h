@@ -87,7 +87,7 @@ namespace SireID
     };
 
     /** Return a hash of this Number */
-    SIRE_ALWAYS_INLINE uint qHash(const Number &number)
+    SIRE_ALWAYS_INLINE size_t qHash(const Number &number)
     {
         return number.hash();
     }

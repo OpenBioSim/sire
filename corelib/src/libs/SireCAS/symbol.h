@@ -206,7 +206,7 @@ namespace SireCAS
         Expression f, p;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const Symbol &symbol)
+    SIRE_ALWAYS_INLINE size_t qHash(const Symbol &symbol)
     {
         return symbol.hash();
     }

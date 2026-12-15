@@ -726,7 +726,7 @@ uint get_hash(double val)
     return qHash((quint64)(val));
 }
 
-uint qHash(const SireMaths::Vector &vec)
+size_t qHash(const SireMaths::Vector &vec)
 {
     return get_hash(vec.x()) + get_hash(vec.y()) + get_hash(vec.z());
 }

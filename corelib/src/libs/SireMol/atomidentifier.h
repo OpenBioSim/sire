@@ -106,7 +106,7 @@ namespace SireMol
         std::shared_ptr<AtomID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const AtomIdentifier &atomid)
+    SIRE_ALWAYS_INLINE size_t qHash(const AtomIdentifier &atomid)
     {
         return atomid.hash();
     }

@@ -190,7 +190,7 @@ namespace SireMaths
     SIREMATHS_EXPORT double toDouble(const Rational &val);
 
     /** Return a hash of the rational number */
-    uint qHash(const Rational &val);
+    size_t qHash(const Rational &val);
 
 } // namespace SireMaths
 

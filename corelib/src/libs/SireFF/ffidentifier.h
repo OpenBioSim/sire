@@ -99,7 +99,7 @@ namespace SireFF
         std::shared_ptr<FFID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const FFIdentifier &ffid)
+    SIRE_ALWAYS_INLINE size_t qHash(const FFIdentifier &ffid)
     {
         return ffid.hash();
     }

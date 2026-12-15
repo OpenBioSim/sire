@@ -97,7 +97,7 @@ namespace SireMol
         std::shared_ptr<ResID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const ResIdentifier &resid)
+    SIRE_ALWAYS_INLINE size_t qHash(const ResIdentifier &resid)
     {
         return resid.hash();
     }

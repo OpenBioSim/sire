@@ -28,8 +28,8 @@
 #ifndef SIREMM_LJ1264PARAMETER_H
 #define SIREMM_LJ1264PARAMETER_H
 
-#include "ljparameter.h"
 #include "ljpair.h"
+#include "ljparameter.h"
 
 #include "SireUnits/generalunit.h"
 
@@ -112,7 +112,7 @@ namespace SireMM
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
     /** Hash a LJ parameter */
-    SIRE_ALWAYS_INLINE uint qHash(const LJ1264Parameter &ljparam)
+    SIRE_ALWAYS_INLINE size_t qHash(const LJ1264Parameter &ljparam)
     {
         return uint(1000000.0 * ljparam.A() + 10000.0 * ljparam.B() + 10.0 * ljparam.C());
     }

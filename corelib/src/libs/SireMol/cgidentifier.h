@@ -102,7 +102,7 @@ namespace SireMol
         std::shared_ptr<CGID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const CGIdentifier &cgid)
+    SIRE_ALWAYS_INLINE size_t qHash(const CGIdentifier &cgid)
     {
         return cgid.hash();
     }

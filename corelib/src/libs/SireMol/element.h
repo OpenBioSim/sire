@@ -144,7 +144,7 @@ namespace SireMol
 
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
-    SIRE_ALWAYS_INLINE uint qHash(const Element &element)
+    SIRE_ALWAYS_INLINE size_t qHash(const Element &element)
     {
         return element.nProtons();
     }

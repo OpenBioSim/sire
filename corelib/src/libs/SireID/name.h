@@ -102,7 +102,7 @@ namespace SireID
     };
 
     /** Return a hash of this Name */
-    SIRE_ALWAYS_INLINE uint qHash(const Name &name)
+    SIRE_ALWAYS_INLINE size_t qHash(const Name &name)
     {
         return name.hash();
     }

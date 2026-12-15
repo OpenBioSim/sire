@@ -148,7 +148,7 @@ namespace SireMol
 
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
-    SIRE_ALWAYS_INLINE uint qHash(const BondID &bondid)
+    SIRE_ALWAYS_INLINE size_t qHash(const BondID &bondid)
     {
         return bondid.hash();
     }

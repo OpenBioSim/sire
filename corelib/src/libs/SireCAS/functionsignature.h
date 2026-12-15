@@ -126,7 +126,7 @@ namespace SireCAS
     };
 
     /** Return a hash for this signature */
-    SIRE_ALWAYS_INLINE uint qHash(const FunctionSignature &sig)
+    SIRE_ALWAYS_INLINE size_t qHash(const FunctionSignature &sig)
     {
         return qHash(sig.name());
     }

@@ -211,7 +211,7 @@ namespace SireCAS
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
     /** Return a hash for an expression */
-    SIRE_ALWAYS_INLINE uint qHash(const Expression &ex)
+    SIRE_ALWAYS_INLINE size_t qHash(const Expression &ex)
     {
         return ex.hash();
     }

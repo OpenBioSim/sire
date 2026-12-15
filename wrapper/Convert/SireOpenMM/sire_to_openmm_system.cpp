@@ -1322,7 +1322,7 @@ public:
     int _atom1;
 };
 
-uint qHash(const IndexPair &pair)
+size_t qHash(const IndexPair &pair)
 {
     return qHash(pair._atom0) ^ qHash(pair._atom1);
 }

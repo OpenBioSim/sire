@@ -309,7 +309,7 @@ namespace SireMaths
     }
 
     /** Return a hash of the rational number */
-    uint qHash(const Rational &val)
+    size_t qHash(const Rational &val)
     {
         return (val.numerator() << 16) | (val.denominator() & 0x0000FFFF);
     }

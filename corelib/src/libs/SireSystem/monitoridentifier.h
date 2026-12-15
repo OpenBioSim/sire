@@ -99,7 +99,7 @@ namespace SireSystem
         std::shared_ptr<MonitorID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const MonitorIdentifier &monid)
+    SIRE_ALWAYS_INLINE size_t qHash(const MonitorIdentifier &monid)
     {
         return monid.hash();
     }

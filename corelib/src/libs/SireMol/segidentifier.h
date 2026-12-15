@@ -99,7 +99,7 @@ namespace SireMol
         std::shared_ptr<SegID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const SegIdentifier &segid)
+    SIRE_ALWAYS_INLINE size_t qHash(const SegIdentifier &segid)
     {
         return segid.hash();
     }

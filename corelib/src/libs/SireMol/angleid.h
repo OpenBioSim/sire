@@ -154,7 +154,7 @@ namespace SireMol
 
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
-    SIRE_ALWAYS_INLINE uint qHash(const AngleID &angleid)
+    SIRE_ALWAYS_INLINE size_t qHash(const AngleID &angleid)
     {
         return angleid.hash();
     }

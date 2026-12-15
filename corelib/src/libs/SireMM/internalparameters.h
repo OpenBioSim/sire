@@ -122,7 +122,7 @@ namespace SireMM
             CGIdx cgidxs[4];
         };
 
-        SIRE_ALWAYS_INLINE uint qHash(const CGIDQuad &idquad)
+        SIRE_ALWAYS_INLINE size_t qHash(const CGIDQuad &idquad)
         {
             return idquad.hash();
         }

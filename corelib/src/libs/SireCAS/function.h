@@ -379,7 +379,7 @@ namespace SireCAS
         FunctionPvt d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const Function &func)
+    SIRE_ALWAYS_INLINE size_t qHash(const Function &func)
     {
         return func.hash();
     }

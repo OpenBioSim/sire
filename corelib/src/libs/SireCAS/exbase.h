@@ -206,7 +206,7 @@ namespace SireCAS
     };
 
     /** Return a hash of an ExBase object */
-    SIRE_ALWAYS_INLINE uint qHash(const ExBase &ex)
+    SIRE_ALWAYS_INLINE size_t qHash(const ExBase &ex)
     {
         return ex.hash();
     }

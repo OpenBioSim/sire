@@ -141,7 +141,7 @@ namespace SireCAS
     };
 
     /** Return a hash for an ExpressionBase */
-    SIRE_ALWAYS_INLINE uint qHash(const ExpressionBase &ex)
+    SIRE_ALWAYS_INLINE size_t qHash(const ExpressionBase &ex)
     {
         return ex.hash();
     }

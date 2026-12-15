@@ -123,7 +123,7 @@ namespace SireMM
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
     /** Hash a LJ parameter */
-    SIRE_ALWAYS_INLINE uint qHash(const LJParameter &ljparam)
+    SIRE_ALWAYS_INLINE size_t qHash(const LJParameter &ljparam)
     {
         return uint(1000000.0 * ljparam.sqrtEpsilon() + 10000.0 * ljparam.sqrtSigma());
     }
