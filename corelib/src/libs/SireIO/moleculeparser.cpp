@@ -3382,7 +3382,7 @@ bool NullParser::operator!=(const NullParser &other) const
 
 const char *NullParser::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullParser>());
+    return Sire::typeName<NullParser>();
 }
 
 QString NullParser::formatName() const
@@ -3550,7 +3550,7 @@ bool BrokenParser::operator!=(const BrokenParser &other) const
 
 const char *BrokenParser::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BrokenParser>());
+    return Sire::typeName<BrokenParser>();
 }
 
 QString BrokenParser::formatName() const

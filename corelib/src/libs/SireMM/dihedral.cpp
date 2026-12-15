@@ -155,7 +155,7 @@ Dihedral::~Dihedral()
 
 const char *Dihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Dihedral>());
+    return Sire::typeName<Dihedral>();
 }
 
 Dihedral &Dihedral::operator=(const Dihedral &other)

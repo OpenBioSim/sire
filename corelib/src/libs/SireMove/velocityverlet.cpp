@@ -235,5 +235,5 @@ IntegratorWorkspacePtr VelocityVerlet::createWorkspace(const MoleculeGroup &molg
 
 const char *VelocityVerlet::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VelocityVerlet>());
+    return Sire::typeName<VelocityVerlet>();
 }

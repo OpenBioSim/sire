@@ -299,7 +299,7 @@ bool NullVolumeChanger::operator!=(const NullVolumeChanger &other) const
 
 const char *NullVolumeChanger::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullVolumeChanger>());
+    return Sire::typeName<NullVolumeChanger>();
 }
 
 /** The null volume changer doesn't change anything */
@@ -410,7 +410,7 @@ bool ScaleVolumeFromCenter::operator!=(const ScaleVolumeFromCenter &other) const
 
 const char *ScaleVolumeFromCenter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ScaleVolumeFromCenter>());
+    return Sire::typeName<ScaleVolumeFromCenter>();
 }
 
 /** Return the center point from which the molecules are scaled */

@@ -361,7 +361,7 @@ SelectorMImproper::~SelectorMImproper()
 
 const char *SelectorMImproper::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorMImproper>());
+    return Sire::typeName<SelectorMImproper>();
 }
 
 SelectorMImproper &SelectorMImproper::operator=(const SelectorMImproper &other)

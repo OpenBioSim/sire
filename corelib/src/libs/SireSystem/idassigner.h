@@ -170,7 +170,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::IDAssigner)
+SIRE_DECLARE_METATYPE(SireSystem::IDAssigner)
 
 SIRE_EXPOSE_CLASS(SireSystem::IDAssigner)
 

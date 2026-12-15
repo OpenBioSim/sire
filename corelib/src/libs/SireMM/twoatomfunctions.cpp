@@ -831,7 +831,7 @@ PropertyPtr TwoAtomFunctions::_pvt_makeCompatibleWith(const MoleculeInfoData &mo
 
 const char *TwoAtomFunctions::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TwoAtomFunctions>());
+    return Sire::typeName<TwoAtomFunctions>();
 }
 
 template <class T>

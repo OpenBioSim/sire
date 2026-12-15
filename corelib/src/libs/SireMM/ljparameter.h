@@ -187,7 +187,7 @@ namespace SireMM
 } // namespace SireMM
 
 Q_DECLARE_TYPEINFO(SireMM::LJParameter, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(SireMM::LJParameter);
+SIRE_DECLARE_METATYPE(SireMM::LJParameter);
 
 SIRE_EXPOSE_CLASS(SireMM::LJParameter)
 

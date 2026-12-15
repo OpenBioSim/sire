@@ -121,7 +121,7 @@ bool StringProperty::operator!=(const StringProperty &other) const
 
 const char *StringProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<StringProperty>());
+    return Sire::typeName<StringProperty>();
 }
 
 QString StringProperty::toString() const

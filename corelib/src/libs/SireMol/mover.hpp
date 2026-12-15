@@ -191,7 +191,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *Mover<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<Mover<T>>());
+        return Sire::typeName<Mover<T>>();
     }
 
     template <class T>

@@ -254,7 +254,7 @@ Segment SegEditor::commit() const
 
 const char *SegEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Segment>());
+    return Sire::typeName<Segment>();
 }
 
 ////////
@@ -549,7 +549,7 @@ SegStructureEditor::operator Segment() const
 
 const char *SegStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SegStructureEditor>());
+    return Sire::typeName<SegStructureEditor>();
 }
 
 SegStructureEditor *SegStructureEditor::clone() const

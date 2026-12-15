@@ -176,7 +176,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::ImproperID);
+SIRE_DECLARE_METATYPE(SireMol::ImproperID);
 
 SIRE_EXPOSE_CLASS(SireMol::ImproperID)
 

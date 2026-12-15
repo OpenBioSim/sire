@@ -610,32 +610,32 @@ Expression ArcCoth::integ() const
 
 const char *ArcCosh::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcCosh>());
+    return Sire::typeName<ArcCosh>();
 }
 
 const char *ArcSinh::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcSinh>());
+    return Sire::typeName<ArcSinh>();
 }
 
 const char *ArcTanh::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcTanh>());
+    return Sire::typeName<ArcTanh>();
 }
 
 const char *ArcCsch::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcCsch>());
+    return Sire::typeName<ArcCsch>();
 }
 
 const char *ArcSech::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcSech>());
+    return Sire::typeName<ArcSech>();
 }
 
 const char *ArcCoth::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcCoth>());
+    return Sire::typeName<ArcCoth>();
 }
 
 ArcTanh *ArcTanh::clone() const

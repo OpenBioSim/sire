@@ -161,7 +161,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::DihedralID);
+SIRE_DECLARE_METATYPE(SireMol::DihedralID);
 
 SIRE_EXPOSE_CLASS(SireMol::DihedralID)
 

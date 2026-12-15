@@ -129,7 +129,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Sum)
+SIRE_DECLARE_METATYPE(SireCAS::Sum)
 
 SIRE_EXPOSE_CLASS(SireCAS::Sum)
 

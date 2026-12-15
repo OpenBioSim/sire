@@ -652,7 +652,7 @@ bool Gro87::operator!=(const Gro87 &other) const
 /** Return the C++ name for this class */
 const char *Gro87::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Gro87>());
+    return Sire::typeName<Gro87>();
 }
 
 /** Return the C++ name for this class */

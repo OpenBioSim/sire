@@ -4240,7 +4240,7 @@ bool AmberPrm::operator!=(const AmberPrm &other) const
 
 const char *AmberPrm::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberPrm>());
+    return Sire::typeName<AmberPrm>();
 }
 
 const char *AmberPrm::what() const

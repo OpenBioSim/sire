@@ -223,5 +223,5 @@ LJPair LJPair::fromRMinAndEpsilon(double rmin, double epsilon)
 
 const char *LJPair::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJPair>());
+    return Sire::typeName<LJPair>();
 }

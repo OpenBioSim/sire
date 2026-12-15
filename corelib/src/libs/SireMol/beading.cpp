@@ -226,7 +226,7 @@ bool MoleculeBeading::operator!=(const MoleculeBeading &other) const
 
 const char *MoleculeBeading::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MoleculeBeading>());
+    return Sire::typeName<MoleculeBeading>();
 }
 
 /** Return the number of beads */
@@ -357,7 +357,7 @@ bool ResidueBeading::operator!=(const ResidueBeading &other) const
 
 const char *ResidueBeading::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResidueBeading>());
+    return Sire::typeName<ResidueBeading>();
 }
 
 /** Return the bead number - for residue beads, the bead number
@@ -725,7 +725,7 @@ bool UserBeading::operator!=(const UserBeading &other) const
 
 const char *UserBeading::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<UserBeading>());
+    return Sire::typeName<UserBeading>();
 }
 
 /** Return the bead specification for each atom */
@@ -887,7 +887,7 @@ bool NullBeading::operator!=(const NullBeading &other) const
 
 const char *NullBeading::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullBeading>());
+    return Sire::typeName<NullBeading>();
 }
 
 /** Return the number of beads in the passed molecule */

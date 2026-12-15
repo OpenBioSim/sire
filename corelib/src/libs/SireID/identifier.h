@@ -99,7 +99,7 @@ namespace SireID
 
 } // namespace SireID
 
-Q_DECLARE_METATYPE(SireID::Identifier)
+SIRE_DECLARE_METATYPE(SireID::Identifier)
 
 SIRE_END_HEADER
 

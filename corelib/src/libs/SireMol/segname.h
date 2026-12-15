@@ -101,7 +101,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::SegName);
+SIRE_DECLARE_METATYPE(SireMol::SegName);
 
 SIRE_EXPOSE_CLASS(SireMol::SegName)
 

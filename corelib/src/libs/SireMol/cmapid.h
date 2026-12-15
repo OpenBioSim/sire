@@ -131,7 +131,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::CMAPID);
+SIRE_DECLARE_METATYPE(SireMol::CMAPID);
 
 SIRE_EXPOSE_CLASS(SireMol::CMAPID)
 

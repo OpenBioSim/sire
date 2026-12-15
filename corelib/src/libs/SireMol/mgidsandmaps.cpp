@@ -338,7 +338,7 @@ bool MGIDsAndMaps::operator!=(const MGIDsAndMaps &other) const
 
 const char *MGIDsAndMaps::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MGIDsAndMaps>());
+    return Sire::typeName<MGIDsAndMaps>();
 }
 
 /** Return whether or not this is an empty group of groups */

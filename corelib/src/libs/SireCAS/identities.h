@@ -161,7 +161,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Identities)
+SIRE_DECLARE_METATYPE(SireCAS::Identities)
 
 SIRE_EXPOSE_CLASS(SireCAS::Identities)
 

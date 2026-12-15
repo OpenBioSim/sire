@@ -4157,7 +4157,7 @@ AtomSelection &AtomSelection::unite(const QSet<SireMol::AtomIdx> &ids)
 
 const char *AtomSelection::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomSelection>());
+    return Sire::typeName<AtomSelection>();
 }
 
 /** Return whether or not this selection represents the whole molecule */

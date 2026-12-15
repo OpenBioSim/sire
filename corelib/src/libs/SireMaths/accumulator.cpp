@@ -226,7 +226,7 @@ void NullAccumulator::accumulate(double)
 
 const char *NullAccumulator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullAccumulator>());
+    return Sire::typeName<NullAccumulator>();
 }
 
 const NullAccumulator &Accumulator::null()
@@ -374,7 +374,7 @@ Average::operator double() const
 
 const char *Average::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Average>());
+    return Sire::typeName<Average>();
 }
 
 /////////
@@ -545,7 +545,7 @@ double AverageAndStddev::meanOfSquares() const
 
 const char *AverageAndStddev::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AverageAndStddev>());
+    return Sire::typeName<AverageAndStddev>();
 }
 
 /////////
@@ -725,7 +725,7 @@ double ExpAverage::scaleFactor() const
 
 const char *ExpAverage::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ExpAverage>());
+    return Sire::typeName<ExpAverage>();
 }
 
 /////////
@@ -866,7 +866,7 @@ double Median::minimum() const
 
 const char *Median::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Median>());
+    return Sire::typeName<Median>();
 }
 
 /////////
@@ -1123,5 +1123,5 @@ QVector<double> RecordValues::values() const
 
 const char *RecordValues::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RecordValues>());
+    return Sire::typeName<RecordValues>();
 }

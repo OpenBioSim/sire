@@ -113,12 +113,12 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::AtomIdentifier);
 
-Q_DECLARE_METATYPE(SireID::Specify<SireMol::AtomID>);
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireMol::AtomID>);
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireMol::AtomID>);
-Q_DECLARE_METATYPE(SireID::InvertMatch<SireMol::AtomID>);
-Q_DECLARE_METATYPE(SireID::MatchAll<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::Specify<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::InvertMatch<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::MatchAll<SireMol::AtomID>);
 
 #endif

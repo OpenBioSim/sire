@@ -487,8 +487,8 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::NullParser)
-Q_DECLARE_METATYPE(SireIO::BrokenParser)
+SIRE_DECLARE_METATYPE(SireIO::NullParser)
+SIRE_DECLARE_METATYPE(SireIO::BrokenParser)
 
 SIRE_EXPOSE_CLASS(SireIO::MoleculeParser)
 SIRE_EXPOSE_CLASS(SireIO::BrokenParser)

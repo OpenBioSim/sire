@@ -375,9 +375,9 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::TwoAtomPerturbation)
-Q_DECLARE_METATYPE(SireMM::ThreeAtomPerturbation)
-Q_DECLARE_METATYPE(SireMM::FourAtomPerturbation)
+SIRE_DECLARE_METATYPE(SireMM::TwoAtomPerturbation)
+SIRE_DECLARE_METATYPE(SireMM::ThreeAtomPerturbation)
+SIRE_DECLARE_METATYPE(SireMM::FourAtomPerturbation)
 
 SIRE_EXPOSE_CLASS(SireMM::InternalPerturbation)
 SIRE_EXPOSE_CLASS(SireMM::TwoAtomPerturbation)

@@ -138,7 +138,7 @@ NumberProperty::~NumberProperty()
 
 const char *NumberProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NumberProperty>());
+    return Sire::typeName<NumberProperty>();
 }
 
 /** Copy assignment operator */

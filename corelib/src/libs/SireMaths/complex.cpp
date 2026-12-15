@@ -329,7 +329,7 @@ Complex Complex::negative() const
 
 const char *Complex::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Complex>());
+    return Sire::typeName<Complex>();
 }
 
 namespace SireMaths

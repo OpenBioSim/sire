@@ -185,8 +185,8 @@ namespace SireIO
 
 } // end of namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::FlexibilityLibrary)
-Q_DECLARE_METATYPE(SireIO::FlexibilityTemplate)
+SIRE_DECLARE_METATYPE(SireIO::FlexibilityLibrary)
+SIRE_DECLARE_METATYPE(SireIO::FlexibilityTemplate)
 
 SIRE_EXPOSE_CLASS(SireIO::FlexibilityLibrary)
 SIRE_EXPOSE_CLASS(SireIO::FlexibilityTemplate)

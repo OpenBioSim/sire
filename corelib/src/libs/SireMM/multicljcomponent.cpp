@@ -269,7 +269,7 @@ const CLJComponent &MultiCLJComponent::total(QString key) const
 
 const char *MultiCLJComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MultiCLJComponent>());
+    return Sire::typeName<MultiCLJComponent>();
 }
 
 const char *MultiCLJComponent::what() const

@@ -146,7 +146,7 @@ namespace SireUnits
             {
                 static const char *typeName()
                 {
-                    return QMetaType::typeName(qMetaTypeId<T>());
+                    return Sire::typeName<T>();
                 }
             };
         } // namespace detail
@@ -522,42 +522,42 @@ SIRE_ALWAYS_INLINE QDataStream &operator>>(QDataStream &ds, SireUnits::Dimension
     return ds;
 }
 
-Q_DECLARE_METATYPE(SireUnits::Dimension::Dimensionless);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Mass);
-Q_DECLARE_METATYPE(SireUnits::Dimension::MolarMass);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Length);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Time);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Charge);
-Q_DECLARE_METATYPE(SireUnits::Dimension::MolarCharge);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Temperature);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Quantity);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Angle);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Area);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Volume);
-Q_DECLARE_METATYPE(SireUnits::Dimension::MolarVolume);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Velocity);
-Q_DECLARE_METATYPE(SireUnits::Dimension::AngularVelocity);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Acceleration);
-Q_DECLARE_METATYPE(SireUnits::Dimension::AngularAcceleration);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Energy);
-Q_DECLARE_METATYPE(SireUnits::Dimension::MolarEnergy);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Power);
-Q_DECLARE_METATYPE(SireUnits::Dimension::MolarPower);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Density);
-Q_DECLARE_METATYPE(SireUnits::Dimension::MolarDensity);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Force);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Pressure);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Capacitance);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Current);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Potential);
-Q_DECLARE_METATYPE(SireUnits::Dimension::HarmonicBondConstant);
-Q_DECLARE_METATYPE(SireUnits::Dimension::HarmonicAngleConstant);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Dimensionless);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Mass);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::MolarMass);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Length);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Time);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Charge);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::MolarCharge);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Temperature);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Quantity);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Angle);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Area);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Volume);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::MolarVolume);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Velocity);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::AngularVelocity);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Acceleration);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::AngularAcceleration);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Energy);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::MolarEnergy);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Power);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::MolarPower);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Density);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::MolarDensity);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Force);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Pressure);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Capacitance);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Current);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Potential);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::HarmonicBondConstant);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::HarmonicAngleConstant);
 
-Q_DECLARE_METATYPE(SireUnits::Dimension::Constant1);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Constant2);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Constant3);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Constant4);
-Q_DECLARE_METATYPE(SireUnits::Dimension::Constant5);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Constant1);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Constant2);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Constant3);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Constant4);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::Constant5);
 
 SIRE_EXPOSE_CLASS(SireUnits::Dimension::Unit)
 

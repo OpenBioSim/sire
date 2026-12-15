@@ -205,7 +205,7 @@ NullGeometryPerturbation::~NullGeometryPerturbation()
 
 const char *NullGeometryPerturbation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullGeometryPerturbation>());
+    return Sire::typeName<NullGeometryPerturbation>();
 }
 
 NullGeometryPerturbation &NullGeometryPerturbation::operator=(const NullGeometryPerturbation &other)
@@ -326,7 +326,7 @@ GeometryPerturbations::~GeometryPerturbations()
 
 const char *GeometryPerturbations::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GeometryPerturbations>());
+    return Sire::typeName<GeometryPerturbations>();
 }
 
 /** Copy assignment operator */

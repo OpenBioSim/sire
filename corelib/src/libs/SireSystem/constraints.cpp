@@ -474,5 +474,5 @@ void Constraints::committed(const System &system)
 
 const char *Constraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Constraints>());
+    return Sire::typeName<Constraints>();
 }

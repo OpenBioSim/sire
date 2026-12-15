@@ -202,8 +202,8 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::NullPatching)
-Q_DECLARE_METATYPE(SireVol::BoxPatching)
+SIRE_DECLARE_METATYPE(SireVol::NullPatching)
+SIRE_DECLARE_METATYPE(SireVol::BoxPatching)
 
 SIRE_EXPOSE_CLASS(SireVol::Patching)
 SIRE_EXPOSE_CLASS(SireVol::NullPatching)

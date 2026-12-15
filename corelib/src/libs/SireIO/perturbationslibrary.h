@@ -286,8 +286,8 @@ namespace SireIO
 
 } // end of namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::PerturbationsLibrary)
-Q_DECLARE_METATYPE(SireIO::PerturbationsTemplate)
+SIRE_DECLARE_METATYPE(SireIO::PerturbationsLibrary)
+SIRE_DECLARE_METATYPE(SireIO::PerturbationsTemplate)
 
 SIRE_EXPOSE_CLASS(SireIO::PerturbationsLibrary)
 SIRE_EXPOSE_CLASS(SireIO::PerturbationsTemplate)

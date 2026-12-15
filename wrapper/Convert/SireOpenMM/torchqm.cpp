@@ -335,7 +335,7 @@ bool TorchQMForce::getUseSwitch() const
 
 const char *TorchQMForce::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TorchQMForce>());
+    return Sire::typeName<TorchQMForce>();
 }
 
 const char *TorchQMForce::what() const
@@ -1350,7 +1350,7 @@ void TorchQMEngine::setUseSwitch(bool use_switch)
 
 const char *TorchQMEngine::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TorchQMEngine>());
+    return Sire::typeName<TorchQMEngine>();
 }
 
 const char *TorchQMEngine::what() const

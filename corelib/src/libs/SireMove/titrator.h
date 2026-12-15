@@ -186,7 +186,7 @@ namespace SireMove
 
 } // end of namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::Titrator)
+SIRE_DECLARE_METATYPE(SireMove::Titrator)
 
 SIRE_EXPOSE_CLASS(SireMove::Titrator)
 

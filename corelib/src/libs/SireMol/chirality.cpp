@@ -164,7 +164,7 @@ bool Chirality::operator!=(const Chirality &other) const
 
 const char *Chirality::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Chirality>());
+    return Sire::typeName<Chirality>();
 }
 
 QString Chirality::toString() const

@@ -34,8 +34,8 @@ using namespace SireFF;
 using namespace SireBase;
 using namespace SireStream;
 
-Q_DECLARE_METATYPE(AtomicFFParameters<double>);
-Q_DECLARE_METATYPE(AtomicFFParametersArray<double>);
+SIRE_DECLARE_METATYPE(AtomicFFParameters<double>);
+SIRE_DECLARE_METATYPE(AtomicFFParametersArray<double>);
 
 namespace SireFF
 {
@@ -242,7 +242,7 @@ NullFFParameters::~NullFFParameters()
 
 const char *NullFFParameters::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullFFParameters>());
+    return Sire::typeName<NullFFParameters>();
 }
 
 /** Copy assignment operator */
@@ -317,7 +317,7 @@ NullFFParametersArray::~NullFFParametersArray()
 
 const char *NullFFParametersArray::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullFFParametersArray>());
+    return Sire::typeName<NullFFParametersArray>();
 }
 
 /** Copy assignment operator */

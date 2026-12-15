@@ -262,8 +262,8 @@ namespace SireMove
 
 } // end of namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::DofID)
-Q_DECLARE_METATYPE(SireMove::Flexibility)
+SIRE_DECLARE_METATYPE(SireMove::DofID)
+SIRE_DECLARE_METATYPE(SireMove::Flexibility)
 
 SIRE_EXPOSE_CLASS(SireMove::DofID)
 SIRE_EXPOSE_CLASS(SireMove::Flexibility)

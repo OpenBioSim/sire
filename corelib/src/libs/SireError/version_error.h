@@ -70,7 +70,7 @@ namespace SireError
 
 } // namespace SireError
 
-Q_DECLARE_METATYPE(SireError::version_error)
+SIRE_DECLARE_METATYPE(SireError::version_error)
 
 SIRE_END_HEADER
 

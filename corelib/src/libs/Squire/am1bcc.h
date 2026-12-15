@@ -96,7 +96,7 @@ namespace Squire
 
 } // namespace Squire
 
-Q_DECLARE_METATYPE(Squire::AM1BCC)
+SIRE_DECLARE_METATYPE(Squire::AM1BCC)
 
 SIRE_EXPOSE_CLASS(Squire::AM1BCC)
 

@@ -235,7 +235,7 @@ void ZMatrixLine::setDihedralDelta(const Angle &delta)
 
 const char *ZMatrixLine::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ZMatrixLine>());
+    return Sire::typeName<ZMatrixLine>();
 }
 
 //////////
@@ -368,7 +368,7 @@ void ZMatrixCoordsLine::setDihedral(const Angle &size)
 
 const char *ZMatrixCoordsLine::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ZMatrixCoordsLine>());
+    return Sire::typeName<ZMatrixCoordsLine>();
 }
 
 //////////
@@ -1509,7 +1509,7 @@ PropertyPtr ZMatrix::_pvt_makeCompatibleWith(const MoleculeInfoData &molinfo, co
 
 const char *ZMatrix::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ZMatrix>());
+    return Sire::typeName<ZMatrix>();
 }
 
 /** Merge this property with another property */
@@ -2880,7 +2880,7 @@ ZMatrixCoords ZMatrixCoords::matchToSelection(const AtomSelection &selection) co
 
 const char *ZMatrixCoords::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ZMatrixCoords>());
+    return Sire::typeName<ZMatrixCoords>();
 }
 
 /** Merge this property with another property */

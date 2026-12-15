@@ -1208,7 +1208,7 @@ bool SDF::operator!=(const SDF &other) const
 /** Return the C++ name for this class */
 const char *SDF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SDF>());
+    return Sire::typeName<SDF>();
 }
 
 /** Return the C++ name for this class */

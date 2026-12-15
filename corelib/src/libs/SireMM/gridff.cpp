@@ -308,7 +308,7 @@ GridFF::~GridFF()
 
 const char *GridFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GridFF>());
+    return Sire::typeName<GridFF>();
 }
 
 const char *GridFF::what() const

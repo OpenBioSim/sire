@@ -319,8 +319,8 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::NullIntegratorWorkspace)
-Q_DECLARE_METATYPE(SireMove::AtomicVelocityWorkspace)
+SIRE_DECLARE_METATYPE(SireMove::NullIntegratorWorkspace)
+SIRE_DECLARE_METATYPE(SireMove::AtomicVelocityWorkspace)
 
 SIRE_END_HEADER
 

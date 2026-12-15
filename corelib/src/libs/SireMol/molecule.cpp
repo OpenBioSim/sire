@@ -449,7 +449,7 @@ QStringList Molecule::metadataKeys(const PropertyName &key) const
 
 const char *Molecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Molecule>());
+    return Sire::typeName<Molecule>();
 }
 
 namespace SireMol

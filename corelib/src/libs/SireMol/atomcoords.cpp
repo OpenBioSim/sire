@@ -1024,7 +1024,7 @@ QList<Vector> AtomProperty<Vector>::toList(const AtomSelection &selected_atoms) 
 
 const char *AtomCoords::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomCoords>());
+    return Sire::typeName<AtomCoords>();
 }
 
 AtomProperty<Vector> *AtomCoords::clone() const

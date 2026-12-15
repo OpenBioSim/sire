@@ -369,7 +369,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::MultiCLJComponent)
+SIRE_DECLARE_METATYPE(SireMM::MultiCLJComponent)
 
 SIRE_EXPOSE_CLASS(SireMM::MultiCLJComponent)
 

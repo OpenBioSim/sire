@@ -122,7 +122,7 @@ namespace SireMove
 
 } // end of namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::RepExMove2)
+SIRE_DECLARE_METATYPE(SireMove::RepExMove2)
 
 SIRE_EXPOSE_CLASS(SireMove::RepExMove2)
 

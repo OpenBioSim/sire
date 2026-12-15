@@ -315,7 +315,7 @@ float SimPacket::chunk()
 
 const char *SimPacket::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SimPacket>());
+    return Sire::typeName<SimPacket>();
 }
 
 SimPacket *SimPacket::clone() const

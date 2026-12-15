@@ -324,7 +324,7 @@ const Property &PartialMolecule::metadata(const PropertyName &key, const Propert
 
 const char *PartialMolecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PartialMolecule>());
+    return Sire::typeName<PartialMolecule>();
 }
 
 MolViewPtr PartialMolecule::toSelector() const

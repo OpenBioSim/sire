@@ -130,7 +130,7 @@ bool CMAPFunction::operator!=(const CMAPFunction &other) const
 
 const char *CMAPFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CMAPFunction>());
+    return Sire::typeName<CMAPFunction>();
 }
 
 const char *CMAPFunction::what() const
@@ -339,7 +339,7 @@ CMAPFunctions *CMAPFunctions::clone() const
 
 const char *CMAPFunctions::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CMAPFunctions>());
+    return Sire::typeName<CMAPFunctions>();
 }
 
 const char *CMAPFunctions::what() const

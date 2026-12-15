@@ -5613,5 +5613,5 @@ void ForceFields::deleteFrame(int frame, const SireBase::PropertyMap &map)
 
 const char *ForceFields::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ForceFields>());
+    return Sire::typeName<ForceFields>();
 }

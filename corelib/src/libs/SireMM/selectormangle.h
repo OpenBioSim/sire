@@ -360,7 +360,7 @@ namespace SireMM
 
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
-Q_DECLARE_METATYPE(SireMM::SelectorMAngle)
+SIRE_DECLARE_METATYPE(SireMM::SelectorMAngle)
 
 SIRE_EXPOSE_CLASS(SireMM::SelectorMAngle)
 

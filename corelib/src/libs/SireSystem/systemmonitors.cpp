@@ -525,5 +525,5 @@ void SystemMonitors::monitor(System &system)
 
 const char *SystemMonitors::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SystemMonitors>());
+    return Sire::typeName<SystemMonitors>();
 }

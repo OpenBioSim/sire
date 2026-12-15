@@ -129,5 +129,5 @@ Plane::~Plane()
 
 const char *Plane::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Plane>());
+    return Sire::typeName<Plane>();
 }

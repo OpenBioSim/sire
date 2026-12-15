@@ -48,8 +48,8 @@ namespace SireMol
 
 SIRE_EXPOSE_ALIAS((SireMaths::Vector3D<SireUnits::Dimension::PhysUnit<1, 1, -2, 0, 0, 0, 0>>), SireMol::Force3D)
 
-Q_DECLARE_METATYPE(SireMol::AtomForces);
-Q_DECLARE_METATYPE(SireMol::Force3D);
+SIRE_DECLARE_METATYPE(SireMol::AtomForces);
+SIRE_DECLARE_METATYPE(SireMol::Force3D);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireMaths::Vector3D<SireUnits::Dimension::Force>, SireMol::AtomForces)
 

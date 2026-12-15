@@ -283,7 +283,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::FourAtomFunctions);
+SIRE_DECLARE_METATYPE(SireMM::FourAtomFunctions);
 
 SIRE_EXPOSE_CLASS(SireMM::FourAtomFunction)
 SIRE_EXPOSE_CLASS(SireMM::FourAtomFunctions)

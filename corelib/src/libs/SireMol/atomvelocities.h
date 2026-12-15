@@ -48,8 +48,8 @@ namespace SireMol
 
 SIRE_EXPOSE_ALIAS((SireMaths::Vector3D<SireUnits::Dimension::PhysUnit<0, 1, -1, 0, 0, 0, 0>>), SireMol::Velocity3D)
 
-Q_DECLARE_METATYPE(SireMol::AtomVelocities);
-Q_DECLARE_METATYPE(SireMol::Velocity3D);
+SIRE_DECLARE_METATYPE(SireMol::AtomVelocities);
+SIRE_DECLARE_METATYPE(SireMol::Velocity3D);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireMaths::Vector3D<SireUnits::Dimension::Velocity>, SireMol::AtomVelocities)
 

@@ -155,7 +155,7 @@ bool Supplementary::operator!=(const Supplementary &other) const
 /** Return the C++ name for this class */
 const char *Supplementary::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Supplementary>());
+    return Sire::typeName<Supplementary>();
 }
 
 /** Return the C++ name for this class */

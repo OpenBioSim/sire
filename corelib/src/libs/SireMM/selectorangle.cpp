@@ -537,7 +537,7 @@ SelectorAngle::~SelectorAngle()
 
 const char *SelectorAngle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorAngle>());
+    return Sire::typeName<SelectorAngle>();
 }
 
 SelectorAngle &SelectorAngle::operator=(const SelectorAngle &other)

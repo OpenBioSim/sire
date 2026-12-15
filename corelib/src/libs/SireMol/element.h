@@ -165,7 +165,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Element);
+SIRE_DECLARE_METATYPE(SireMol::Element);
 Q_DECLARE_TYPEINFO(SireMol::Element, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMol::Element)

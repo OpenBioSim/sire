@@ -244,8 +244,8 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::NullGrid)
-Q_DECLARE_METATYPE(SireVol::RegularGrid)
+SIRE_DECLARE_METATYPE(SireVol::NullGrid)
+SIRE_DECLARE_METATYPE(SireVol::RegularGrid)
 
 SIRE_EXPOSE_CLASS(SireVol::Grid)
 SIRE_EXPOSE_CLASS(SireVol::NullGrid)

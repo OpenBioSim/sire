@@ -135,7 +135,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Plane)
+SIRE_DECLARE_METATYPE(SireMaths::Plane)
 Q_DECLARE_TYPEINFO(SireMaths::Plane, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Plane)

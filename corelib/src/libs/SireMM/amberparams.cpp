@@ -271,7 +271,7 @@ bool AmberBond::operator>=(const AmberBond &other) const
 
 const char *AmberBond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberBond>());
+    return Sire::typeName<AmberBond>();
 }
 
 const char *AmberBond::what() const { return AmberBond::typeName(); }
@@ -487,7 +487,7 @@ bool AmberAngle::operator>=(const AmberAngle &other) const
 
 const char *AmberAngle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberAngle>());
+    return Sire::typeName<AmberAngle>();
 }
 
 const char *AmberAngle::what() const { return AmberAngle::typeName(); }
@@ -593,7 +593,7 @@ bool AmberDihPart::operator>=(const AmberDihPart &other) const
 
 const char *AmberDihPart::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberDihPart>());
+    return Sire::typeName<AmberDihPart>();
 }
 
 const char *AmberDihPart::what() const { return AmberDihPart::typeName(); }
@@ -951,7 +951,7 @@ bool AmberDihedral::operator!=(const AmberDihedral &other) const
 
 const char *AmberDihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberDihedral>());
+    return Sire::typeName<AmberDihedral>();
 }
 
 const char *AmberDihedral::what() const { return AmberDihedral::typeName(); }
@@ -1113,7 +1113,7 @@ bool AmberNB14::operator>=(const AmberNB14 &other) const
 
 const char *AmberNB14::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberNB14>());
+    return Sire::typeName<AmberNB14>();
 }
 
 const char *AmberNB14::what() const { return AmberNB14::typeName(); }
@@ -1230,7 +1230,7 @@ bool AmberNBDihPart::operator>=(const AmberNBDihPart &other) const
 
 const char *AmberNBDihPart::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberNBDihPart>());
+    return Sire::typeName<AmberNBDihPart>();
 }
 
 const char *AmberNBDihPart::what() const { return AmberNBDihPart::typeName(); }
@@ -1722,7 +1722,7 @@ bool AmberParams::isCompatibleWith(
 
 const char *AmberParams::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberParams>());
+    return Sire::typeName<AmberParams>();
 }
 
 /** Return the charges on the atoms */

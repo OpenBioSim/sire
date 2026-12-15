@@ -136,7 +136,7 @@ int S_GTO::nOrbitals() const
 
 const char *S_GTO::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<S_GTO>());
+    return Sire::typeName<S_GTO>();
 }
 
 //////////
@@ -237,7 +237,7 @@ int SS_GTO::nOrbitals1() const
 
 const char *SS_GTO::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SS_GTO>());
+    return Sire::typeName<SS_GTO>();
 }
 
 ////////////

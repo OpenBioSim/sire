@@ -140,5 +140,5 @@ MolStructureEditor AtomCutting::operator()(MolStructureEditor &moleditor) const
 
 const char *AtomCutting::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomCutting>());
+    return Sire::typeName<AtomCutting>();
 }

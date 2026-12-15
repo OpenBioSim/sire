@@ -224,8 +224,8 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::NullInserter)
-Q_DECLARE_METATYPE(SireMove::UniformInserter)
+SIRE_DECLARE_METATYPE(SireMove::NullInserter)
+SIRE_DECLARE_METATYPE(SireMove::UniformInserter)
 
 SIRE_EXPOSE_CLASS(SireMove::MolInserter)
 SIRE_EXPOSE_CLASS(SireMove::NullInserter)

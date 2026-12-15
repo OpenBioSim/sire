@@ -466,8 +466,70 @@ SIRE_ALWAYS_INLINE quint64 toUInt64(const void *ptr)
 // created dynamically)
 #include <QMetaType>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+
+#include <QByteArray>
+#include <QMetaObject>
+
 namespace Sire
 {
+    namespace detail
+    {
+        /** Qt6 reports the compiler's spelling of a type, so return the
+            name that Qt5 registered for the declared name 'name' */
+        inline QByteArray qt5TypeName(const char *name)
+        {
+            QByteArray n = QMetaObject::normalizedType(name);
+
+            while (n.contains(">>"))
+                n.replace(">>", "> >");
+
+            return n;
+        }
+    } // namespace detail
+} // namespace Sire
+
+template <class T>
+struct SireMetaTypeName
+{
+    static const char *name()
+    {
+        return QMetaType::fromType<T>().name();
+    }
+};
+
+#define SIRE_DECLARE_METATYPE(TYPE)                                                                                    \
+    Q_DECLARE_METATYPE(TYPE)                                                                                           \
+    template <>                                                                                                        \
+    struct SireMetaTypeName<TYPE>                                                                                      \
+    {                                                                                                                  \
+        static const char *name()                                                                                      \
+        {                                                                                                              \
+            static const QByteArray n = Sire::detail::qt5TypeName(#TYPE);                                             \
+            return n.constData();                                                                                      \
+        }                                                                                                              \
+    };
+
+#else
+
+#define SIRE_DECLARE_METATYPE(TYPE) Q_DECLARE_METATYPE(TYPE)
+
+#endif
+
+namespace Sire
+{
+    /** Return the registered name of type 'T', which is used to
+        identify it in streams */
+    template <class T>
+    inline const char *typeName()
+    {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        return SireMetaTypeName<T>::name();
+#else
+        return QMetaType::typeName(qMetaTypeId<T>());
+#endif
+    }
+
     typedef quint32 MagicID;
 
     SIRESTREAM_EXPORT MagicID getMagic(const char *type_name);
@@ -547,8 +609,7 @@ namespace Sire
     public:
         /** Use this constructor to register a concrete class */
         RegisterMetaType()
-            : RegisterMetaTypeBase(getMagic(QMetaType::typeName(qMetaTypeId<T>())),
-                                   QMetaType::typeName(qMetaTypeId<T>()),
+            : RegisterMetaTypeBase(getMagic(Sire::typeName<T>()), Sire::typeName<T>(),
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());
@@ -560,8 +621,7 @@ namespace Sire
 
         /** Use this constructor to register a concrete class with no root */
         RegisterMetaType(NoRootEnum)
-            : RegisterMetaTypeBase(getMagic(QMetaType::typeName(qMetaTypeId<T>())),
-                                   QMetaType::typeName(qMetaTypeId<T>()),
+            : RegisterMetaTypeBase(getMagic(Sire::typeName<T>()), Sire::typeName<T>(),
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());
@@ -587,8 +647,7 @@ namespace Sire
 
         /** Use this constructor to register a class that cannot be streamed */
         RegisterMetaType(NoStreamEnum)
-            : RegisterMetaTypeBase(getMagic(QMetaType::typeName(qMetaTypeId<T>())),
-                                   QMetaType::typeName(qMetaTypeId<T>()),
+            : RegisterMetaTypeBase(getMagic(Sire::typeName<T>()), Sire::typeName<T>(),
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());
@@ -598,8 +657,7 @@ namespace Sire
         /** Use this constructor to register a class that cannot be streamed
             and that has no registered root */
         RegisterMetaType(NoStreamEnum, NoRootEnum)
-            : RegisterMetaTypeBase(getMagic(QMetaType::typeName(qMetaTypeId<T>())),
-                                   QMetaType::typeName(qMetaTypeId<T>()),
+            : RegisterMetaTypeBase(getMagic(Sire::typeName<T>()), Sire::typeName<T>(),
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());

@@ -1107,7 +1107,7 @@ void ViewsOfMol::assertNoOverlap() const
 
 const char *ViewsOfMol::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ViewsOfMol>());
+    return Sire::typeName<ViewsOfMol>();
 }
 
 namespace SireMol

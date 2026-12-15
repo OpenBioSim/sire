@@ -155,7 +155,7 @@ bool DistanceComponent::operator!=(const DistanceComponent &other) const
 
 const char *DistanceComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DistanceComponent>());
+    return Sire::typeName<DistanceComponent>();
 }
 
 QString DistanceComponent::toString() const
@@ -381,7 +381,7 @@ bool DoubleDistanceComponent::operator!=(const DoubleDistanceComponent &other) c
 
 const char *DoubleDistanceComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DoubleDistanceComponent>());
+    return Sire::typeName<DoubleDistanceComponent>();
 }
 
 QString DoubleDistanceComponent::toString() const
@@ -665,7 +665,7 @@ bool TripleDistanceComponent::operator!=(const TripleDistanceComponent &other) c
 
 const char *TripleDistanceComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TripleDistanceComponent>());
+    return Sire::typeName<TripleDistanceComponent>();
 }
 
 QString TripleDistanceComponent::toString() const

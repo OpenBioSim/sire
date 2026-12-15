@@ -251,8 +251,8 @@ namespace SireID
 
 } // end of namespace SireID
 
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireMol::MolID>)
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireMol::MolID>)
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireMol::MolID>)
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireMol::MolID>)
 
 #include "molidentifier.h"
 

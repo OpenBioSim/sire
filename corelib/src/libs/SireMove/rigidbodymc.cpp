@@ -1794,5 +1794,5 @@ void RigidBodyMC::move(System &system, int nmoves, bool record_stats)
 
 const char *RigidBodyMC::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RigidBodyMC>());
+    return Sire::typeName<RigidBodyMC>();
 }

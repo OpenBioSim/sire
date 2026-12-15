@@ -89,7 +89,7 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::TimeProperty)
+SIRE_DECLARE_METATYPE(SireBase::TimeProperty)
 
 SIRE_EXPOSE_CLASS(SireBase::TimeProperty)
 

@@ -133,7 +133,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::FunctionSignature)
+SIRE_DECLARE_METATYPE(SireCAS::FunctionSignature)
 
 SIRE_END_HEADER
 

@@ -148,8 +148,8 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::Bond)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMM::Bond>);
+SIRE_DECLARE_METATYPE(SireMM::Bond)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMM::Bond>);
 
 SIRE_EXPOSE_CLASS(SireMM::Bond)
 SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMM::Bond>, SireMol::Mover_Bond_)

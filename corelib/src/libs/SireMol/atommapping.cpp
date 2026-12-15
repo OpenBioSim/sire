@@ -288,7 +288,7 @@ const char *AtomMapping::what() const
 
 const char *AtomMapping::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomMapping>());
+    return Sire::typeName<AtomMapping>();
 }
 
 int AtomMapping::size() const

@@ -435,7 +435,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *Selector<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<Selector<T>>());
+        return Sire::typeName<Selector<T>>();
     }
 
     template <class T>
@@ -1931,11 +1931,11 @@ SIRE_OUTOFLINE_TEMPLATE SIREMOL_EXPORT QDataStream &operator<<(QDataStream &ds, 
 
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
-Q_DECLARE_METATYPE(SireMol::Selector<SireMol::Atom>);
-Q_DECLARE_METATYPE(SireMol::Selector<SireMol::CutGroup>);
-Q_DECLARE_METATYPE(SireMol::Selector<SireMol::Chain>);
-Q_DECLARE_METATYPE(SireMol::Selector<SireMol::Residue>);
-Q_DECLARE_METATYPE(SireMol::Selector<SireMol::Segment>);
+SIRE_DECLARE_METATYPE(SireMol::Selector<SireMol::Atom>);
+SIRE_DECLARE_METATYPE(SireMol::Selector<SireMol::CutGroup>);
+SIRE_DECLARE_METATYPE(SireMol::Selector<SireMol::Chain>);
+SIRE_DECLARE_METATYPE(SireMol::Selector<SireMol::Residue>);
+SIRE_DECLARE_METATYPE(SireMol::Selector<SireMol::Segment>);
 
 SIRE_END_HEADER
 

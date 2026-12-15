@@ -209,7 +209,7 @@ bool AngleComponent::operator!=(const AngleComponent &other) const
 
 const char *AngleComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AngleComponent>());
+    return Sire::typeName<AngleComponent>();
 }
 
 QString AngleComponent::toString() const

@@ -118,7 +118,7 @@ FlexibilityTemplate::~FlexibilityTemplate()
 
 const char *FlexibilityTemplate::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FlexibilityTemplate>());
+    return Sire::typeName<FlexibilityTemplate>();
 }
 
 /** Copy assignment operator */
@@ -349,7 +349,7 @@ bool FlexibilityLibrary::operator!=(const FlexibilityLibrary &other) const
 
 const char *FlexibilityLibrary::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FlexibilityLibrary>());
+    return Sire::typeName<FlexibilityLibrary>();
 }
 
 /** Add the templates in 'other' into this library */

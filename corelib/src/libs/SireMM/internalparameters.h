@@ -952,8 +952,8 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::InternalParameters);
-Q_DECLARE_METATYPE(SireMM::InternalParameters3D);
+SIRE_DECLARE_METATYPE(SireMM::InternalParameters);
+SIRE_DECLARE_METATYPE(SireMM::InternalParameters3D);
 
 SIRE_EXPOSE_CLASS(SireMM::GroupInternalParameters)
 SIRE_EXPOSE_CLASS(SireMM::InternalParameters)

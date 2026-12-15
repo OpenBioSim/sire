@@ -614,7 +614,7 @@ bool CLJWorkspace::operator!=(const CLJWorkspace &other) const
 
 const char *CLJWorkspace::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJWorkspace>());
+    return Sire::typeName<CLJWorkspace>();
 }
 
 const char *CLJWorkspace::what() const

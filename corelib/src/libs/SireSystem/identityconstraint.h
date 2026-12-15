@@ -190,7 +190,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::IdentityConstraint)
+SIRE_DECLARE_METATYPE(SireSystem::IdentityConstraint)
 
 SIRE_EXPOSE_CLASS(SireSystem::IdentityConstraint)
 

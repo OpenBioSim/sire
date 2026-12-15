@@ -333,7 +333,7 @@ void InterGroupFF::_pvt_updateName()
 
 const char *InterGroupFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InterGroupFF>());
+    return Sire::typeName<InterGroupFF>();
 }
 
 const char *InterGroupFF::what() const

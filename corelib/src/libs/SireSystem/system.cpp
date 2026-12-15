@@ -4224,5 +4224,5 @@ void System::makeWhole(const Vector &center)
 
 const char *System::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<System>());
+    return Sire::typeName<System>();
 }

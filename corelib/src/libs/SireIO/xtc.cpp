@@ -235,7 +235,7 @@ bool XTC::operator!=(const XTC &other) const
 
 const char *XTC::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<XTC>());
+    return Sire::typeName<XTC>();
 }
 
 const char *XTC::what() const

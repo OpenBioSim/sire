@@ -152,7 +152,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AmberParameters)
+SIRE_DECLARE_METATYPE(SireMol::AmberParameters)
 
 SIRE_EXPOSE_CLASS(SireMol::AmberParameters)
 

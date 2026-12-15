@@ -631,5 +631,5 @@ QList<tuple<double, CoordGroup>> CombinedSpace::getCopiesWithin(const CoordGroup
 
 const char *CombinedSpace::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CombinedSpace>());
+    return Sire::typeName<CombinedSpace>();
 }

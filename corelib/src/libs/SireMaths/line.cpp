@@ -83,5 +83,5 @@ QString Line::toString() const
 
 const char *Line::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Line>());
+    return Sire::typeName<Line>();
 }

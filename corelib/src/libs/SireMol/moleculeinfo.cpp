@@ -122,7 +122,7 @@ MoleculeInfo::~MoleculeInfo()
 
 const char *MoleculeInfo::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MoleculeInfo>());
+    return Sire::typeName<MoleculeInfo>();
 }
 
 const char *MoleculeInfo::what() const

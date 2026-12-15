@@ -124,7 +124,7 @@ const char *FileTrajectory::what() const
 
 const char *FileTrajectory::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FileTrajectory>());
+    return Sire::typeName<FileTrajectory>();
 }
 
 FileTrajectory *FileTrajectory::clone() const

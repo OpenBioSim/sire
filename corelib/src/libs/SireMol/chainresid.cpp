@@ -108,7 +108,7 @@ QList<ResIdx> ChainResID::map(const MolInfo &molinfo) const
 
 const char *ChainResID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChainResID>());
+    return Sire::typeName<ChainResID>();
 }
 
 ChainResID *ChainResID::clone() const

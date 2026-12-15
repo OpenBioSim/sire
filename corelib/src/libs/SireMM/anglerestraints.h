@@ -172,8 +172,8 @@ namespace SireMM
     };
 }
 
-Q_DECLARE_METATYPE(SireMM::AngleRestraint)
-Q_DECLARE_METATYPE(SireMM::AngleRestraints)
+SIRE_DECLARE_METATYPE(SireMM::AngleRestraint)
+SIRE_DECLARE_METATYPE(SireMM::AngleRestraints)
 
 SIRE_EXPOSE_CLASS(SireMM::AngleRestraint)
 SIRE_EXPOSE_CLASS(SireMM::AngleRestraints)

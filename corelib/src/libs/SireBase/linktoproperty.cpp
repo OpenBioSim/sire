@@ -120,7 +120,7 @@ bool LinkToProperty::operator!=(const LinkToProperty &other) const
 
 const char *LinkToProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LinkToProperty>());
+    return Sire::typeName<LinkToProperty>();
 }
 
 /** Return a string representation of this link */

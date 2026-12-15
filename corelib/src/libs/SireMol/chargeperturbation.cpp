@@ -102,7 +102,7 @@ ChargePerturbation::~ChargePerturbation()
 
 const char *ChargePerturbation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChargePerturbation>());
+    return Sire::typeName<ChargePerturbation>();
 }
 
 QString ChargePerturbation::toString() const

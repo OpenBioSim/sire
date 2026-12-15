@@ -810,7 +810,7 @@ QList<MovePtr> SameMoves::moves() const
 
 const char *SameMoves::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SameMoves>());
+    return Sire::typeName<SameMoves>();
 }
 
 SameMoves *SameMoves::clone() const

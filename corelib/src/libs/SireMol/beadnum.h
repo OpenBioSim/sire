@@ -98,7 +98,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::BeadNum);
+SIRE_DECLARE_METATYPE(SireMol::BeadNum);
 
 SIRE_EXPOSE_CLASS(SireMol::BeadNum)
 

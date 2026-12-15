@@ -503,7 +503,7 @@ namespace SireMol
 
 } // end of namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Atom);
+SIRE_DECLARE_METATYPE(SireMol::Atom);
 
 // Q_DECLARE_METATYPE(SireMol::Mover< SireMol::Selector<SireMol::Atom> >);
 
@@ -513,7 +513,7 @@ SIRE_EXPOSE_ALIAS(SireMol::Selector<SireMol::Atom>, SireMol::Selector_Atom_)
 
 #include "mover.hpp"
 
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Atom>);
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Atom>);
 
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 

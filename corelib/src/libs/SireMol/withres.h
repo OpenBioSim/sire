@@ -98,7 +98,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::ChainsWithRes)
+SIRE_DECLARE_METATYPE(SireMol::ChainsWithRes)
 
 SIRE_EXPOSE_CLASS(SireMol::ChainsWithRes)
 

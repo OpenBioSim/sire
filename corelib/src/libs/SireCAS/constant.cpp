@@ -155,7 +155,7 @@ QList<Factor> Constant::expand(const Symbol &symbol) const
 
 const char *Constant::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Constant>());
+    return Sire::typeName<Constant>();
 }
 
 Constant *Constant::clone() const

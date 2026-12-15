@@ -108,7 +108,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::MMDetail)
+SIRE_DECLARE_METATYPE(SireMM::MMDetail)
 
 SIRE_EXPOSE_CLASS(SireMM::MMDetail)
 

@@ -221,5 +221,5 @@ QList<MolNum> MolWithResID::map(const MolGroupsBase &molgroups) const
 
 const char *MolWithResID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolWithResID>());
+    return Sire::typeName<MolWithResID>();
 }

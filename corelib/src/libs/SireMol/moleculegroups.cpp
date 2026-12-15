@@ -3447,7 +3447,7 @@ QHash<MGNum, const MoleculeGroup *> MoleculeGroups::getGroups() const
 
 const char *MoleculeGroups::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MoleculeGroups>());
+    return Sire::typeName<MoleculeGroups>();
 }
 
 MoleculeGroups *MoleculeGroups::clone() const

@@ -118,13 +118,13 @@ template class SireID::MatchAll<SireMol::SegID>;
 template class SireID::InvertMatch<SireMol::SegID>;
 #endif
 
-Q_DECLARE_METATYPE(SireID::Specify<SireMol::SegID>);
-Q_DECLARE_METATYPE(SireMol::AtomsIn<SireMol::SegID>);
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireMol::SegID>);
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireMol::SegID>);
-Q_DECLARE_METATYPE(SireID::MatchAll<SireMol::SegID>);
-Q_DECLARE_METATYPE(SireID::InvertMatch<SireMol::SegID>);
+SIRE_DECLARE_METATYPE(SireID::Specify<SireMol::SegID>);
+SIRE_DECLARE_METATYPE(SireMol::AtomsIn<SireMol::SegID>);
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireMol::SegID>);
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireMol::SegID>);
+SIRE_DECLARE_METATYPE(SireID::MatchAll<SireMol::SegID>);
+SIRE_DECLARE_METATYPE(SireID::InvertMatch<SireMol::SegID>);
 
-Q_DECLARE_METATYPE(SireMol::SegIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::SegIdentifier);
 
 #endif

@@ -400,7 +400,7 @@ const AtomID &AngleID::atom2() const
 
 const char *AngleID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AngleID>());
+    return Sire::typeName<AngleID>();
 }
 
 AngleID *AngleID::clone() const

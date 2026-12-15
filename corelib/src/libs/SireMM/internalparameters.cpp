@@ -2875,7 +2875,7 @@ QVector<GroupInternalParameters> InternalParameters::groupParameters(quint32 cgi
 
 const char *InternalParameters::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InternalParameters>());
+    return Sire::typeName<InternalParameters>();
 }
 
 //////////
@@ -3104,5 +3104,5 @@ InternalParameters3D InternalParameters3D::applyMask(const QSet<quint32> &cgidxs
 
 const char *InternalParameters3D::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InternalParameters3D>());
+    return Sire::typeName<InternalParameters3D>();
 }

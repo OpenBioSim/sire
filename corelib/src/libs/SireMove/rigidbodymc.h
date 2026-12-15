@@ -214,7 +214,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::RigidBodyMC);
+SIRE_DECLARE_METATYPE(SireMove::RigidBodyMC);
 
 SIRE_EXPOSE_CLASS(SireMove::RigidBodyMC)
 

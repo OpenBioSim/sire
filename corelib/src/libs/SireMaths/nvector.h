@@ -154,7 +154,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::NVector)
+SIRE_DECLARE_METATYPE(SireMaths::NVector)
 
 SIRE_EXPOSE_CLASS(SireMaths::NVector)
 

@@ -263,12 +263,12 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::unavailable_differential)
-Q_DECLARE_METATYPE(SireCAS::unavailable_integral)
-Q_DECLARE_METATYPE(SireCAS::unregistered_expression)
-Q_DECLARE_METATYPE(SireCAS::invalid_symbol)
-Q_DECLARE_METATYPE(SireCAS::missing_symbol)
-Q_DECLARE_METATYPE(SireCAS::rearrangement_error)
+SIRE_DECLARE_METATYPE(SireCAS::unavailable_differential)
+SIRE_DECLARE_METATYPE(SireCAS::unavailable_integral)
+SIRE_DECLARE_METATYPE(SireCAS::unregistered_expression)
+SIRE_DECLARE_METATYPE(SireCAS::invalid_symbol)
+SIRE_DECLARE_METATYPE(SireCAS::missing_symbol)
+SIRE_DECLARE_METATYPE(SireCAS::rearrangement_error)
 
 SIRE_END_HEADER
 

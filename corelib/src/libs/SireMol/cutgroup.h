@@ -362,7 +362,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::CutGroup);
+SIRE_DECLARE_METATYPE(SireMol::CutGroup);
 
 // Q_DECLARE_METATYPE(SireMol::Mover< SireMol::Selector<SireMol::CutGroup> >);
 
@@ -373,7 +373,7 @@ SIRE_EXPOSE_ALIAS(SireMol::Selector<SireMol::CutGroup>, SireMol::Selector_CutGro
 
 #include "mover.hpp"
 
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::CutGroup>);
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::CutGroup>);
 
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 

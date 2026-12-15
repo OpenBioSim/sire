@@ -1213,8 +1213,8 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireBase::Globa
 
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
-Q_DECLARE_METATYPE(SireBase::NullProperty);
-Q_DECLARE_METATYPE(SireBase::PropertyPtr);
+SIRE_DECLARE_METATYPE(SireBase::NullProperty);
+SIRE_DECLARE_METATYPE(SireBase::PropertyPtr);
 
 SIRE_EXPOSE_CLASS(SireBase::Property)
 SIRE_EXPOSE_CLASS(SireBase::NullProperty)

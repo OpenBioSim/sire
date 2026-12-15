@@ -100,7 +100,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Constant)
+SIRE_DECLARE_METATYPE(SireCAS::Constant)
 
 SIRE_EXPOSE_CLASS(SireCAS::Constant)
 

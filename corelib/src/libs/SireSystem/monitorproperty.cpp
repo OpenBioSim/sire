@@ -219,7 +219,7 @@ MonitorProperty &MonitorProperty::operator=(const MonitorProperty &other)
 
 const char *MonitorProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MonitorProperty>());
+    return Sire::typeName<MonitorProperty>();
 }
 
 /** Comparison operator */

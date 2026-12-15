@@ -40,7 +40,7 @@ namespace SireMol
 
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomMasses);
+SIRE_DECLARE_METATYPE(SireMol::AtomMasses);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireUnits::Dimension::MolarMass, SireMol::AtomMasses)
 

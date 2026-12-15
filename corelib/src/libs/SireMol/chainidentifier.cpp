@@ -205,7 +205,7 @@ QList<ChainIdx> ChainIdentifier::map(const MolInfo &molinfo) const
 
 const char *ChainIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChainIdentifier>());
+    return Sire::typeName<ChainIdentifier>();
 }
 
 ////////
@@ -294,7 +294,7 @@ QList<ChainIdx> ChainIdx::map(const MolInfo &molinfo) const
 
 const char *ChainIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChainIdx>());
+    return Sire::typeName<ChainIdx>();
 }
 
 ////////
@@ -396,7 +396,7 @@ QList<ChainIdx> ChainName::map(const MolInfo &molinfo) const
 
 const char *ChainName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChainName>());
+    return Sire::typeName<ChainName>();
 }
 
 ChainIdentifier *ChainIdentifier::clone() const

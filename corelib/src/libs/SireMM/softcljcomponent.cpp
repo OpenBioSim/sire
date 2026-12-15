@@ -453,5 +453,5 @@ SireCAS::Symbols SoftCLJComponent::symbols() const
 
 const char *SoftCLJComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SoftCLJComponent>());
+    return Sire::typeName<SoftCLJComponent>();
 }

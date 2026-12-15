@@ -537,8 +537,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Connectivity);
-Q_DECLARE_METATYPE(SireMol::ConnectivityEditor);
+SIRE_DECLARE_METATYPE(SireMol::Connectivity);
+SIRE_DECLARE_METATYPE(SireMol::ConnectivityEditor);
 
 SIRE_EXPOSE_CLASS(SireMol::ConnectivityBase)
 SIRE_EXPOSE_CLASS(SireMol::Connectivity)

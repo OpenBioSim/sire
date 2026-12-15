@@ -467,7 +467,7 @@ void RepExSubMove::move(SupraSubSystem &system, int n_supra_moves, int n_supra_m
 
 const char *RepExSubMove::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RepExSubMove>());
+    return Sire::typeName<RepExSubMove>();
 }
 
 ////////////
@@ -976,5 +976,5 @@ void RepExMove::move(SupraSystem &system, int nmoves, bool record_stats)
 
 const char *RepExMove::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RepExMove>());
+    return Sire::typeName<RepExMove>();
 }

@@ -123,7 +123,7 @@ Titrator::~Titrator()
 
 const char *Titrator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Titrator>());
+    return Sire::typeName<Titrator>();
 }
 
 const char *Titrator::what() const

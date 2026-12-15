@@ -565,5 +565,5 @@ void ZMatMove::move(System &system, int nmoves, bool record_stats)
 
 const char *ZMatMove::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ZMatMove>());
+    return Sire::typeName<ZMatMove>();
 }

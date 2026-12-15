@@ -304,7 +304,7 @@ SelectorMBond::~SelectorMBond()
 
 const char *SelectorMBond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorMBond>());
+    return Sire::typeName<SelectorMBond>();
 }
 
 SelectorMBond &SelectorMBond::operator=(const SelectorMBond &other)

@@ -113,7 +113,7 @@ bool DLMRigidBody::operator!=(const DLMRigidBody &other) const
 
 const char *DLMRigidBody::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DLMRigidBody>());
+    return Sire::typeName<DLMRigidBody>();
 }
 
 QString DLMRigidBody::toString() const

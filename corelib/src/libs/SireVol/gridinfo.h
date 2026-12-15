@@ -379,8 +379,8 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::GridIndex)
-Q_DECLARE_METATYPE(SireVol::GridInfo)
+SIRE_DECLARE_METATYPE(SireVol::GridIndex)
+SIRE_DECLARE_METATYPE(SireVol::GridInfo)
 
 Q_DECLARE_TYPEINFO(SireVol::GridIndex, Q_MOVABLE_TYPE);
 Q_DECLARE_TYPEINFO(SireVol::GridInfo, Q_MOVABLE_TYPE);

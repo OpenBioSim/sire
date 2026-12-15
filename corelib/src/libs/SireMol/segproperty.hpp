@@ -221,7 +221,7 @@ namespace SireMol
             throw SireError::invalid_cast(QObject::tr("Cannot convert an object of type %1 to an object "
                                                       "of type %2, as required by a %3.")
                                               .arg(value.typeName())
-                                              .arg(QMetaType::typeName(qMetaTypeId<T>()))
+                                              .arg(Sire::typeName<T>())
                                               .arg(this->what()),
                                           CODELOC);
         }
@@ -320,7 +320,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *SegProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<SegProperty<T>>());
+        return Sire::typeName<SegProperty<T>>();
     }
 
     template <class T>
@@ -603,11 +603,11 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireMol::SegPro
     return ds;
 }
 
-Q_DECLARE_METATYPE(SireMol::SegStringProperty);
-Q_DECLARE_METATYPE(SireMol::SegIntProperty);
-Q_DECLARE_METATYPE(SireMol::SegFloatProperty);
-Q_DECLARE_METATYPE(SireMol::SegVariantProperty);
-Q_DECLARE_METATYPE(SireMol::SegPropertyProperty);
+SIRE_DECLARE_METATYPE(SireMol::SegStringProperty);
+SIRE_DECLARE_METATYPE(SireMol::SegIntProperty);
+SIRE_DECLARE_METATYPE(SireMol::SegFloatProperty);
+SIRE_DECLARE_METATYPE(SireMol::SegVariantProperty);
+SIRE_DECLARE_METATYPE(SireMol::SegPropertyProperty);
 
 SIRE_EXPOSE_CLASS(SireMol::SegProp)
 

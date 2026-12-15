@@ -120,7 +120,7 @@ namespace SireMol
 
 } // end of namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::EvaluatorM)
+SIRE_DECLARE_METATYPE(SireMol::EvaluatorM)
 
 SIRE_EXPOSE_CLASS(SireMol::EvaluatorM)
 

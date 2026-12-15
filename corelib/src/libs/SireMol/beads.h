@@ -131,7 +131,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Beads);
+SIRE_DECLARE_METATYPE(SireMol::Beads);
 
 SIRE_EXPOSE_CLASS(SireMol::Beads)
 
@@ -139,7 +139,7 @@ SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMol::Beads>, SireMol::Mover_Beads_)
 
 #include "mover.hpp"
 
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Beads>);
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Beads>);
 
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 

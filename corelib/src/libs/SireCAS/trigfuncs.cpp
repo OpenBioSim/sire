@@ -571,32 +571,32 @@ Expression Cot::integ() const
 
 const char *Cos::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Cos>());
+    return Sire::typeName<Cos>();
 }
 
 const char *Sin::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Sin>());
+    return Sire::typeName<Sin>();
 }
 
 const char *Tan::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Tan>());
+    return Sire::typeName<Tan>();
 }
 
 const char *Csc::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Csc>());
+    return Sire::typeName<Csc>();
 }
 
 const char *Sec::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Sec>());
+    return Sire::typeName<Sec>();
 }
 
 const char *Cot::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Cot>());
+    return Sire::typeName<Cot>();
 }
 
 Csc *Csc::clone() const

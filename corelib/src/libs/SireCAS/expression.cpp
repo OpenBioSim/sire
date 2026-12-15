@@ -637,5 +637,5 @@ QList<Factor> Expression::expand(const Symbol &symbol) const
 
 const char *Expression::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Expression>());
+    return Sire::typeName<Expression>();
 }

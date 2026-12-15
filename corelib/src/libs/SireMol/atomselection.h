@@ -520,7 +520,7 @@ SIRE_ALWAYS_INLINE SireMol::AtomSelection operator-(const SireMol::AtomSelection
     return ret.subtract(b);
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomSelection);
+SIRE_DECLARE_METATYPE(SireMol::AtomSelection);
 
 SIRE_EXPOSE_CLASS(SireMol::AtomSelection)
 

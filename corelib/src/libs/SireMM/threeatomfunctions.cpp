@@ -871,7 +871,7 @@ PropertyPtr ThreeAtomFunctions::_pvt_makeCompatibleWith(const MoleculeInfoData &
 
 const char *ThreeAtomFunctions::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ThreeAtomFunctions>());
+    return Sire::typeName<ThreeAtomFunctions>();
 }
 
 /** Merge this property with another property */

@@ -465,27 +465,27 @@ Complex ComplexPower::evaluate(const ComplexValues &values) const
 
 const char *PowerConstant::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PowerConstant>());
+    return Sire::typeName<PowerConstant>();
 }
 
 const char *IntegerPower::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<IntegerPower>());
+    return Sire::typeName<IntegerPower>();
 }
 
 const char *RationalPower::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RationalPower>());
+    return Sire::typeName<RationalPower>();
 }
 
 const char *RealPower::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RealPower>());
+    return Sire::typeName<RealPower>();
 }
 
 const char *ComplexPower::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ComplexPower>());
+    return Sire::typeName<ComplexPower>();
 }
 
 RealPower *RealPower::clone() const

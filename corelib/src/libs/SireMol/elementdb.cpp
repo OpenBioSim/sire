@@ -636,5 +636,5 @@ Element Element::elementWithMass(const MolarMass &molar_mass)
 
 const char *Element::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Element>());
+    return Sire::typeName<Element>();
 }

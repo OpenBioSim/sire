@@ -269,7 +269,7 @@ const NoCutoff &SwitchingFunction::null()
 
 const char *NoCutoff::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NoCutoff>());
+    return Sire::typeName<NoCutoff>();
 }
 
 /////////////
@@ -502,7 +502,7 @@ double HarmonicSwitchingFunction::dVDWScaleFactor(Length) const
 
 const char *HarmonicSwitchingFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<HarmonicSwitchingFunction>());
+    return Sire::typeName<HarmonicSwitchingFunction>();
 }
 
 /////////////
@@ -785,5 +785,5 @@ double CHARMMSwitchingFunction::dVDWScaleFactor(Length dist) const
 
 const char *CHARMMSwitchingFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CHARMMSwitchingFunction>());
+    return Sire::typeName<CHARMMSwitchingFunction>();
 }

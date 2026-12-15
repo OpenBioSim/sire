@@ -312,7 +312,7 @@ QString PSFAtom::toPSFRecord() const
 
 const char *PSFAtom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PSFAtom>());
+    return Sire::typeName<PSFAtom>();
 }
 
 /** Get the atom index. */
@@ -738,7 +738,7 @@ qint64 CharmmParam::getType() const
 
 const char *CharmmParam::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CharmmParam>());
+    return Sire::typeName<CharmmParam>();
 }
 
 /** Constructor */
@@ -1069,7 +1069,7 @@ bool CharmmPSF::operator!=(const CharmmPSF &other) const
 /** Return the C++ name for this class */
 const char *CharmmPSF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CharmmPSF>());
+    return Sire::typeName<CharmmPSF>();
 }
 
 /** Return the C++ name for this class */

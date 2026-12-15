@@ -145,7 +145,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::AmberRst7)
+SIRE_DECLARE_METATYPE(SireIO::AmberRst7)
 
 SIRE_EXPOSE_CLASS(SireIO::AmberRst7)
 

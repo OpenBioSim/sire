@@ -387,7 +387,7 @@ void CutGroup::assertContainsMetadata(const PropertyName &key, const PropertyNam
 
 const char *CutGroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CutGroup>());
+    return Sire::typeName<CutGroup>();
 }
 
 SelectorM<CutGroup> CutGroup::operator+(const SelectorM<CutGroup> &cutgroups) const

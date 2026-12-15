@@ -1915,5 +1915,5 @@ QByteArray PDB::writeMols(const Molecules &molecules, const PropertyMap &map) co
 
 const char *PDB::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PDB>());
+    return Sire::typeName<PDB>();
 }

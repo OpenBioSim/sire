@@ -193,7 +193,7 @@ NullPatching::~NullPatching()
 
 const char *NullPatching::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullPatching>());
+    return Sire::typeName<NullPatching>();
 }
 
 /** Copy assignment operator */
@@ -389,7 +389,7 @@ BoxPatching::~BoxPatching()
 
 const char *BoxPatching::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BoxPatching>());
+    return Sire::typeName<BoxPatching>();
 }
 
 /** Copy assignment operator */

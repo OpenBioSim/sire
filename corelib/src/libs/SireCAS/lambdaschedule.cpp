@@ -242,7 +242,7 @@ const char *LambdaSchedule::what() const
 
 const char *LambdaSchedule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LambdaSchedule>());
+    return Sire::typeName<LambdaSchedule>();
 }
 
 bool LambdaSchedule::isNull() const

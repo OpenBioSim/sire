@@ -4055,7 +4055,7 @@ ConnectivityEditor Connectivity::edit() const
 
 const char *Connectivity::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Connectivity>());
+    return Sire::typeName<Connectivity>();
 }
 
 /////////
@@ -4649,5 +4649,5 @@ Connectivity ConnectivityEditor::commit() const
 
 const char *ConnectivityEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ConnectivityEditor>());
+    return Sire::typeName<ConnectivityEditor>();
 }

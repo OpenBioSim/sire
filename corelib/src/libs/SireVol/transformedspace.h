@@ -160,7 +160,7 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::TransformedSpace)
+SIRE_DECLARE_METATYPE(SireVol::TransformedSpace)
 
 SIRE_EXPOSE_CLASS(SireVol::TransformedSpace)
 

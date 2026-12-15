@@ -1129,7 +1129,7 @@ bool ProgressBar::operator!=(const ProgressBar &other) const
 
 const char *ProgressBar::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ProgressBar>());
+    return Sire::typeName<ProgressBar>();
 }
 
 const char *ProgressBar::what() const

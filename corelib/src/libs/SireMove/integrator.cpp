@@ -224,5 +224,5 @@ IntegratorWorkspacePtr NullIntegrator::createWorkspace(const MoleculeGroup &, co
 
 const char *NullIntegrator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullIntegrator>());
+    return Sire::typeName<NullIntegrator>();
 }

@@ -204,8 +204,8 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::FreeEnergyAverage)
-Q_DECLARE_METATYPE(SireMaths::BennettsFreeEnergyAverage)
+SIRE_DECLARE_METATYPE(SireMaths::FreeEnergyAverage)
+SIRE_DECLARE_METATYPE(SireMaths::BennettsFreeEnergyAverage)
 
 SIRE_EXPOSE_CLASS(SireMaths::FreeEnergyAverage)
 SIRE_EXPOSE_CLASS(SireMaths::BennettsFreeEnergyAverage)

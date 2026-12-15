@@ -361,7 +361,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Segment);
+SIRE_DECLARE_METATYPE(SireMol::Segment);
 
 // Q_DECLARE_METATYPE(SireMol::Mover< SireMol::Selector<SireMol::Segment> >);
 
@@ -372,7 +372,7 @@ SIRE_EXPOSE_ALIAS(SireMol::Selector<SireMol::Segment>, SireMol::Selector_Segment
 
 #include "mover.hpp"
 
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Segment>);
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Segment>);
 
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 

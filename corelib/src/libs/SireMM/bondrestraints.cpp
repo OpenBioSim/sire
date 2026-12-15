@@ -220,7 +220,7 @@ BondRestraints BondRestraint::operator+(const BondRestraints &other) const
 
 const char *BondRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BondRestraint>());
+    return Sire::typeName<BondRestraint>();
 }
 
 const char *BondRestraint::what() const
@@ -458,7 +458,7 @@ bool BondRestraints::operator!=(const BondRestraints &other) const
 
 const char *BondRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BondRestraints>());
+    return Sire::typeName<BondRestraints>();
 }
 
 const char *BondRestraints::what() const

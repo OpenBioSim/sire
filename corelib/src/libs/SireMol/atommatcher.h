@@ -243,8 +243,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomResultMatcher)
-Q_DECLARE_METATYPE(SireMol::AtomMatchInverter)
+SIRE_DECLARE_METATYPE(SireMol::AtomResultMatcher)
+SIRE_DECLARE_METATYPE(SireMol::AtomMatchInverter)
 
 SIRE_EXPOSE_CLASS(SireMol::AtomMatcher)
 SIRE_EXPOSE_CLASS(SireMol::AtomResultMatcher)

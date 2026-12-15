@@ -151,7 +151,7 @@ bool NoMangling::operator!=(const NoMangling &) const
 
 const char *NoMangling::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NoMangling>());
+    return Sire::typeName<NoMangling>();
 }
 
 /** Mangle the string - remove all initial and trailing spaces */
@@ -231,7 +231,7 @@ bool TrimString::operator!=(const TrimString &) const
 
 const char *TrimString::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TrimString>());
+    return Sire::typeName<TrimString>();
 }
 
 /** Mangle the string - remove all initial and trailing spaces */
@@ -306,7 +306,7 @@ bool UpperCaseString::operator!=(const UpperCaseString &) const
 
 const char *UpperCaseString::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<UpperCaseString>());
+    return Sire::typeName<UpperCaseString>();
 }
 
 /** Mangle the string - remove all initial and trailing spaces */
@@ -381,7 +381,7 @@ bool LowerCaseString::operator!=(const LowerCaseString &) const
 
 const char *LowerCaseString::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LowerCaseString>());
+    return Sire::typeName<LowerCaseString>();
 }
 
 /** Mangle the string - remove all initial and trailing spaces */

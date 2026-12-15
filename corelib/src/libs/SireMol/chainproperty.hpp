@@ -221,7 +221,7 @@ namespace SireMol
             throw SireError::invalid_cast(QObject::tr("Cannot convert an object of type %1 to an object "
                                                       "of type %2, as required by a %3.")
                                               .arg(value.typeName())
-                                              .arg(QMetaType::typeName(qMetaTypeId<T>()))
+                                              .arg(Sire::typeName<T>())
                                               .arg(this->what()),
                                           CODELOC);
         }
@@ -320,7 +320,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *ChainProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<ChainProperty<T>>());
+        return Sire::typeName<ChainProperty<T>>();
     }
 
     template <class T>
@@ -603,11 +603,11 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireMol::ChainP
     return ds;
 }
 
-Q_DECLARE_METATYPE(SireMol::ChainStringProperty);
-Q_DECLARE_METATYPE(SireMol::ChainIntProperty);
-Q_DECLARE_METATYPE(SireMol::ChainFloatProperty);
-Q_DECLARE_METATYPE(SireMol::ChainVariantProperty);
-Q_DECLARE_METATYPE(SireMol::ChainPropertyProperty);
+SIRE_DECLARE_METATYPE(SireMol::ChainStringProperty);
+SIRE_DECLARE_METATYPE(SireMol::ChainIntProperty);
+SIRE_DECLARE_METATYPE(SireMol::ChainFloatProperty);
+SIRE_DECLARE_METATYPE(SireMol::ChainVariantProperty);
+SIRE_DECLARE_METATYPE(SireMol::ChainPropertyProperty);
 
 SIRE_EXPOSE_CLASS(SireMol::ChainProp)
 

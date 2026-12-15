@@ -941,32 +941,32 @@ QVector<AtomIdx> CLJNBPairs::excludedAtoms() const
 
 const char *CoulombScaleFactor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CoulombScaleFactor>());
+    return Sire::typeName<CoulombScaleFactor>();
 }
 
 const char *LJScaleFactor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJScaleFactor>());
+    return Sire::typeName<LJScaleFactor>();
 }
 
 const char *CLJScaleFactor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJScaleFactor>());
+    return Sire::typeName<CLJScaleFactor>();
 }
 
 const char *CLJNBPairs::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJNBPairs>());
+    return Sire::typeName<CLJNBPairs>();
 }
 
 const char *CoulombNBPairs::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CoulombNBPairs>());
+    return Sire::typeName<CoulombNBPairs>();
 }
 
 const char *LJNBPairs::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJNBPairs>());
+    return Sire::typeName<LJNBPairs>();
 }
 
 /** Merge this property with another property */

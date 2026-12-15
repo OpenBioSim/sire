@@ -253,11 +253,11 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::missing_monitor)
-Q_DECLARE_METATYPE(SireSystem::duplicate_monitor)
-Q_DECLARE_METATYPE(SireSystem::missing_system)
-Q_DECLARE_METATYPE(SireSystem::duplicate_system)
-Q_DECLARE_METATYPE(SireSystem::constraint_error)
+SIRE_DECLARE_METATYPE(SireSystem::missing_monitor)
+SIRE_DECLARE_METATYPE(SireSystem::duplicate_monitor)
+SIRE_DECLARE_METATYPE(SireSystem::missing_system)
+SIRE_DECLARE_METATYPE(SireSystem::duplicate_system)
+SIRE_DECLARE_METATYPE(SireSystem::constraint_error)
 
 SIRE_END_HEADER
 

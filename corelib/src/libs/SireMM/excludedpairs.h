@@ -107,7 +107,7 @@ namespace SireMM
     };
 }
 
-Q_DECLARE_METATYPE(SireMM::ExcludedPairs)
+SIRE_DECLARE_METATYPE(SireMM::ExcludedPairs)
 
 SIRE_EXPOSE_CLASS(SireMM::ExcludedPairs)
 

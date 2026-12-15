@@ -226,7 +226,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::VolumeMap)
+SIRE_DECLARE_METATYPE(SireMol::VolumeMap)
 
 SIRE_EXPOSE_CLASS(SireMol::VolumeMap)
 

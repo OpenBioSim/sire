@@ -110,7 +110,7 @@ ExpressionProperty::~ExpressionProperty()
 
 const char *ExpressionProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ExpressionProperty>());
+    return Sire::typeName<ExpressionProperty>();
 }
 
 /** Copy assignment operator */

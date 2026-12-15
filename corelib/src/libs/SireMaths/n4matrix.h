@@ -175,7 +175,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::N4Matrix)
+SIRE_DECLARE_METATYPE(SireMaths::N4Matrix)
 
 SIRE_EXPOSE_CLASS(SireMaths::N4Matrix)
 

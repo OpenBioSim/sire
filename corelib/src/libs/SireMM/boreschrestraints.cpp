@@ -206,7 +206,7 @@ BoreschRestraints BoreschRestraint::operator+(const BoreschRestraints &other) co
 
 const char *BoreschRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BoreschRestraint>());
+    return Sire::typeName<BoreschRestraint>();
 }
 
 const char *BoreschRestraint::what() const
@@ -469,7 +469,7 @@ bool BoreschRestraints::operator!=(const BoreschRestraints &other) const
 
 const char *BoreschRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BoreschRestraints>());
+    return Sire::typeName<BoreschRestraints>();
 }
 
 const char *BoreschRestraints::what() const

@@ -86,7 +86,7 @@ namespace SireBase
 
         static const char *typeName()
         {
-            return QMetaType::typeName(qMetaTypeId<NullProp<T>>());
+            return Sire::typeName<NullProp<T>>();
         }
 
         QString toString() const

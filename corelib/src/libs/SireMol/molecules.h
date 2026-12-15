@@ -274,7 +274,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Molecules);
+SIRE_DECLARE_METATYPE(SireMol::Molecules);
 
 SIRE_EXPOSE_CLASS(SireMol::Molecules)
 

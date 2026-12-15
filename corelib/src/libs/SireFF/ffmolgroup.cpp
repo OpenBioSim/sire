@@ -776,7 +776,7 @@ bool FFMolGroup::setContents(const MoleculeGroup &molgroup)
 
 const char *FFMolGroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FFMolGroup>());
+    return Sire::typeName<FFMolGroup>();
 }
 
 bool FFMolGroup::needsAccepting() const

@@ -483,7 +483,7 @@ namespace SireOpenMM
     };
 }
 
-Q_DECLARE_METATYPE(SireOpenMM::PerturbableOpenMMMolecule)
+SIRE_DECLARE_METATYPE(SireOpenMM::PerturbableOpenMMMolecule)
 
 SIRE_EXPOSE_CLASS(SireOpenMM::PerturbableOpenMMMolecule)
 

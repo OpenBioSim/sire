@@ -163,7 +163,7 @@ AtomMatch::~AtomMatch()
 
 const char *AtomMatch::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomMatch>());
+    return Sire::typeName<AtomMatch>();
 }
 
 AtomMatch &AtomMatch::operator=(const AtomMatch &other)
@@ -371,7 +371,7 @@ AtomMatchM::~AtomMatchM()
 
 const char *AtomMatchM::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomMatchM>());
+    return Sire::typeName<AtomMatchM>();
 }
 
 AtomMatchM &AtomMatchM::operator=(const AtomMatchM &other)

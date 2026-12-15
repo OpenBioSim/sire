@@ -1403,7 +1403,7 @@ SireUnits::Dimension::Length Evaluator::rmsd(const MoleculeView &other, const At
 
 const char *Evaluator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Evaluator>());
+    return Sire::typeName<Evaluator>();
 }
 
 Evaluator *Evaluator::clone() const

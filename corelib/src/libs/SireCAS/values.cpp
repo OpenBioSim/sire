@@ -466,7 +466,7 @@ void Values::remove(const SymbolID &symbolid)
 
 const char *Values::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Values>());
+    return Sire::typeName<Values>();
 }
 
 namespace SireCAS

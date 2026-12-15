@@ -2697,7 +2697,7 @@ bool InternalFF::_pvt_wouldChangeProperties(MolNum molnum, const PropertyMap &ma
 
 const char *InternalFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InternalFF>());
+    return Sire::typeName<InternalFF>();
 }
 
 InternalFF *InternalFF::clone() const

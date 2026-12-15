@@ -158,7 +158,7 @@ namespace SireID
     template <class ID>
     SIRE_OUTOFLINE_TEMPLATE const char *MatchAll<ID>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<MatchAll<ID>>());
+        return Sire::typeName<MatchAll<ID>>();
     }
 
     template <class ID>

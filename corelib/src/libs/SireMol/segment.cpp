@@ -389,7 +389,7 @@ void Segment::assertContainsMetadata(const PropertyName &key, const PropertyName
 
 const char *Segment::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Segment>());
+    return Sire::typeName<Segment>();
 }
 
 SelectorM<Segment> Segment::operator+(const SelectorM<Segment> &segments) const

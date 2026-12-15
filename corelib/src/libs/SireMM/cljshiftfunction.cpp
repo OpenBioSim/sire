@@ -165,7 +165,7 @@ bool CLJShiftFunction::operator!=(const CLJShiftFunction &other) const
 
 const char *CLJShiftFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJShiftFunction>());
+    return Sire::typeName<CLJShiftFunction>();
 }
 
 const char *CLJShiftFunction::what() const
@@ -2089,7 +2089,7 @@ bool CLJSoftShiftFunction::operator!=(const CLJSoftShiftFunction &other) const
 
 const char *CLJSoftShiftFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJSoftShiftFunction>());
+    return Sire::typeName<CLJSoftShiftFunction>();
 }
 
 const char *CLJSoftShiftFunction::what() const
@@ -4017,7 +4017,7 @@ bool CLJIntraShiftFunction::operator!=(const CLJIntraShiftFunction &other) const
 
 const char *CLJIntraShiftFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJIntraShiftFunction>());
+    return Sire::typeName<CLJIntraShiftFunction>();
 }
 
 const char *CLJIntraShiftFunction::what() const
@@ -5530,7 +5530,7 @@ bool CLJSoftIntraShiftFunction::operator!=(const CLJSoftIntraShiftFunction &othe
 
 const char *CLJSoftIntraShiftFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJSoftIntraShiftFunction>());
+    return Sire::typeName<CLJSoftIntraShiftFunction>();
 }
 
 const char *CLJSoftIntraShiftFunction::what() const

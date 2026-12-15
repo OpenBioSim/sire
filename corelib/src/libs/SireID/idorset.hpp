@@ -190,7 +190,7 @@ namespace SireID
     template <class ID>
     SIRE_OUTOFLINE_TEMPLATE const char *IDOrSet<ID>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<IDOrSet<ID>>());
+        return Sire::typeName<IDOrSet<ID>>();
     }
 
     template <class ID>

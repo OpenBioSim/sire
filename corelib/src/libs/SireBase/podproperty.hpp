@@ -118,7 +118,7 @@ namespace SireBase
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *PODProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<PODProperty<T>>());
+        return Sire::typeName<PODProperty<T>>();
     }
 
     template <class T>
@@ -240,7 +240,7 @@ namespace SireBase
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *PODArrayProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<PODArrayProperty<T>>());
+        return Sire::typeName<PODArrayProperty<T>>();
     }
 
     template <class T>

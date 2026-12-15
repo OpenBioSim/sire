@@ -487,7 +487,7 @@ namespace SireMol
 
 } // end of namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::MoleculeInfoData);
+SIRE_DECLARE_METATYPE(SireMol::MoleculeInfoData);
 
 SIRE_END_HEADER
 

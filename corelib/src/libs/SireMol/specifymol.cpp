@@ -205,7 +205,7 @@ QList<MolNum> SpecifyMol::map(const MolGroupsBase &molgroups) const
 
 const char *SpecifyMol::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SpecifyMol>());
+    return Sire::typeName<SpecifyMol>();
 }
 
 SpecifyMol *SpecifyMol::clone() const

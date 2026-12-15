@@ -131,7 +131,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::SimPacket)
+SIRE_DECLARE_METATYPE(SireMove::SimPacket)
 
 SIRE_EXPOSE_CLASS(SireMove::SimPacket)
 

@@ -184,7 +184,7 @@ QString AtomIdxMappingEntry::toString() const
 
 const char *AtomIdxMappingEntry::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomIdxMappingEntry>());
+    return Sire::typeName<AtomIdxMappingEntry>();
 }
 
 const char *AtomIdxMappingEntry::what() const
@@ -475,7 +475,7 @@ QString AtomIdxMapping::toString() const
 
 const char *AtomIdxMapping::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomIdxMapping>());
+    return Sire::typeName<AtomIdxMapping>();
 }
 
 const char *AtomIdxMapping::what() const

@@ -294,7 +294,7 @@ Histogram &Histogram::operator=(const Histogram &other)
 
 const char *Histogram::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Histogram>());
+    return Sire::typeName<Histogram>();
 }
 
 const char *Histogram::what() const

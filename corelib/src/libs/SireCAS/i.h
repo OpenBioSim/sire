@@ -87,7 +87,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::I)
+SIRE_DECLARE_METATYPE(SireCAS::I)
 
 SIRE_EXPOSE_CLASS(SireCAS::I)
 

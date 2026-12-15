@@ -129,7 +129,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::TrajectoryMonitor)
+SIRE_DECLARE_METATYPE(SireIO::TrajectoryMonitor)
 
 SIRE_EXPOSE_CLASS(SireIO::TrajectoryMonitor)
 

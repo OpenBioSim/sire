@@ -428,7 +428,7 @@ const char *LambdaLever::what() const
 
 const char *LambdaLever::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LambdaLever>());
+    return Sire::typeName<LambdaLever>();
 }
 
 bool LambdaLever::hasLever(const QString &lever_name)

@@ -476,5 +476,5 @@ void TrajectoryMonitor::monitor(System &system)
 
 const char *TrajectoryMonitor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TrajectoryMonitor>());
+    return Sire::typeName<TrajectoryMonitor>();
 }

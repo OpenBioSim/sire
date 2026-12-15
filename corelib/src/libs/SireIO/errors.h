@@ -104,7 +104,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::parse_error)
+SIRE_DECLARE_METATYPE(SireIO::parse_error)
 
 SIRE_END_HEADER
 

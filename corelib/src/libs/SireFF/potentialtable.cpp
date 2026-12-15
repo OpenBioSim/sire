@@ -286,7 +286,7 @@ MolPotentialTable MolPotentialTable::operator-() const
 
 const char *MolPotentialTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolPotentialTable>());
+    return Sire::typeName<MolPotentialTable>();
 }
 
 /** Initialise this table - this clears all of the potentials, resetting them to zero */
@@ -1083,7 +1083,7 @@ const MolarEnergy &GridPotentialTable::at(int i) const
 
 const char *GridPotentialTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GridPotentialTable>());
+    return Sire::typeName<GridPotentialTable>();
 }
 
 /** Initialise the potential at each grid point to equal 0 */
@@ -1428,7 +1428,7 @@ PotentialTable::~PotentialTable()
 
 const char *PotentialTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PotentialTable>());
+    return Sire::typeName<PotentialTable>();
 }
 
 /** Copy assignment operator */

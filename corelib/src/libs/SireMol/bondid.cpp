@@ -365,7 +365,7 @@ const AtomID &BondID::atom1() const
 
 const char *BondID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BondID>());
+    return Sire::typeName<BondID>();
 }
 
 BondID *BondID::clone() const

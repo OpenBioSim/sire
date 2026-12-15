@@ -423,10 +423,10 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::NullConstraint)
-Q_DECLARE_METATYPE(SireSystem::PropertyConstraint)
-Q_DECLARE_METATYPE(SireSystem::ComponentConstraint)
-Q_DECLARE_METATYPE(SireSystem::WindowedComponent)
+SIRE_DECLARE_METATYPE(SireSystem::NullConstraint)
+SIRE_DECLARE_METATYPE(SireSystem::PropertyConstraint)
+SIRE_DECLARE_METATYPE(SireSystem::ComponentConstraint)
+SIRE_DECLARE_METATYPE(SireSystem::WindowedComponent)
 
 SIRE_EXPOSE_CLASS(SireSystem::Constraint)
 SIRE_EXPOSE_CLASS(SireSystem::NullConstraint)

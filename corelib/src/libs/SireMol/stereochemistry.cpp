@@ -184,7 +184,7 @@ bool Stereochemistry::operator!=(const Stereochemistry &other) const
 
 const char *Stereochemistry::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Stereochemistry>());
+    return Sire::typeName<Stereochemistry>();
 }
 
 QString Stereochemistry::toString() const

@@ -96,7 +96,7 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::LinkToProperty)
+SIRE_DECLARE_METATYPE(SireBase::LinkToProperty)
 
 SIRE_EXPOSE_CLASS(SireBase::LinkToProperty)
 

@@ -286,7 +286,7 @@ NullProperty::~NullProperty()
 
 const char *NullProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullProperty>());
+    return Sire::typeName<NullProperty>();
 }
 
 /** Return the global null property */

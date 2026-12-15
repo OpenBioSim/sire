@@ -120,7 +120,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::MolAtomID)
+SIRE_DECLARE_METATYPE(SireMol::MolAtomID)
 
 SIRE_EXPOSE_CLASS(SireMol::MolAtomID)
 

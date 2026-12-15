@@ -339,7 +339,7 @@ namespace SireMove
     };
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::OpenMMPMEFEP)
+SIRE_DECLARE_METATYPE(SireMove::OpenMMPMEFEP)
 
 SIRE_EXPOSE_CLASS(SireMove::OpenMMPMEFEP)
 
@@ -368,7 +368,7 @@ namespace SireMove
     };
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::OpenMMPMEFEP)
+SIRE_DECLARE_METATYPE(SireMove::OpenMMPMEFEP)
 
 #endif // SIRE_USE_OPENMM
 

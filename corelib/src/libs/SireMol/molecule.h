@@ -191,7 +191,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Molecule);
+SIRE_DECLARE_METATYPE(SireMol::Molecule);
 
 SIRE_EXPOSE_CLASS(SireMol::Molecule)
 
@@ -199,7 +199,7 @@ SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMol::Molecule>, SireMol::Mover_Molecule_)
 
 #include "mover.hpp"
 
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Molecule>);
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Molecule>);
 
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 

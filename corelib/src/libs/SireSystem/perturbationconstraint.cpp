@@ -210,7 +210,7 @@ bool PerturbationConstraint::operator!=(const PerturbationConstraint &other) con
 
 const char *PerturbationConstraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PerturbationConstraint>());
+    return Sire::typeName<PerturbationConstraint>();
 }
 
 /** Return a string representation of this constraint */

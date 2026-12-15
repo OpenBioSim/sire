@@ -193,7 +193,7 @@ bool GroAtom::operator!=(const GroAtom &other) const
 
 const char *GroAtom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GroAtom>());
+    return Sire::typeName<GroAtom>();
 }
 
 const char *GroAtom::what() const
@@ -1694,7 +1694,7 @@ bool GroMolType::operator!=(const GroMolType &other) const
 
 const char *GroMolType::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GroMolType>());
+    return Sire::typeName<GroMolType>();
 }
 
 const char *GroMolType::what() const
@@ -2894,7 +2894,7 @@ int GroSystem::nMolecules() const
 
 const char *GroSystem::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GroSystem>());
+    return Sire::typeName<GroSystem>();
 }
 
 const char *GroSystem::what() const
@@ -5731,7 +5731,7 @@ bool GroTop::operator!=(const GroTop &other) const
 /** Return the C++ name for this class */
 const char *GroTop::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GroTop>());
+    return Sire::typeName<GroTop>();
 }
 
 /** Return the C++ name for this class */

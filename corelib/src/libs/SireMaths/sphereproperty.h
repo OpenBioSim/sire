@@ -47,8 +47,8 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::SphereProperty);
-Q_DECLARE_METATYPE(SireMaths::SphereArrayProperty);
+SIRE_DECLARE_METATYPE(SireMaths::SphereProperty);
+SIRE_DECLARE_METATYPE(SireMaths::SphereArrayProperty);
 
 SIRE_EXPOSE_FUNCTION(SireMaths::wrap)
 

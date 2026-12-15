@@ -109,8 +109,8 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::GeneralUnitProperty);
-Q_DECLARE_METATYPE(SireBase::GeneralUnitArrayProperty);
+SIRE_DECLARE_METATYPE(SireBase::GeneralUnitProperty);
+SIRE_DECLARE_METATYPE(SireBase::GeneralUnitArrayProperty);
 
 SIRE_EXPOSE_FUNCTION(SireBase::wrap)
 

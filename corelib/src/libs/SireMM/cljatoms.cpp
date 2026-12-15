@@ -158,7 +158,7 @@ QString CLJAtom::toString() const
 
 const char *CLJAtom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJAtom>());
+    return Sire::typeName<CLJAtom>();
 }
 
 const char *CLJAtom::what() const
@@ -1513,7 +1513,7 @@ bool CLJAtoms::operator!=(const CLJAtoms &other) const
 
 const char *CLJAtoms::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJAtoms>());
+    return Sire::typeName<CLJAtoms>();
 }
 
 const char *CLJAtoms::what() const

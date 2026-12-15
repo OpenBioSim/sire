@@ -169,5 +169,5 @@ void CombineSpaces::updateFrom(const Properties &properties)
 
 const char *CombineSpaces::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CombineSpaces>());
+    return Sire::typeName<CombineSpaces>();
 }

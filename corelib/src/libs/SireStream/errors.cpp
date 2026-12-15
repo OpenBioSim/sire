@@ -30,7 +30,7 @@ using namespace SireStream;
 
 const char *corrupted_data::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<corrupted_data>());
+    return Sire::typeName<corrupted_data>();
 }
 
 static const RegisterMetaType<corrupted_data> r_corrupted;

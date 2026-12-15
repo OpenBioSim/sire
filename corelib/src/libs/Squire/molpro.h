@@ -212,7 +212,7 @@ namespace Squire
 
 } // namespace Squire
 
-Q_DECLARE_METATYPE(Squire::Molpro)
+SIRE_DECLARE_METATYPE(Squire::Molpro)
 
 SIRE_EXPOSE_CLASS(Squire::Molpro)
 

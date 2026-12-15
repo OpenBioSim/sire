@@ -147,7 +147,7 @@ bool CoulombProbe::operator!=(const CoulombProbe &other) const
 
 const char *CoulombProbe::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CoulombProbe>());
+    return Sire::typeName<CoulombProbe>();
 }
 
 /////////
@@ -243,7 +243,7 @@ bool LJProbe::operator!=(const LJProbe &other) const
 
 const char *LJProbe::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJProbe>());
+    return Sire::typeName<LJProbe>();
 }
 
 /////////
@@ -370,5 +370,5 @@ bool CLJProbe::operator!=(const CLJProbe &other) const
 
 const char *CLJProbe::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJProbe>());
+    return Sire::typeName<CLJProbe>();
 }

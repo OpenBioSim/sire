@@ -328,8 +328,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::ChainEditor);
-Q_DECLARE_METATYPE(SireMol::ChainStructureEditor);
+SIRE_DECLARE_METATYPE(SireMol::ChainEditor);
+SIRE_DECLARE_METATYPE(SireMol::ChainStructureEditor);
 
 SIRE_EXPOSE_ALIAS((SireMol::Editor<SireMol::ChainEditor, SireMol::Chain>), SireMol::ChainEditorBase)
 

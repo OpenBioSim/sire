@@ -260,7 +260,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::ThreeAtomFunctions);
+SIRE_DECLARE_METATYPE(SireMM::ThreeAtomFunctions);
 
 SIRE_EXPOSE_CLASS(SireMM::ThreeAtomFunction)
 SIRE_EXPOSE_CLASS(SireMM::ThreeAtomFunctions)

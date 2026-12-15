@@ -200,7 +200,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Triangle)
+SIRE_DECLARE_METATYPE(SireMaths::Triangle)
 Q_DECLARE_TYPEINFO(SireMaths::Triangle, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Triangle)

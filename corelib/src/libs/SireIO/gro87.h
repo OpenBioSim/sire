@@ -180,7 +180,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::Gro87)
+SIRE_DECLARE_METATYPE(SireIO::Gro87)
 
 SIRE_EXPOSE_CLASS(SireIO::Gro87)
 

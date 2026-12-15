@@ -188,7 +188,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Power)
+SIRE_DECLARE_METATYPE(SireCAS::Power)
 
 SIRE_EXPOSE_CLASS(SireCAS::PowerFunction)
 SIRE_EXPOSE_CLASS(SireCAS::Power)

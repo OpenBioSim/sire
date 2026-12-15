@@ -1013,7 +1013,7 @@ const ViewsOfMol &Molecules::back() const
 
 const char *Molecules::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Molecules>());
+    return Sire::typeName<Molecules>();
 }
 
 Molecules *Molecules::clone() const

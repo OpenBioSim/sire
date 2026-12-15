@@ -159,7 +159,7 @@ TrigMatrix::~TrigMatrix()
 
 const char *TrigMatrix::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TrigMatrix>());
+    return Sire::typeName<TrigMatrix>();
 }
 
 const char *TrigMatrix::what() const

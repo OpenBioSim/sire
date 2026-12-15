@@ -217,8 +217,8 @@ namespace SireAnalysis
 
 } // namespace SireAnalysis
 
-Q_DECLARE_METATYPE(SireAnalysis::TIComponents)
-Q_DECLARE_METATYPE(SireAnalysis::ComponentGradients)
+SIRE_DECLARE_METATYPE(SireAnalysis::TIComponents)
+SIRE_DECLARE_METATYPE(SireAnalysis::ComponentGradients)
 
 SIRE_EXPOSE_CLASS(SireAnalysis::TIComponents)
 SIRE_EXPOSE_CLASS(SireAnalysis::ComponentGradients)

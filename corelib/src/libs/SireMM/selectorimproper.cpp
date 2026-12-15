@@ -704,7 +704,7 @@ SelectorImproper::~SelectorImproper()
 
 const char *SelectorImproper::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorImproper>());
+    return Sire::typeName<SelectorImproper>();
 }
 
 SelectorImproper &SelectorImproper::operator=(const SelectorImproper &other)

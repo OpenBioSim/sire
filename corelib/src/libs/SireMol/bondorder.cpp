@@ -171,7 +171,7 @@ bool BondOrder::operator!=(const BondOrder &other) const
 
 const char *BondOrder::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BondOrder>());
+    return Sire::typeName<BondOrder>();
 }
 
 QString BondOrder::toString() const

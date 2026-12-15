@@ -1914,7 +1914,7 @@ namespace SireBase
                         }
                         else if (not value.canConvert<T>())
                         {
-                            throwCannotConvertVariantError(value.typeName(), QMetaType::typeName(qMetaTypeId<T>()), CODELOC);
+                            throwCannotConvertVariantError(value.typeName(), Sire::typeName<T>(), CODELOC);
                         }
                         else
                             this_array_array[j] = value.value<T>();

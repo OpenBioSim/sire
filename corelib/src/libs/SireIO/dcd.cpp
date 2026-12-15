@@ -937,7 +937,7 @@ bool DCD::operator!=(const DCD &other) const
 
 const char *DCD::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DCD>());
+    return Sire::typeName<DCD>();
 }
 
 const char *DCD::what() const

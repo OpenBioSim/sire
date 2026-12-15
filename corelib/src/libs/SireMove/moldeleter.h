@@ -246,9 +246,9 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::NullDeleter)
-Q_DECLARE_METATYPE(SireMove::SpecifiedGroupsDeleter)
-Q_DECLARE_METATYPE(SireMove::SystemWideDeleter)
+SIRE_DECLARE_METATYPE(SireMove::NullDeleter)
+SIRE_DECLARE_METATYPE(SireMove::SpecifiedGroupsDeleter)
+SIRE_DECLARE_METATYPE(SireMove::SystemWideDeleter)
 
 SIRE_EXPOSE_CLASS(SireMove::MolDeleter)
 SIRE_EXPOSE_CLASS(SireMove::NullDeleter)

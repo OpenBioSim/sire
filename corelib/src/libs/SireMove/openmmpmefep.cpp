@@ -4220,7 +4220,7 @@ IntegratorWorkspacePtr OpenMMPMEFEP::createWorkspace(const MoleculeGroup &molgro
 
 const char *OpenMMPMEFEP::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<OpenMMPMEFEP>());
+    return Sire::typeName<OpenMMPMEFEP>();
 }
 
 void OpenMMPMEFEP::setDebug(bool debug)

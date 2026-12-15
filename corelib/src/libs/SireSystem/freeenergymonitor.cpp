@@ -137,7 +137,7 @@ bool AssignerGroup::operator!=(const AssignerGroup &other) const
 
 const char *AssignerGroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AssignerGroup>());
+    return Sire::typeName<AssignerGroup>();
 }
 
 const char *AssignerGroup::what() const
@@ -386,7 +386,7 @@ bool FreeEnergyMonitor::operator!=(const FreeEnergyMonitor &other) const
 /** Return the typename of the class */
 const char *FreeEnergyMonitor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FreeEnergyMonitor>());
+    return Sire::typeName<FreeEnergyMonitor>();
 }
 
 /** Return the array of all accumulated total free energies */

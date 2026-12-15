@@ -106,7 +106,7 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::FFIdx);
+SIRE_DECLARE_METATYPE(SireFF::FFIdx);
 
 SIRE_EXPOSE_CLASS(SireFF::FFIdx)
 

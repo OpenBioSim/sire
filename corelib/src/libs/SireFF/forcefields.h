@@ -402,7 +402,7 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::ForceFields)
+SIRE_DECLARE_METATYPE(SireFF::ForceFields)
 
 SIRE_EXPOSE_CLASS(SireFF::ForceFields)
 

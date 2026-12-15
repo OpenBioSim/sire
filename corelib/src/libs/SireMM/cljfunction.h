@@ -687,7 +687,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::NullCLJFunction)
+SIRE_DECLARE_METATYPE(SireMM::NullCLJFunction)
 
 SIRE_EXPOSE_CLASS(SireMM::CLJFunction)
 SIRE_EXPOSE_CLASS(SireMM::NullCLJFunction)

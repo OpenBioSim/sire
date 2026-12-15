@@ -483,7 +483,7 @@ bool NullRestraint::operator!=(const NullRestraint &other) const
 
 const char *NullRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullRestraint>());
+    return Sire::typeName<NullRestraint>();
 }
 
 /** Return a string representation of this restraint */

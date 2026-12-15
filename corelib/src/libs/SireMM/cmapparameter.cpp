@@ -197,7 +197,7 @@ bool CMAPParameter::operator>=(const CMAPParameter &other) const
 
 const char *CMAPParameter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CMAPParameter>());
+    return Sire::typeName<CMAPParameter>();
 }
 
 const char *CMAPParameter::what() const

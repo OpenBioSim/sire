@@ -167,7 +167,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::IntraGroupFF)
+SIRE_DECLARE_METATYPE(SireMM::IntraGroupFF)
 
 SIRE_EXPOSE_CLASS(SireMM::IntraGroupFF)
 

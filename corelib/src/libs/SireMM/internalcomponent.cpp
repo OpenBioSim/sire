@@ -1073,65 +1073,65 @@ Intra14Energy::~Intra14Energy()
 
 const char *BondComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BondComponent>());
+    return Sire::typeName<BondComponent>();
 }
 
 const char *AngleComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AngleComponent>());
+    return Sire::typeName<AngleComponent>();
 }
 
 const char *DihedralComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DihedralComponent>());
+    return Sire::typeName<DihedralComponent>();
 }
 
 const char *ImproperComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ImproperComponent>());
+    return Sire::typeName<ImproperComponent>();
 }
 
 const char *UreyBradleyComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<UreyBradleyComponent>());
+    return Sire::typeName<UreyBradleyComponent>();
 }
 
 const char *StretchStretchComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<StretchStretchComponent>());
+    return Sire::typeName<StretchStretchComponent>();
 }
 
 const char *StretchBendComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<StretchBendComponent>());
+    return Sire::typeName<StretchBendComponent>();
 }
 
 const char *BendBendComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BendBendComponent>());
+    return Sire::typeName<BendBendComponent>();
 }
 
 const char *StretchBendTorsionComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<StretchBendTorsionComponent>());
+    return Sire::typeName<StretchBendTorsionComponent>();
 }
 
 const char *Intra14CoulombComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Intra14CoulombComponent>());
+    return Sire::typeName<Intra14CoulombComponent>();
 }
 
 const char *Intra14LJComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Intra14LJComponent>());
+    return Sire::typeName<Intra14LJComponent>();
 }
 
 const char *Intra14Component::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Intra14Component>());
+    return Sire::typeName<Intra14Component>();
 }
 
 const char *InternalComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InternalComponent>());
+    return Sire::typeName<InternalComponent>();
 }

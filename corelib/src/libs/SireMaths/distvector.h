@@ -151,7 +151,7 @@ namespace SireMaths
 } // namespace SireMaths
 
 Q_DECLARE_TYPEINFO(SireMaths::DistVector, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(SireMaths::DistVector);
+SIRE_DECLARE_METATYPE(SireMaths::DistVector);
 
 SIRE_EXPOSE_CLASS(SireMaths::DistVector)
 

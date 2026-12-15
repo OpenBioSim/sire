@@ -176,7 +176,7 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::PeriodicBox)
+SIRE_DECLARE_METATYPE(SireVol::PeriodicBox)
 
 SIRE_EXPOSE_CLASS(SireVol::PeriodicBox)
 

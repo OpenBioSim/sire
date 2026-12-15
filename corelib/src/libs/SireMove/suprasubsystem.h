@@ -171,7 +171,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::SupraSubSystem)
+SIRE_DECLARE_METATYPE(SireMove::SupraSubSystem)
 
 SIRE_EXPOSE_CLASS(SireMove::SupraSubSystem)
 

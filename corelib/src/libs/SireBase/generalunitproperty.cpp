@@ -101,7 +101,7 @@ GeneralUnitProperty::~GeneralUnitProperty()
 
 const char *GeneralUnitProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GeneralUnitProperty>());
+    return Sire::typeName<GeneralUnitProperty>();
 }
 
 const char *GeneralUnitProperty::what() const
@@ -218,7 +218,7 @@ GeneralUnitArrayProperty::~GeneralUnitArrayProperty()
 
 const char *GeneralUnitArrayProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GeneralUnitArrayProperty>());
+    return Sire::typeName<GeneralUnitArrayProperty>();
 }
 
 const char *GeneralUnitArrayProperty::what() const

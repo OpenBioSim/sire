@@ -464,7 +464,7 @@ SelectorM<Atom> Atom::operator-(const Atom &other) const
 
 const char *Atom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Atom>());
+    return Sire::typeName<Atom>();
 }
 
 namespace SireMol

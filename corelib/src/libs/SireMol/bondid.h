@@ -157,7 +157,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::BondID);
+SIRE_DECLARE_METATYPE(SireMol::BondID);
 
 SIRE_EXPOSE_CLASS(SireMol::BondID)
 

@@ -146,7 +146,7 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::NullFF);
+SIRE_DECLARE_METATYPE(SireFF::NullFF);
 
 SIRE_EXPOSE_CLASS(SireFF::NullFF)
 

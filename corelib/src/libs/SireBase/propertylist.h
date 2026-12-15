@@ -314,10 +314,10 @@ namespace SireBase
 
 SIRE_EXPOSE_FUNCTION(SireBase::wrap)
 
-Q_DECLARE_METATYPE(SireBase::DoubleArrayProperty)
-Q_DECLARE_METATYPE(SireBase::IntegerArrayProperty)
-Q_DECLARE_METATYPE(SireBase::StringArrayProperty)
-Q_DECLARE_METATYPE(SireBase::PropertyList)
+SIRE_DECLARE_METATYPE(SireBase::DoubleArrayProperty)
+SIRE_DECLARE_METATYPE(SireBase::IntegerArrayProperty)
+SIRE_DECLARE_METATYPE(SireBase::StringArrayProperty)
+SIRE_DECLARE_METATYPE(SireBase::PropertyList)
 
 SIRE_EXPOSE_CLASS(SireBase::DoubleArrayProperty)
 SIRE_EXPOSE_CLASS(SireBase::IntegerArrayProperty)

@@ -347,9 +347,9 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::NoCutoff)
-Q_DECLARE_METATYPE(SireMM::HarmonicSwitchingFunction)
-Q_DECLARE_METATYPE(SireMM::CHARMMSwitchingFunction)
+SIRE_DECLARE_METATYPE(SireMM::NoCutoff)
+SIRE_DECLARE_METATYPE(SireMM::HarmonicSwitchingFunction)
+SIRE_DECLARE_METATYPE(SireMM::CHARMMSwitchingFunction)
 
 SIRE_EXPOSE_CLASS(SireMM::SwitchingFunction)
 SIRE_EXPOSE_CLASS(SireMM::NoCutoff)

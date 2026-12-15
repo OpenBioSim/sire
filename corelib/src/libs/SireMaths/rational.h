@@ -194,7 +194,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Rational)
+SIRE_DECLARE_METATYPE(SireMaths::Rational)
 
 SIRE_EXPOSE_CLASS(SireMaths::Rational)
 

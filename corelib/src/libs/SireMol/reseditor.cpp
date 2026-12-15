@@ -313,7 +313,7 @@ Residue ResEditor::commit() const
 
 const char *ResEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResEditor>());
+    return Sire::typeName<ResEditor>();
 }
 
 //////////
@@ -677,7 +677,7 @@ ResStructureEditor::operator Residue() const
 
 const char *ResStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResStructureEditor>());
+    return Sire::typeName<ResStructureEditor>();
 }
 
 ResStructureEditor *ResStructureEditor::clone() const

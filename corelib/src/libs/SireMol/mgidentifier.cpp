@@ -294,7 +294,7 @@ QDataStream &operator>>(QDataStream &ds, MGName &mgname)
 
 const char *MGIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MGIdentifier>());
+    return Sire::typeName<MGIdentifier>();
 }
 
 MGIdentifier *MGIdentifier::clone() const

@@ -513,5 +513,5 @@ Vector TransformedSpace::getBoxCenter(const Vector &p, const Vector &center) con
 
 const char *TransformedSpace::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TransformedSpace>());
+    return Sire::typeName<TransformedSpace>();
 }

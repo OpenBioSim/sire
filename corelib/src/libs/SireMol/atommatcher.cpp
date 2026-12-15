@@ -402,7 +402,7 @@ QHash<AtomIdx, AtomIdx> AtomResultMatcher::pvt_match(const MoleculeInfoData &mol
 
 const char *AtomResultMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomResultMatcher>());
+    return Sire::typeName<AtomResultMatcher>();
 }
 
 /////////
@@ -556,5 +556,5 @@ QHash<AtomIdx, AtomIdx> AtomMatchInverter::pvt_match(const MoleculeInfoData &mol
 
 const char *AtomMatchInverter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomMatchInverter>());
+    return Sire::typeName<AtomMatchInverter>();
 }

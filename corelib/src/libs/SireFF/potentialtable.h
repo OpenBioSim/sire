@@ -624,9 +624,9 @@ SireFF::PotentialTable operator+(const SireUnits::Dimension::MolarEnergy &potent
 
 SireFF::PotentialTable operator*(double value, const SireFF::PotentialTable &table);
 
-Q_DECLARE_METATYPE(SireFF::PotentialTable);
-Q_DECLARE_METATYPE(SireFF::GridPotentialTable);
-Q_DECLARE_METATYPE(SireFF::MolPotentialTable);
+SIRE_DECLARE_METATYPE(SireFF::PotentialTable);
+SIRE_DECLARE_METATYPE(SireFF::GridPotentialTable);
+SIRE_DECLARE_METATYPE(SireFF::MolPotentialTable);
 
 SIRE_EXPOSE_CLASS(SireFF::PotentialTable)
 SIRE_EXPOSE_CLASS(SireFF::GridPotentialTable)

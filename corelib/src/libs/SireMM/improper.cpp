@@ -152,7 +152,7 @@ Improper::~Improper()
 
 const char *Improper::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Improper>());
+    return Sire::typeName<Improper>();
 }
 
 Improper &Improper::operator=(const Improper &other)

@@ -439,7 +439,7 @@ QString Mol2Atom::toMol2Record() const
 
 const char *Mol2Atom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2Atom>());
+    return Sire::typeName<Mol2Atom>();
 }
 
 /** Get the atom number. */
@@ -626,7 +626,7 @@ QString Mol2Bond::toMol2Record() const
 
 const char *Mol2Bond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2Bond>());
+    return Sire::typeName<Mol2Bond>();
 }
 
 /** Get the bond ID. */
@@ -1063,7 +1063,7 @@ QVector<QString> Mol2Molecule::toMol2Record() const
 
 const char *Mol2Molecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2Molecule>());
+    return Sire::typeName<Mol2Molecule>();
 }
 
 /** Get the number of atoms in the molecule. */
@@ -1536,7 +1536,7 @@ QString Mol2Substructure::toMol2Record() const
 
 const char *Mol2Substructure::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2Substructure>());
+    return Sire::typeName<Mol2Substructure>();
 }
 
 /** Get the substructure number. */
@@ -1790,7 +1790,7 @@ bool Mol2::operator!=(const Mol2 &other) const
 /** Return the C++ name for this class */
 const char *Mol2::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2>());
+    return Sire::typeName<Mol2>();
 }
 
 /** Return the C++ name for this class */

@@ -220,7 +220,7 @@ bool CLJExtractor::operator!=(const CLJExtractor &other) const
 
 const char *CLJExtractor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJExtractor>());
+    return Sire::typeName<CLJExtractor>();
 }
 
 const char *CLJExtractor::what() const

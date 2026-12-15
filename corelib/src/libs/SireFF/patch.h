@@ -155,7 +155,7 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::Patch)
+SIRE_DECLARE_METATYPE(SireFF::Patch)
 
 SIRE_END_HEADER
 

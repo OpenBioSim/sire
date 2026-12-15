@@ -91,7 +91,7 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::CombineSpaces)
+SIRE_DECLARE_METATYPE(SireVol::CombineSpaces)
 
 SIRE_EXPOSE_CLASS(SireVol::CombineSpaces)
 

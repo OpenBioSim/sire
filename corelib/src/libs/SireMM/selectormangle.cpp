@@ -329,7 +329,7 @@ SelectorMAngle::~SelectorMAngle()
 
 const char *SelectorMAngle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorMAngle>());
+    return Sire::typeName<SelectorMAngle>();
 }
 
 SelectorMAngle &SelectorMAngle::operator=(const SelectorMAngle &other)

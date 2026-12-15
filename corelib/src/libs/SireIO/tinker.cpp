@@ -434,7 +434,7 @@ Tinker::~Tinker()
 
 const char *Tinker::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Tinker>());
+    return Sire::typeName<Tinker>();
 }
 
 /** Copy assignment operator */

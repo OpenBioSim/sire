@@ -219,8 +219,8 @@ namespace SireFF
 
 } // end of namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::NullFFParameters)
-Q_DECLARE_METATYPE(SireFF::NullFFParametersArray)
+SIRE_DECLARE_METATYPE(SireFF::NullFFParameters)
+SIRE_DECLARE_METATYPE(SireFF::NullFFParametersArray)
 
 SIRE_END_HEADER
 

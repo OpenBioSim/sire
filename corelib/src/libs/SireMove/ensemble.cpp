@@ -580,7 +580,7 @@ Ensemble Ensemble::grandCanonical(const Temperature &temperature, const MolarEne
 
 const char *Ensemble::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Ensemble>());
+    return Sire::typeName<Ensemble>();
 }
 
 Ensemble *Ensemble::clone() const

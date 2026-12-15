@@ -740,22 +740,22 @@ float WorkTest::chunk()
 
 const char *WorkPacket::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<WorkPacket>());
+    return Sire::typeName<WorkPacket>();
 }
 
 const char *ErrorPacket::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ErrorPacket>());
+    return Sire::typeName<ErrorPacket>();
 }
 
 const char *AbortPacket::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AbortPacket>());
+    return Sire::typeName<AbortPacket>();
 }
 
 const char *WorkTest::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<WorkTest>());
+    return Sire::typeName<WorkTest>();
 }
 
 WorkTest *WorkTest::clone() const

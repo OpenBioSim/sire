@@ -132,7 +132,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::FileTrajectoryParser)
+SIRE_DECLARE_METATYPE(SireIO::FileTrajectoryParser)
 
 SIRE_EXPOSE_CLASS(SireIO::FileTrajectoryParser)
 

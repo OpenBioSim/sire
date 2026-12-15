@@ -228,9 +228,9 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::NullVelocityGenerator)
-Q_DECLARE_METATYPE(SireMove::VelocitiesFromProperty)
-Q_DECLARE_METATYPE(SireMove::MaxwellBoltzmann)
+SIRE_DECLARE_METATYPE(SireMove::NullVelocityGenerator)
+SIRE_DECLARE_METATYPE(SireMove::VelocitiesFromProperty)
+SIRE_DECLARE_METATYPE(SireMove::MaxwellBoltzmann)
 
 SIRE_EXPOSE_CLASS(SireMove::VelocityGenerator)
 SIRE_EXPOSE_CLASS(SireMove::NullVelocityGenerator)

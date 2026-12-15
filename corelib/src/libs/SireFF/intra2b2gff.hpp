@@ -228,7 +228,7 @@ namespace SireFF
     template <class Potential>
     SIRE_OUTOFLINE_TEMPLATE const char *Intra2B2GFF<Potential>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<Intra2B2GFF<Potential>>());
+        return Sire::typeName<Intra2B2GFF<Potential>>();
     }
 
     template <class Potential>

@@ -120,7 +120,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::SpaceWrapper)
+SIRE_DECLARE_METATYPE(SireSystem::SpaceWrapper)
 
 SIRE_EXPOSE_CLASS(SireSystem::SpaceWrapper)
 

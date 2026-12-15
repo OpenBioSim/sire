@@ -114,6 +114,6 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::MolIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::MolIdentifier);
 
 #endif

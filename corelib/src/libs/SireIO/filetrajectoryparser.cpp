@@ -380,7 +380,7 @@ bool FileTrajectoryParser::operator!=(const FileTrajectoryParser &other) const
 
 const char *FileTrajectoryParser::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FileTrajectoryParser>());
+    return Sire::typeName<FileTrajectoryParser>();
 }
 
 const char *FileTrajectoryParser::what() const

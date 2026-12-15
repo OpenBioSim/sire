@@ -140,7 +140,7 @@ uint Min::magic() const
 
 const char *Min::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Min>());
+    return Sire::typeName<Min>();
 }
 
 ////////
@@ -247,7 +247,7 @@ uint Max::magic() const
 
 const char *Max::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Max>());
+    return Sire::typeName<Max>();
 }
 
 Max *Max::clone() const

@@ -205,7 +205,7 @@ QList<CGIdx> CGIdentifier::map(const MolInfo &molinfo) const
 
 const char *CGIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CGIdentifier>());
+    return Sire::typeName<CGIdentifier>();
 }
 
 /////////
@@ -294,7 +294,7 @@ QList<CGIdx> CGIdx::map(const MolInfo &molinfo) const
 
 const char *CGIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CGIdx>());
+    return Sire::typeName<CGIdx>();
 }
 
 /////////
@@ -396,7 +396,7 @@ QList<CGIdx> CGName::map(const MolInfo &molinfo) const
 
 const char *CGName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CGName>());
+    return Sire::typeName<CGName>();
 }
 
 CGIdentifier *CGIdentifier::clone() const

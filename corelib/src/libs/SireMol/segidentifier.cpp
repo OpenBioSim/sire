@@ -205,7 +205,7 @@ QList<SegIdx> SegIdentifier::map(const MolInfo &molinfo) const
 
 const char *SegIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SegIdentifier>());
+    return Sire::typeName<SegIdentifier>();
 }
 
 ///////
@@ -294,7 +294,7 @@ QList<SegIdx> SegIdx::map(const MolInfo &molinfo) const
 
 const char *SegIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SegIdx>());
+    return Sire::typeName<SegIdx>();
 }
 
 ///////
@@ -396,7 +396,7 @@ QList<SegIdx> SegName::map(const MolInfo &molinfo) const
 
 const char *SegName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SegName>());
+    return Sire::typeName<SegName>();
 }
 
 SegIdentifier *SegIdentifier::clone() const

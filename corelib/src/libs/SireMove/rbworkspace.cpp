@@ -720,7 +720,7 @@ bool RBWorkspace::operator!=(const RBWorkspace &other) const
 
 const char *RBWorkspace::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RBWorkspace>());
+    return Sire::typeName<RBWorkspace>();
 }
 
 /** Return the kinetic energy of all of the molecules being integrated */

@@ -434,7 +434,7 @@ SelectorBond::~SelectorBond()
 
 const char *SelectorBond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorBond>());
+    return Sire::typeName<SelectorBond>();
 }
 
 SelectorBond &SelectorBond::operator=(const SelectorBond &other)

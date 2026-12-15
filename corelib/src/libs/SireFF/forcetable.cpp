@@ -874,7 +874,7 @@ QVector<Vector> MolForceTable::toVector(const AtomSelection &selection) const
 
 const char *MolForceTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolForceTable>());
+    return Sire::typeName<MolForceTable>();
 }
 
 ////////
@@ -1231,7 +1231,7 @@ void ForceTable::assertContainsTableFor(MolNum molnum) const
 
 const char *ForceTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ForceTable>());
+    return Sire::typeName<ForceTable>();
 }
 
 void ForceTable::setTable(MolNum molnum, MolForceTable &table)

@@ -418,7 +418,7 @@ const NullConstraint &Constraint::null()
 
 const char *NullConstraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullConstraint>());
+    return Sire::typeName<NullConstraint>();
 }
 
 //////////
@@ -728,7 +728,7 @@ bool PropertyConstraint::deltaApply(Delta &delta, quint32 last_subversion)
 
 const char *PropertyConstraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PropertyConstraint>());
+    return Sire::typeName<PropertyConstraint>();
 }
 
 //////////
@@ -985,7 +985,7 @@ bool ComponentConstraint::deltaApply(Delta &delta, quint32 last_subversion)
 
 const char *ComponentConstraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ComponentConstraint>());
+    return Sire::typeName<ComponentConstraint>();
 }
 
 //////////
@@ -1329,7 +1329,7 @@ bool WindowedComponent::deltaApply(Delta &delta, quint32 last_subversion)
 
 const char *WindowedComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<WindowedComponent>());
+    return Sire::typeName<WindowedComponent>();
 }
 
 NullConstraint *NullConstraint::clone() const

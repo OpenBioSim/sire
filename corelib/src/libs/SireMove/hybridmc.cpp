@@ -185,7 +185,7 @@ HMCGenerator::~HMCGenerator()
 
 const char *HMCGenerator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<HMCGenerator>());
+    return Sire::typeName<HMCGenerator>();
 }
 
 /** Copy assignment operator */
@@ -497,7 +497,7 @@ HybridMC::~HybridMC()
 
 const char *HybridMC::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<HybridMC>());
+    return Sire::typeName<HybridMC>();
 }
 
 /** Copy assignment operator */

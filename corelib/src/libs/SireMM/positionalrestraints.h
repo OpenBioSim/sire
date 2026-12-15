@@ -203,8 +203,8 @@ namespace SireMM
 
 }
 
-Q_DECLARE_METATYPE(SireMM::PositionalRestraint)
-Q_DECLARE_METATYPE(SireMM::PositionalRestraints)
+SIRE_DECLARE_METATYPE(SireMM::PositionalRestraint)
+SIRE_DECLARE_METATYPE(SireMM::PositionalRestraints)
 
 SIRE_EXPOSE_CLASS(SireMM::PositionalRestraint)
 SIRE_EXPOSE_CLASS(SireMM::PositionalRestraints)

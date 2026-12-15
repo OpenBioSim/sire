@@ -178,7 +178,7 @@ PositionalRestraints PositionalRestraint::operator+(const PositionalRestraints &
 
 const char *PositionalRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PositionalRestraint>());
+    return Sire::typeName<PositionalRestraint>();
 }
 
 const char *PositionalRestraint::what() const
@@ -397,7 +397,7 @@ bool PositionalRestraints::operator!=(const PositionalRestraints &other) const
 
 const char *PositionalRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PositionalRestraints>());
+    return Sire::typeName<PositionalRestraints>();
 }
 
 const char *PositionalRestraints::what() const

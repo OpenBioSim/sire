@@ -218,5 +218,5 @@ void SingleComponent::changeEnergy(FF &ff, const SingleEnergy &delta) const
 
 const char *SingleComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SingleComponent>());
+    return Sire::typeName<SingleComponent>();
 }

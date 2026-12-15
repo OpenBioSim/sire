@@ -387,7 +387,7 @@ const Property &PropertyList::operator[](int i) const
 
 const char *PropertyList::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PropertyList>());
+    return Sire::typeName<PropertyList>();
 }
 
 /** Return the number of elements in the list */

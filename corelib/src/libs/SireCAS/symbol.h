@@ -213,7 +213,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Symbol)
+SIRE_DECLARE_METATYPE(SireCAS::Symbol)
 
 SIRE_EXPOSE_CLASS(SireCAS::Symbol)
 SIRE_EXPOSE_CLASS(SireCAS::Factor)

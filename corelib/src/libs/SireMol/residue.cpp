@@ -424,7 +424,7 @@ QStringList Residue::metadataKeys(const PropertyName &key) const
 
 const char *Residue::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Residue>());
+    return Sire::typeName<Residue>();
 }
 
 bool SireMol::detail::has_property(const Residue *, const MoleculeData &moldata, const PropertyName &key)

@@ -995,7 +995,7 @@ PropertyPtr FourAtomFunctions::_pvt_makeCompatibleWith(const MoleculeInfoData &m
 
 const char *FourAtomFunctions::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FourAtomFunctions>());
+    return Sire::typeName<FourAtomFunctions>();
 }
 
 /** Merge this property with another property */

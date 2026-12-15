@@ -120,7 +120,7 @@ BooleanProperty::~BooleanProperty()
 
 const char *BooleanProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BooleanProperty>());
+    return Sire::typeName<BooleanProperty>();
 }
 
 /** Copy assignment operator */

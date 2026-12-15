@@ -140,7 +140,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::MTSMC)
+SIRE_DECLARE_METATYPE(SireMove::MTSMC)
 
 SIRE_EXPOSE_CLASS(SireMove::MTSMC)
 

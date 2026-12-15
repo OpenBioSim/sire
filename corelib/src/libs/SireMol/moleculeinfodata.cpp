@@ -3986,5 +3986,5 @@ void MoleculeInfoData::assertCompatibleWith(const AtomSelection &selected_atoms)
 
 const char *MoleculeInfoData::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MoleculeInfoData>());
+    return Sire::typeName<MoleculeInfoData>();
 }

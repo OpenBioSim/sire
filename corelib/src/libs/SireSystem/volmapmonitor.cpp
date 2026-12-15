@@ -168,7 +168,7 @@ bool VolMapMonitor::operator!=(const VolMapMonitor &other) const
 
 const char *VolMapMonitor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VolMapMonitor>());
+    return Sire::typeName<VolMapMonitor>();
 }
 
 const char *VolMapMonitor::what() const

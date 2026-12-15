@@ -652,5 +652,5 @@ void WeightedMoves::clearTiming()
 
 const char *WeightedMoves::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<WeightedMoves>());
+    return Sire::typeName<WeightedMoves>();
 }

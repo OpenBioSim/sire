@@ -223,7 +223,7 @@ namespace SireMol
             throw SireError::invalid_cast(QObject::tr("Cannot convert an object of type %1 to an object "
                                                       "of type %2, as required by a %3.")
                                               .arg(value.typeName())
-                                              .arg(QMetaType::typeName(qMetaTypeId<T>()))
+                                              .arg(Sire::typeName<T>())
                                               .arg(this->what()),
                                           CODELOC);
         }
@@ -322,7 +322,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *CGProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<CGProperty<T>>());
+        return Sire::typeName<CGProperty<T>>();
     }
 
     template <class T>
@@ -605,11 +605,11 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireMol::CGProp
     return ds;
 }
 
-Q_DECLARE_METATYPE(SireMol::CGStringProperty);
-Q_DECLARE_METATYPE(SireMol::CGIntProperty);
-Q_DECLARE_METATYPE(SireMol::CGFloatProperty);
-Q_DECLARE_METATYPE(SireMol::CGVariantProperty);
-Q_DECLARE_METATYPE(SireMol::CGPropertyProperty);
+SIRE_DECLARE_METATYPE(SireMol::CGStringProperty);
+SIRE_DECLARE_METATYPE(SireMol::CGIntProperty);
+SIRE_DECLARE_METATYPE(SireMol::CGFloatProperty);
+SIRE_DECLARE_METATYPE(SireMol::CGVariantProperty);
+SIRE_DECLARE_METATYPE(SireMol::CGPropertyProperty);
 
 SIRE_EXPOSE_CLASS(SireMol::CGProp)
 

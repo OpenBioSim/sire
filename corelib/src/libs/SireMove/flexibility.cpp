@@ -198,7 +198,7 @@ bool DofID::operator!=(const DofID &other) const
 
 const char *DofID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DofID>());
+    return Sire::typeName<DofID>();
 }
 
 //
@@ -587,7 +587,7 @@ QList<DihedralID> Flexibility::flexibleDihedrals() const
 
 const char *Flexibility::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Flexibility>());
+    return Sire::typeName<Flexibility>();
 }
 
 /** Merge this property with another property */

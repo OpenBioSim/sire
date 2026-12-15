@@ -126,7 +126,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Line)
+SIRE_DECLARE_METATYPE(SireMaths::Line)
 Q_DECLARE_TYPEINFO(SireMaths::Line, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Line)

@@ -732,5 +732,5 @@ Matrix Matrix::covariance(const QVector<Vector> &p, const QVector<Vector> &q, in
 
 const char *Matrix::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Matrix>());
+    return Sire::typeName<Matrix>();
 }

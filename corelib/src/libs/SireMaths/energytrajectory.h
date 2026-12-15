@@ -138,7 +138,7 @@ namespace SireMaths
     };
 }
 
-Q_DECLARE_METATYPE(SireMaths::EnergyTrajectory)
+SIRE_DECLARE_METATYPE(SireMaths::EnergyTrajectory)
 
 SIRE_EXPOSE_CLASS(SireMaths::EnergyTrajectory)
 

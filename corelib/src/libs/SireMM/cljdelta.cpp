@@ -121,7 +121,7 @@ bool CLJDelta::operator!=(const CLJDelta &other) const
 
 const char *CLJDelta::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJDelta>());
+    return Sire::typeName<CLJDelta>();
 }
 
 const char *CLJDelta::what() const

@@ -277,8 +277,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomIdxMappingEntry)
-Q_DECLARE_METATYPE(SireMol::AtomIdxMapping)
+SIRE_DECLARE_METATYPE(SireMol::AtomIdxMappingEntry)
+SIRE_DECLARE_METATYPE(SireMol::AtomIdxMapping)
 
 SIRE_EXPOSE_CLASS(SireMol::AtomIdxMappingEntry)
 SIRE_EXPOSE_CLASS(SireMol::AtomIdxMapping)

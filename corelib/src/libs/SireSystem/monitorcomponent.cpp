@@ -152,5 +152,5 @@ void MonitorComponent::monitor(System &system)
 
 const char *MonitorComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MonitorComponent>());
+    return Sire::typeName<MonitorComponent>();
 }

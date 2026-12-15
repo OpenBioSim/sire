@@ -230,7 +230,7 @@ namespace Squire
 
 } // end of namespace Squire
 
-Q_DECLARE_METATYPE(Squire::QMMMFF)
+SIRE_DECLARE_METATYPE(Squire::QMMMFF)
 
 SIRE_EXPOSE_CLASS(Squire::QMMMFF)
 

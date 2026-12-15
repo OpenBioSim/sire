@@ -609,7 +609,7 @@ Complex Power::evaluate(const ComplexValues &values) const
 
 const char *Power::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Power>());
+    return Sire::typeName<Power>();
 }
 
 Power *Power::clone() const

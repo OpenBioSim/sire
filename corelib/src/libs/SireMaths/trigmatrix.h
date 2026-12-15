@@ -231,7 +231,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::TrigMatrix)
+SIRE_DECLARE_METATYPE(SireMaths::TrigMatrix)
 
 SIRE_EXPOSE_CLASS(SireMaths::TrigMatrix)
 

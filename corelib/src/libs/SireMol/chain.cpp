@@ -473,7 +473,7 @@ void Chain::assertContainsMetadata(const PropertyName &key, const PropertyName &
 
 const char *Chain::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Chain>());
+    return Sire::typeName<Chain>();
 }
 
 SelectorM<Chain> Chain::operator+(const SelectorM<Chain> &chains) const

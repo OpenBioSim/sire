@@ -230,7 +230,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::NullIO)
+SIRE_DECLARE_METATYPE(SireIO::NullIO)
 
 SIRE_EXPOSE_CLASS(SireIO::IOParametersBase)
 SIRE_EXPOSE_CLASS(SireIO::IOBase)

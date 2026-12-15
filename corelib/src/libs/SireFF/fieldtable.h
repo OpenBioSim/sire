@@ -620,9 +620,9 @@ SireFF::FieldTable operator+(const SireMaths::Vector &force, const SireFF::Field
 
 SireFF::FieldTable operator*(double value, const SireFF::FieldTable &table);
 
-Q_DECLARE_METATYPE(SireFF::FieldTable);
-Q_DECLARE_METATYPE(SireFF::GridFieldTable);
-Q_DECLARE_METATYPE(SireFF::MolFieldTable);
+SIRE_DECLARE_METATYPE(SireFF::FieldTable);
+SIRE_DECLARE_METATYPE(SireFF::GridFieldTable);
+SIRE_DECLARE_METATYPE(SireFF::MolFieldTable);
 
 SIRE_EXPOSE_CLASS(SireFF::FieldTable)
 SIRE_EXPOSE_CLASS(SireFF::GridFieldTable)

@@ -220,7 +220,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::NMatrix)
+SIRE_DECLARE_METATYPE(SireMaths::NMatrix)
 
 SIRE_EXPOSE_CLASS(SireMaths::NMatrix)
 

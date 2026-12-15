@@ -401,7 +401,7 @@ NullPerturbation::~NullPerturbation()
 
 const char *NullPerturbation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullPerturbation>());
+    return Sire::typeName<NullPerturbation>();
 }
 
 NullPerturbation &NullPerturbation::operator=(const NullPerturbation &other)
@@ -558,7 +558,7 @@ bool Perturbations::operator!=(const Perturbations &other) const
 
 const char *Perturbations::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Perturbations>());
+    return Sire::typeName<Perturbations>();
 }
 
 QString Perturbations::toString() const

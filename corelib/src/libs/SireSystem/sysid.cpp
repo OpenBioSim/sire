@@ -207,7 +207,7 @@ QList<SysIdx> SysIdx::map(const Systems &systems) const
 
 const char *SysIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SysIdx>());
+    return Sire::typeName<SysIdx>();
 }
 
 ///////
@@ -301,7 +301,7 @@ QList<SysIdx> SysName::map(const Systems &systems) const
 
 const char *SysName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SysName>());
+    return Sire::typeName<SysName>();
 }
 
 ///////

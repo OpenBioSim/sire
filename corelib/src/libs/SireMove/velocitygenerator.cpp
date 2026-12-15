@@ -204,7 +204,7 @@ AtomVelocities NullVelocityGenerator::generate(const MoleculeView &molview, cons
 
 const char *NullVelocityGenerator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullVelocityGenerator>());
+    return Sire::typeName<NullVelocityGenerator>();
 }
 
 /////////
@@ -292,7 +292,7 @@ AtomVelocities VelocitiesFromProperty::generate(const MoleculeView &molview, con
 
 const char *VelocitiesFromProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VelocitiesFromProperty>());
+    return Sire::typeName<VelocitiesFromProperty>();
 }
 
 /////////
@@ -494,5 +494,5 @@ AtomVelocities MaxwellBoltzmann::generate(const MoleculeView &molview, const Pro
 
 const char *MaxwellBoltzmann::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MaxwellBoltzmann>());
+    return Sire::typeName<MaxwellBoltzmann>();
 }

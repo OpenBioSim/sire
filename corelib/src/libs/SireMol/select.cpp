@@ -46,7 +46,7 @@ using namespace SireMol;
 
 const char *parse_error::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<parse_error>());
+    return Sire::typeName<parse_error>();
 }
 
 static const RegisterMetaType<parse_error> r_parse;
@@ -397,7 +397,7 @@ const char *Select::what() const
 
 const char *Select::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Select>());
+    return Sire::typeName<Select>();
 }
 
 SelectResult Select::operator()(const MolGroupsBase &molgroups, const PropertyMap &map) const
@@ -722,7 +722,7 @@ bool SelectResult::operator!=(const SelectResult &other) const
 
 const char *SelectResult::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectResult>());
+    return Sire::typeName<SelectResult>();
 }
 
 const char *SelectResult::what() const
@@ -1276,7 +1276,7 @@ bool SelectResultMover::operator!=(const SelectResultMover &other) const
 
 const char *SelectResultMover::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectResultMover>());
+    return Sire::typeName<SelectResultMover>();
 }
 
 const char *SelectResultMover::what() const

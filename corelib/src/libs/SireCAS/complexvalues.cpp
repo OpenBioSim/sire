@@ -292,5 +292,5 @@ Complex ComplexValues::value(const Symbol &sym) const
 
 const char *ComplexValues::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ComplexValues>());
+    return Sire::typeName<ComplexValues>();
 }

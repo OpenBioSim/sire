@@ -124,7 +124,7 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::NullProbe)
+SIRE_DECLARE_METATYPE(SireFF::NullProbe)
 
 SIRE_EXPOSE_CLASS(SireFF::Probe)
 SIRE_EXPOSE_CLASS(SireFF::NullProbe)

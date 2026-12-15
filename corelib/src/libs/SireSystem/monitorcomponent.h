@@ -96,7 +96,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::MonitorComponent)
+SIRE_DECLARE_METATYPE(SireSystem::MonitorComponent)
 
 SIRE_EXPOSE_CLASS(SireSystem::MonitorComponent)
 

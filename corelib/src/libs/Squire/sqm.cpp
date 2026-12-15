@@ -921,5 +921,5 @@ QVector<MolarEnergy> SQM::calculatePotential(const QMPotential::Molecules &molec
 
 const char *SQM::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SQM>());
+    return Sire::typeName<SQM>();
 }

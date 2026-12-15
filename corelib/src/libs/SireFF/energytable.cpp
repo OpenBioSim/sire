@@ -865,7 +865,7 @@ QVector<Vector> MolEnergyTable::toVector(const AtomSelection &selection) const
 
 const char *MolEnergyTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolEnergyTable>());
+    return Sire::typeName<MolEnergyTable>();
 }
 
 ////////
@@ -1224,5 +1224,5 @@ void EnergyTable::assertContainsTableFor(MolNum molnum) const
 
 const char *EnergyTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<EnergyTable>());
+    return Sire::typeName<EnergyTable>();
 }

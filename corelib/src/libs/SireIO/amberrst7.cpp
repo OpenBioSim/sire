@@ -851,7 +851,7 @@ bool AmberRst7::operator!=(const AmberRst7 &other) const
 
 const char *AmberRst7::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberRst7>());
+    return Sire::typeName<AmberRst7>();
 }
 
 const char *AmberRst7::what() const

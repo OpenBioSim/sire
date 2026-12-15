@@ -733,5 +733,5 @@ size_t qHash(const SireMaths::Vector &vec)
 
 const char *Vector::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Vector>());
+    return Sire::typeName<Vector>();
 }

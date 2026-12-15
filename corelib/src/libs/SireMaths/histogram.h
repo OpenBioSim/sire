@@ -228,7 +228,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Histogram)
+SIRE_DECLARE_METATYPE(SireMaths::Histogram)
 
 SIRE_EXPOSE_CLASS(SireMaths::HistogramBin)
 SIRE_EXPOSE_CLASS(SireMaths::HistogramValue)

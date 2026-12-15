@@ -386,7 +386,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Function)
+SIRE_DECLARE_METATYPE(SireCAS::Function)
 
 SIRE_END_HEADER
 

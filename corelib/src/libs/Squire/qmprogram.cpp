@@ -405,7 +405,7 @@ QString NullQM::potentialCommandFile(const QMPotential::Molecules &, const Latti
 
 const char *NullQM::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullQM>());
+    return Sire::typeName<NullQM>();
 }
 
 NullQM *NullQM::clone() const

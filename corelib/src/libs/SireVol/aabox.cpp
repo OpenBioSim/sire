@@ -577,5 +577,5 @@ Sphere AABox::boundingSphere() const
 
 const char *AABox::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AABox>());
+    return Sire::typeName<AABox>();
 }

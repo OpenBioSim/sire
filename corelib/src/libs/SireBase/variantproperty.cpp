@@ -141,7 +141,7 @@ bool VariantProperty::operator!=(const VariantProperty &other) const
 
 const char *VariantProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VariantProperty>());
+    return Sire::typeName<VariantProperty>();
 }
 
 /** String operator */

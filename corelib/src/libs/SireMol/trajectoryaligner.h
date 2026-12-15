@@ -207,8 +207,8 @@ namespace SireMol
 
 }
 
-Q_DECLARE_METATYPE(SireMol::TrajectoryAligner)
-Q_DECLARE_METATYPE(SireMol::FrameTransform)
+SIRE_DECLARE_METATYPE(SireMol::TrajectoryAligner)
+SIRE_DECLARE_METATYPE(SireMol::FrameTransform)
 
 SIRE_EXPOSE_CLASS(SireMol::TrajectoryAligner)
 SIRE_EXPOSE_CLASS(SireMol::FrameTransform)

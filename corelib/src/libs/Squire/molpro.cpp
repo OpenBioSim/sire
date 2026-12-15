@@ -1339,5 +1339,5 @@ QVector<MolarEnergy> Molpro::calculatePotential(const QMPotential::Molecules &mo
 
 const char *Molpro::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Molpro>());
+    return Sire::typeName<Molpro>();
 }

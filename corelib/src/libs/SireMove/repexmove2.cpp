@@ -660,5 +660,5 @@ void RepExMove2::move(SupraSystem &system, int nmoves, bool record_stats)
 
 const char *RepExMove2::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RepExMove2>());
+    return Sire::typeName<RepExMove2>();
 }

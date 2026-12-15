@@ -286,7 +286,7 @@ QList<MolNum> MolIdx::map(const MolGroupsBase &molgroups) const
 
 const char *MolIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolIdx>());
+    return Sire::typeName<MolIdx>();
 }
 
 ///////
@@ -417,7 +417,7 @@ QList<MolNum> MolNum::map(const MolGroupsBase &molgroups) const
 
 const char *MolNum::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolNum>());
+    return Sire::typeName<MolNum>();
 }
 
 ///////
@@ -554,7 +554,7 @@ QList<MolNum> MolName::map(const MolGroupsBase &molgroups) const
 
 const char *MolName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolName>());
+    return Sire::typeName<MolName>();
 }
 
 //////
@@ -788,7 +788,7 @@ namespace SireID
 
     const char *IDAndSet<MolID>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<IDAndSet<MolID>>());
+        return Sire::typeName<IDAndSet<MolID>>();
     }
 
 } // end of namespace SireID
@@ -1058,7 +1058,7 @@ namespace SireID
 
     const char *IDOrSet<MolID>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<IDOrSet<MolID>>());
+        return Sire::typeName<IDOrSet<MolID>>();
     }
 
     IDOrSet<MolID> *IDOrSet<MolID>::clone() const

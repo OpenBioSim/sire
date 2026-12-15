@@ -382,7 +382,7 @@ QList<Factor> Symbol::expand(const Symbol &symbol) const
 
 const char *Symbol::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Symbol>());
+    return Sire::typeName<Symbol>();
 }
 
 Symbol *Symbol::clone() const

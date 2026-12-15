@@ -456,7 +456,7 @@ bool PolariseCharges::operator!=(const PolariseCharges &other) const
 
 const char *PolariseCharges::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PolariseCharges>());
+    return Sire::typeName<PolariseCharges>();
 }
 
 PolariseCharges *PolariseCharges::clone() const
@@ -937,7 +937,7 @@ PolariseChargesFF::~PolariseChargesFF()
 
 const char *PolariseChargesFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PolariseChargesFF>());
+    return Sire::typeName<PolariseChargesFF>();
 }
 
 /** Copy assignment operator */

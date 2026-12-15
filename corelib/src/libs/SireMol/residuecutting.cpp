@@ -139,5 +139,5 @@ MolStructureEditor ResidueCutting::operator()(MolStructureEditor &moleditor) con
 
 const char *ResidueCutting::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResidueCutting>());
+    return Sire::typeName<ResidueCutting>();
 }

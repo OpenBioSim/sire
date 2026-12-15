@@ -155,7 +155,7 @@ PerturbationsTemplate::~PerturbationsTemplate()
 
 const char *PerturbationsTemplate::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PerturbationsTemplate>());
+    return Sire::typeName<PerturbationsTemplate>();
 }
 
 /** Copy assignment operator */
@@ -754,7 +754,7 @@ bool PerturbationsLibrary::operator!=(const PerturbationsLibrary &other) const
 
 const char *PerturbationsLibrary::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PerturbationsLibrary>());
+    return Sire::typeName<PerturbationsLibrary>();
 }
 
 /** Add the templates in 'other' into this library */

@@ -180,7 +180,7 @@ NullGetPoint::~NullGetPoint()
 
 const char *NullGetPoint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullGetPoint>());
+    return Sire::typeName<NullGetPoint>();
 }
 
 /** Copy assignment operator */
@@ -277,7 +277,7 @@ GetCOGPoint::~GetCOGPoint()
 
 const char *GetCOGPoint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GetCOGPoint>());
+    return Sire::typeName<GetCOGPoint>();
 }
 
 /** Copy assignment operator */
@@ -386,7 +386,7 @@ GetCOMPoint::~GetCOMPoint()
 
 const char *GetCOMPoint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GetCOMPoint>());
+    return Sire::typeName<GetCOMPoint>();
 }
 
 /** Copy assignment operator */
@@ -495,7 +495,7 @@ GetCentroidPoint::~GetCentroidPoint()
 
 const char *GetCentroidPoint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GetCentroidPoint>());
+    return Sire::typeName<GetCentroidPoint>();
 }
 
 /** Copy assignment operator */

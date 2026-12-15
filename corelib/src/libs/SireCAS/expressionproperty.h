@@ -89,7 +89,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::ExpressionProperty)
+SIRE_DECLARE_METATYPE(SireCAS::ExpressionProperty)
 
 SIRE_EXPOSE_CLASS(SireCAS::ExpressionProperty)
 

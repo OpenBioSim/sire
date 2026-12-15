@@ -139,7 +139,7 @@ Bond::~Bond()
 
 const char *Bond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Bond>());
+    return Sire::typeName<Bond>();
 }
 
 Bond &Bond::operator=(const Bond &other)

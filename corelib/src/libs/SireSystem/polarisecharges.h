@@ -238,8 +238,8 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::PolariseCharges)
-Q_DECLARE_METATYPE(SireSystem::PolariseChargesFF)
+SIRE_DECLARE_METATYPE(SireSystem::PolariseCharges)
+SIRE_DECLARE_METATYPE(SireSystem::PolariseChargesFF)
 
 SIRE_EXPOSE_CLASS(SireSystem::PolariseCharges)
 SIRE_EXPOSE_CLASS(SireSystem::PolariseChargesFF)

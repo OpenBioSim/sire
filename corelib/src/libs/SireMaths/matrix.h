@@ -249,7 +249,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Matrix)
+SIRE_DECLARE_METATYPE(SireMaths::Matrix)
 Q_DECLARE_TYPEINFO(SireMaths::Matrix, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Matrix)

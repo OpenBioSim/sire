@@ -184,7 +184,7 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::CombinedSpace)
+SIRE_DECLARE_METATYPE(SireVol::CombinedSpace)
 
 SIRE_EXPOSE_CLASS(SireVol::CombinedSpace)
 

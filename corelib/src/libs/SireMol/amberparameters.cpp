@@ -164,7 +164,7 @@ bool AmberParameters::isCompatibleWith(const SireMol::MoleculeInfoData &molinfo)
 
 const char *AmberParameters::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberParameters>());
+    return Sire::typeName<AmberParameters>();
 }
 
 void AmberParameters::add(const BondID &bond, const double &k, const double &r0)

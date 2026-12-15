@@ -1493,5 +1493,5 @@ Molecules ProtoMS::parameterise(const Molecules &molecules, int type, const Prop
 
 const char *ProtoMS::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ProtoMS>());
+    return Sire::typeName<ProtoMS>();
 }

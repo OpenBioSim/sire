@@ -858,5 +858,5 @@ AtomCharges Mopac::calculateCharges(const Molecule &molecule, const PropertyMap 
 
 const char *Mopac::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mopac>());
+    return Sire::typeName<Mopac>();
 }

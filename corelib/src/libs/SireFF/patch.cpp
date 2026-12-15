@@ -90,7 +90,7 @@ Patch::~Patch()
 
 const char *Patch::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Patch>());
+    return Sire::typeName<Patch>();
 }
 
 /** Copy assignment operator */

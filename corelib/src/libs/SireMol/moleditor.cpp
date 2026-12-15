@@ -407,7 +407,7 @@ Molecule MolEditor::commit() const
 
 const char *MolEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolEditor>());
+    return Sire::typeName<MolEditor>();
 }
 
 //////////
@@ -850,7 +850,7 @@ MolStructureEditor::operator Molecule() const
 
 const char *MolStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolStructureEditor>());
+    return Sire::typeName<MolStructureEditor>();
 }
 
 MolStructureEditor *MolStructureEditor::clone() const

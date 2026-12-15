@@ -379,7 +379,7 @@ bool IDAssigner::updateGroup(const System &system)
 
 const char *IDAssigner::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<IDAssigner>());
+    return Sire::typeName<IDAssigner>();
 }
 
 const char *IDAssigner::what() const

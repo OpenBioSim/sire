@@ -133,7 +133,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::VolMapMonitor)
+SIRE_DECLARE_METATYPE(SireSystem::VolMapMonitor)
 
 SIRE_EXPOSE_CLASS(SireSystem::VolMapMonitor)
 

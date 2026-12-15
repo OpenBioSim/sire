@@ -204,7 +204,7 @@ namespace Squire
 
 } // namespace Squire
 
-Q_DECLARE_METATYPE(Squire::SQM)
+SIRE_DECLARE_METATYPE(Squire::SQM)
 
 SIRE_EXPOSE_CLASS(Squire::SQM)
 

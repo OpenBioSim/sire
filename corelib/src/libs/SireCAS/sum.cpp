@@ -681,7 +681,7 @@ QList<Factor> Sum::expand(const Symbol &symbol) const
 
 const char *Sum::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Sum>());
+    return Sire::typeName<Sum>();
 }
 
 Sum *Sum::clone() const

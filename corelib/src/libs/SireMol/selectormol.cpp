@@ -353,7 +353,7 @@ SelectorMol::~SelectorMol()
 
 const char *SelectorMol::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorMol>());
+    return Sire::typeName<SelectorMol>();
 }
 
 SelectorMol &SelectorMol::operator=(const SelectorMol &other)

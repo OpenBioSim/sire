@@ -187,7 +187,7 @@ bool GridInfo::operator!=(const GridInfo &other) const
 
 const char *GridInfo::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GridInfo>());
+    return Sire::typeName<GridInfo>();
 }
 
 const char *GridInfo::what() const

@@ -151,8 +151,8 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::Angle)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMM::Angle>);
+SIRE_DECLARE_METATYPE(SireMM::Angle)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMM::Angle>);
 
 SIRE_EXPOSE_CLASS(SireMM::Angle)
 SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMM::Angle>, SireMol::Mover_Angle_)

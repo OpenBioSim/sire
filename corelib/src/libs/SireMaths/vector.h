@@ -425,7 +425,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Vector)
+SIRE_DECLARE_METATYPE(SireMaths::Vector)
 Q_DECLARE_TYPEINFO(SireMaths::Vector, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Vector)

@@ -159,7 +159,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::EnergyMonitor)
+SIRE_DECLARE_METATYPE(SireSystem::EnergyMonitor)
 
 SIRE_EXPOSE_CLASS(SireSystem::EnergyMonitor)
 

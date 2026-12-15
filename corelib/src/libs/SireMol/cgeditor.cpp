@@ -255,7 +255,7 @@ CutGroup CGEditor::commit() const
 
 const char *CGEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CGEditor>());
+    return Sire::typeName<CGEditor>();
 }
 
 ////////
@@ -550,7 +550,7 @@ CGStructureEditor::operator CutGroup() const
 
 const char *CGStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CGStructureEditor>());
+    return Sire::typeName<CGStructureEditor>();
 }
 
 CGStructureEditor *CGStructureEditor::clone() const

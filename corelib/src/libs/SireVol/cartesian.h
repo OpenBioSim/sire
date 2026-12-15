@@ -147,7 +147,7 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::Cartesian)
+SIRE_DECLARE_METATYPE(SireVol::Cartesian)
 
 SIRE_EXPOSE_CLASS(SireVol::Cartesian)
 

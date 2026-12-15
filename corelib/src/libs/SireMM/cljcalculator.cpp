@@ -100,7 +100,7 @@ bool CLJCalculator::operator!=(const CLJCalculator &) const
 
 const char *CLJCalculator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJCalculator>());
+    return Sire::typeName<CLJCalculator>();
 }
 
 const char *CLJCalculator::what() const

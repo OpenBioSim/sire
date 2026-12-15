@@ -531,7 +531,7 @@ void Quaternion::renormalise()
 
 const char *Quaternion::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Quaternion>());
+    return Sire::typeName<Quaternion>();
 }
 
 /** In-place addition operator */

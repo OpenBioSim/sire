@@ -175,8 +175,8 @@ namespace SireSystem
     };
 }
 
-Q_DECLARE_METATYPE(SireSystem::SystemTrajectory)
-Q_DECLARE_METATYPE(SireSystem::MolSystemTrajectory)
+SIRE_DECLARE_METATYPE(SireSystem::SystemTrajectory)
+SIRE_DECLARE_METATYPE(SireSystem::MolSystemTrajectory)
 
 SIRE_END_HEADER
 

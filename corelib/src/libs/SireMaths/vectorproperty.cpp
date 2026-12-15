@@ -113,7 +113,7 @@ VectorArrayProperty::~VectorArrayProperty()
 
 const char *VectorArrayProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VectorArrayProperty>());
+    return Sire::typeName<VectorArrayProperty>();
 }
 
 VectorArrayProperty &VectorArrayProperty::operator=(const VectorArrayProperty &other)
@@ -195,7 +195,7 @@ VectorProperty::~VectorProperty()
 
 const char *VectorProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VectorProperty>());
+    return Sire::typeName<VectorProperty>();
 }
 
 const char *VectorProperty::what() const

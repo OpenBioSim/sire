@@ -161,7 +161,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::RBWorkspace)
+SIRE_DECLARE_METATYPE(SireMove::RBWorkspace)
 
 SIRE_END_HEADER
 

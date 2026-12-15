@@ -286,7 +286,7 @@ MolFieldTable MolFieldTable::operator-() const
 
 const char *MolFieldTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolFieldTable>());
+    return Sire::typeName<MolFieldTable>();
 }
 
 /** Initialise this table - this clears all of the fields, resetting them to zero */
@@ -1081,7 +1081,7 @@ const Vector &GridFieldTable::at(int i) const
 
 const char *GridFieldTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GridFieldTable>());
+    return Sire::typeName<GridFieldTable>();
 }
 
 /** Initialise the field at each grid point to equal 0 */
@@ -1426,7 +1426,7 @@ FieldTable::~FieldTable()
 
 const char *FieldTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FieldTable>());
+    return Sire::typeName<FieldTable>();
 }
 
 /** Copy assignment operator */

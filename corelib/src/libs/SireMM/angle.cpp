@@ -146,7 +146,7 @@ Angle::~Angle()
 
 const char *Angle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Angle>());
+    return Sire::typeName<Angle>();
 }
 
 Angle &Angle::operator=(const Angle &other)

@@ -240,7 +240,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::OpenMMMDIntegrator)
+SIRE_DECLARE_METATYPE(SireMove::OpenMMMDIntegrator)
 
 SIRE_EXPOSE_CLASS(SireMove::OpenMMMDIntegrator)
 
@@ -270,7 +270,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::OpenMMMDIntegrator)
+SIRE_DECLARE_METATYPE(SireMove::OpenMMMDIntegrator)
 
 #endif // SIRE_USE_OPENMM
 

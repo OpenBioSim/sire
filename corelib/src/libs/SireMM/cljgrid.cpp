@@ -228,7 +228,7 @@ bool CLJGrid::operator!=(const CLJGrid &other) const
 
 const char *CLJGrid::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJGrid>());
+    return Sire::typeName<CLJGrid>();
 }
 
 const char *CLJGrid::what() const

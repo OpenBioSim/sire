@@ -207,7 +207,7 @@ QList<MonitorName> MonitorIdentifier::map(const SystemMonitors &monitors) const
 
 const char *MonitorIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MonitorIdentifier>());
+    return Sire::typeName<MonitorIdentifier>();
 }
 
 MonitorIdentifier *MonitorIdentifier::clone() const

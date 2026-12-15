@@ -104,7 +104,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::zmatrix_error)
+SIRE_DECLARE_METATYPE(SireMove::zmatrix_error)
 
 SIRE_END_HEADER
 

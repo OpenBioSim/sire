@@ -101,7 +101,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::BondOrder)
+SIRE_DECLARE_METATYPE(SireMol::BondOrder)
 
 SIRE_EXPOSE_CLASS(SireMol::BondOrder)
 

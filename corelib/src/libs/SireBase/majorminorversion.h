@@ -349,8 +349,8 @@ namespace SireBase
 
 } // end of namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::MajorMinorVersion)
-Q_DECLARE_METATYPE(SireBase::Version)
+SIRE_DECLARE_METATYPE(SireBase::MajorMinorVersion)
+SIRE_DECLARE_METATYPE(SireBase::Version)
 
 SIRE_EXPOSE_CLASS(SireBase::Version)
 SIRE_EXPOSE_CLASS(SireBase::MajorMinorVersion)

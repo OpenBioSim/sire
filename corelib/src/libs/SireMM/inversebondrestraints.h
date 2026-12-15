@@ -203,8 +203,8 @@ namespace SireMM
 
 }
 
-Q_DECLARE_METATYPE(SireMM::InverseBondRestraint)
-Q_DECLARE_METATYPE(SireMM::InverseBondRestraints)
+SIRE_DECLARE_METATYPE(SireMM::InverseBondRestraint)
+SIRE_DECLARE_METATYPE(SireMM::InverseBondRestraints)
 
 SIRE_EXPOSE_CLASS(SireMM::InverseBondRestraint)
 SIRE_EXPOSE_CLASS(SireMM::InverseBondRestraints)

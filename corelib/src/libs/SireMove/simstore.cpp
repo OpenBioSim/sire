@@ -536,7 +536,7 @@ const Moves &SimStore::moves() const
 
 const char *SimStore::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SimStore>());
+    return Sire::typeName<SimStore>();
 }
 
 SimStore *SimStore::clone() const

@@ -176,9 +176,9 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::missing_bond)
-Q_DECLARE_METATYPE(SireMM::missing_angle)
-Q_DECLARE_METATYPE(SireMM::missing_dihedral)
+SIRE_DECLARE_METATYPE(SireMM::missing_bond)
+SIRE_DECLARE_METATYPE(SireMM::missing_angle)
+SIRE_DECLARE_METATYPE(SireMM::missing_dihedral)
 
 SIRE_END_HEADER
 

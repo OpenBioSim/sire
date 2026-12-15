@@ -140,7 +140,7 @@ QList<AtomIdx> CGAtomIdx::map(const MolInfo &molinfo) const
 
 const char *CGAtomIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CGAtomIdx>());
+    return Sire::typeName<CGAtomIdx>();
 }
 
 CGAtomIdx *CGAtomIdx::clone() const

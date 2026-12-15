@@ -92,7 +92,7 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::StringProperty)
+SIRE_DECLARE_METATYPE(SireBase::StringProperty)
 
 SIRE_EXPOSE_CLASS(SireBase::StringProperty)
 

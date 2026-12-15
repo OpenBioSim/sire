@@ -235,7 +235,7 @@ bool TRR::operator!=(const TRR &other) const
 
 const char *TRR::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TRR>());
+    return Sire::typeName<TRR>();
 }
 
 const char *TRR::what() const

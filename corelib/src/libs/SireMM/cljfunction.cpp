@@ -1277,7 +1277,7 @@ bool NullCLJFunction::operator!=(const NullCLJFunction &other) const
 
 const char *NullCLJFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullCLJFunction>());
+    return Sire::typeName<NullCLJFunction>();
 }
 
 const char *NullCLJFunction::what() const

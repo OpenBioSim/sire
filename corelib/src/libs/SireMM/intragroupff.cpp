@@ -612,7 +612,7 @@ void IntraGroupFF::_pvt_updateName()
 
 const char *IntraGroupFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<IntraGroupFF>());
+    return Sire::typeName<IntraGroupFF>();
 }
 
 const char *IntraGroupFF::what() const

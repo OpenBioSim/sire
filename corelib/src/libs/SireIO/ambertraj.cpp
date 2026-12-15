@@ -918,7 +918,7 @@ bool AmberTraj::operator!=(const AmberTraj &other) const
 
 const char *AmberTraj::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberTraj>());
+    return Sire::typeName<AmberTraj>();
 }
 
 const char *AmberTraj::what() const

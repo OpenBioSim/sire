@@ -205,8 +205,8 @@ namespace SireMM
 
 }
 
-Q_DECLARE_METATYPE(SireMM::MorsePotentialRestraint)
-Q_DECLARE_METATYPE(SireMM::MorsePotentialRestraints)
+SIRE_DECLARE_METATYPE(SireMM::MorsePotentialRestraint)
+SIRE_DECLARE_METATYPE(SireMM::MorsePotentialRestraints)
 
 SIRE_EXPOSE_CLASS(SireMM::MorsePotentialRestraint)
 SIRE_EXPOSE_CLASS(SireMM::MorsePotentialRestraints)

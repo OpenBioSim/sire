@@ -332,7 +332,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::NullRestraint)
+SIRE_DECLARE_METATYPE(SireMM::NullRestraint)
 
 SIRE_EXPOSE_CLASS(SireMM::Restraint)
 SIRE_EXPOSE_CLASS(SireMM::Restraint3D)

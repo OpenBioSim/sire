@@ -674,7 +674,7 @@ SelectorDihedral::~SelectorDihedral()
 
 const char *SelectorDihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorDihedral>());
+    return Sire::typeName<SelectorDihedral>();
 }
 
 SelectorDihedral &SelectorDihedral::operator=(const SelectorDihedral &other)

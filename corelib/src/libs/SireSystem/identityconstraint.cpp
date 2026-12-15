@@ -2422,7 +2422,7 @@ bool IdentityConstraint::operator!=(const IdentityConstraint &other) const
 
 const char *IdentityConstraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<IdentityConstraint>());
+    return Sire::typeName<IdentityConstraint>();
 }
 
 /** Return a string representation of this constraint */

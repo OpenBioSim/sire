@@ -291,7 +291,7 @@ namespace SireCAS
 
 }
 
-Q_DECLARE_METATYPE(SireCAS::LambdaSchedule)
+SIRE_DECLARE_METATYPE(SireCAS::LambdaSchedule)
 
 SIRE_EXPOSE_CLASS(SireCAS::LambdaSchedule)
 

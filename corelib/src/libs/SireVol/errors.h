@@ -99,7 +99,7 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::incompatible_space)
+SIRE_DECLARE_METATYPE(SireVol::incompatible_space)
 
 SIRE_END_HEADER
 

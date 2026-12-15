@@ -121,8 +121,8 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::VectorProperty)
-Q_DECLARE_METATYPE(SireMaths::VectorArrayProperty)
+SIRE_DECLARE_METATYPE(SireMaths::VectorProperty)
+SIRE_DECLARE_METATYPE(SireMaths::VectorArrayProperty)
 
 SIRE_EXPOSE_FUNCTION(SireMaths::wrap)
 

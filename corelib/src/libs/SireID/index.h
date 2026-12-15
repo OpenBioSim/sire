@@ -322,7 +322,7 @@ namespace SireID
 
 } // namespace SireID
 
-Q_DECLARE_METATYPE(SireID::Index)
+SIRE_DECLARE_METATYPE(SireID::Index)
 
 SIRE_EXPOSE_CLASS(SireID::IndexBase)
 SIRE_EXPOSE_CLASS(SireID::Index)

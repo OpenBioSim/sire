@@ -158,7 +158,7 @@ LJPerturbation::~LJPerturbation()
 
 const char *LJPerturbation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJPerturbation>());
+    return Sire::typeName<LJPerturbation>();
 }
 
 /** Copy assignment operator */

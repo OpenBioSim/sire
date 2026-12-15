@@ -192,8 +192,8 @@ namespace SireMM
 
 } // end of namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::SelectorAngle)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMM::SelectorAngle>)
+SIRE_DECLARE_METATYPE(SireMM::SelectorAngle)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMM::SelectorAngle>)
 
 SIRE_EXPOSE_CLASS(SireMM::SelectorAngle)
 

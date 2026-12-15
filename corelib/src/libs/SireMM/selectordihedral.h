@@ -203,8 +203,8 @@ namespace SireMM
 
 } // end of namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::SelectorDihedral)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMM::SelectorDihedral>)
+SIRE_DECLARE_METATYPE(SireMM::SelectorDihedral)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMM::SelectorDihedral>)
 
 SIRE_EXPOSE_CLASS(SireMM::SelectorDihedral)
 

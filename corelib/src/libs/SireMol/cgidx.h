@@ -115,7 +115,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::CGIdx);
+SIRE_DECLARE_METATYPE(SireMol::CGIdx);
 
 SIRE_EXPOSE_CLASS(SireMol::CGIdx)
 

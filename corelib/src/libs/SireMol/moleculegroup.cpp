@@ -2477,7 +2477,7 @@ void MoleculeGroup::accept()
 
 const char *MoleculeGroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MoleculeGroup>());
+    return Sire::typeName<MoleculeGroup>();
 }
 
 MoleculeGroup *MoleculeGroup::clone() const

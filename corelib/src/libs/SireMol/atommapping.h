@@ -221,7 +221,7 @@ namespace SireMol
     };
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomMapping)
+SIRE_DECLARE_METATYPE(SireMol::AtomMapping)
 
 SIRE_EXPOSE_CLASS(SireMol::AtomMapping)
 

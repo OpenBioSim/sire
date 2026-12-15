@@ -187,7 +187,7 @@ namespace Squire
 
 } // namespace Squire
 
-Q_DECLARE_METATYPE(Squire::Mopac)
+SIRE_DECLARE_METATYPE(Squire::Mopac)
 
 SIRE_EXPOSE_CLASS(Squire::Mopac)
 

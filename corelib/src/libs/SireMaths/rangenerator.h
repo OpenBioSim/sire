@@ -207,7 +207,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::RanGenerator);
+SIRE_DECLARE_METATYPE(SireMaths::RanGenerator);
 
 SIRE_EXPOSE_CLASS(SireMaths::RanGenerator)
 

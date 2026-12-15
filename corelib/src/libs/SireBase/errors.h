@@ -135,8 +135,8 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::missing_property)
-Q_DECLARE_METATYPE(SireBase::duplicate_property)
+SIRE_DECLARE_METATYPE(SireBase::missing_property)
+SIRE_DECLARE_METATYPE(SireBase::duplicate_property)
 
 SIRE_END_HEADER
 

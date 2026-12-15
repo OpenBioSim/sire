@@ -244,7 +244,7 @@ N4Matrix::~N4Matrix()
 
 const char *N4Matrix::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<N4Matrix>());
+    return Sire::typeName<N4Matrix>();
 }
 
 const char *N4Matrix::what() const

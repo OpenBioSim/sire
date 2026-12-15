@@ -85,7 +85,7 @@ namespace SireBase
         T convertTo() const
         {
             if (not this->canConvert<T>())
-                this->throwInvalidCast(QMetaType::typeName(qMetaTypeId<T>()));
+                this->throwInvalidCast(Sire::typeName<T>());
 
             return this->value<T>();
         }
@@ -106,7 +106,7 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::VariantProperty)
+SIRE_DECLARE_METATYPE(SireBase::VariantProperty)
 
 SIRE_EXPOSE_CLASS(SireBase::VariantProperty)
 

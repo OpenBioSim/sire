@@ -655,7 +655,7 @@ Function Function::operator()(const Symbol &sym0, const Symbol &sym1, const Symb
 
 const char *Function::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Function>());
+    return Sire::typeName<Function>();
 }
 
 Function *Function::clone() const

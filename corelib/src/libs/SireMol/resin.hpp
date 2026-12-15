@@ -146,7 +146,7 @@ namespace SireMol
     template <class GROUP>
     SIRE_OUTOFLINE_TEMPLATE const char *ResIn<GROUP>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<ResIn<GROUP>>());
+        return Sire::typeName<ResIn<GROUP>>();
     }
 
     template <class GROUP>

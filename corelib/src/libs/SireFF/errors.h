@@ -402,15 +402,15 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::missing_component)
-Q_DECLARE_METATYPE(SireFF::missing_function)
-Q_DECLARE_METATYPE(SireFF::missing_forcefield)
-Q_DECLARE_METATYPE(SireFF::missing_derivative)
-Q_DECLARE_METATYPE(SireFF::missing_parameter)
-Q_DECLARE_METATYPE(SireFF::duplicate_component)
-Q_DECLARE_METATYPE(SireFF::duplicate_function)
-Q_DECLARE_METATYPE(SireFF::duplicate_forcefield)
-Q_DECLARE_METATYPE(SireFF::invalid_group)
+SIRE_DECLARE_METATYPE(SireFF::missing_component)
+SIRE_DECLARE_METATYPE(SireFF::missing_function)
+SIRE_DECLARE_METATYPE(SireFF::missing_forcefield)
+SIRE_DECLARE_METATYPE(SireFF::missing_derivative)
+SIRE_DECLARE_METATYPE(SireFF::missing_parameter)
+SIRE_DECLARE_METATYPE(SireFF::duplicate_component)
+SIRE_DECLARE_METATYPE(SireFF::duplicate_function)
+SIRE_DECLARE_METATYPE(SireFF::duplicate_forcefield)
+SIRE_DECLARE_METATYPE(SireFF::invalid_group)
 
 SIRE_END_HEADER
 

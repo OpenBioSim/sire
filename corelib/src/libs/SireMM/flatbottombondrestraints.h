@@ -208,8 +208,8 @@ namespace SireMM
 
 }
 
-Q_DECLARE_METATYPE(SireMM::FlatBottomBondRestraint)
-Q_DECLARE_METATYPE(SireMM::FlatBottomBondRestraints)
+SIRE_DECLARE_METATYPE(SireMM::FlatBottomBondRestraint)
+SIRE_DECLARE_METATYPE(SireMM::FlatBottomBondRestraints)
 
 SIRE_EXPOSE_CLASS(SireMM::FlatBottomBondRestraint)
 SIRE_EXPOSE_CLASS(SireMM::FlatBottomBondRestraints)

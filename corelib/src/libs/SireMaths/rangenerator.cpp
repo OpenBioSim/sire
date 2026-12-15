@@ -939,5 +939,5 @@ void RanGenerator::seedGlobal(const RanGenerator &rangen)
 
 const char *RanGenerator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RanGenerator>());
+    return Sire::typeName<RanGenerator>();
 }

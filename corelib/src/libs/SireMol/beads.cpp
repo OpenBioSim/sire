@@ -126,7 +126,7 @@ bool Beads::operator!=(const Beads &other) const
 
 const char *Beads::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Beads>());
+    return Sire::typeName<Beads>();
 }
 
 Beads *Beads::clone() const

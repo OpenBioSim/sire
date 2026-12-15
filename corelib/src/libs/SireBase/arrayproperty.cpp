@@ -131,7 +131,7 @@ DoubleArrayProperty::~DoubleArrayProperty()
 
 const char *DoubleArrayProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DoubleArrayProperty>());
+    return Sire::typeName<DoubleArrayProperty>();
 }
 
 DoubleArrayProperty &DoubleArrayProperty::operator=(const DoubleArrayProperty &other)
@@ -317,7 +317,7 @@ IntegerArrayProperty::~IntegerArrayProperty()
 
 const char *IntegerArrayProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<IntegerArrayProperty>());
+    return Sire::typeName<IntegerArrayProperty>();
 }
 
 IntegerArrayProperty &IntegerArrayProperty::operator=(const IntegerArrayProperty &other)
@@ -491,7 +491,7 @@ StringArrayProperty::~StringArrayProperty()
 
 const char *StringArrayProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<StringArrayProperty>());
+    return Sire::typeName<StringArrayProperty>();
 }
 
 StringArrayProperty &StringArrayProperty::operator=(const StringArrayProperty &other)

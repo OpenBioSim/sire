@@ -152,7 +152,7 @@ SimpleRange *SimpleRange::clone() const
 
 const char *SimpleRange::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SimpleRange>());
+    return Sire::typeName<SimpleRange>();
 }
 
 const char *SimpleRange::what() const

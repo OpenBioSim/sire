@@ -248,7 +248,7 @@ bool EnergyMonitor::operator!=(const EnergyMonitor &other) const
 /** Return the typename of the class */
 const char *EnergyMonitor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<EnergyMonitor>());
+    return Sire::typeName<EnergyMonitor>();
 }
 
 /** Return the array of all accumulated coulomb energies */

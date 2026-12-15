@@ -206,7 +206,7 @@ QList<ResIdx> ResIdentifier::map(const MolInfo &molinfo) const
 
 const char *ResIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResIdentifier>());
+    return Sire::typeName<ResIdentifier>();
 }
 
 ///////
@@ -295,7 +295,7 @@ QList<ResIdx> ResIdx::map(const MolInfo &molinfo) const
 
 const char *ResIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResIdx>());
+    return Sire::typeName<ResIdx>();
 }
 
 ///////
@@ -397,7 +397,7 @@ QList<ResIdx> ResName::map(const MolInfo &molinfo) const
 
 const char *ResName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResName>());
+    return Sire::typeName<ResName>();
 }
 
 ///////
@@ -511,7 +511,7 @@ QList<ResIdx> ResNum::map(const MolInfo &molinfo) const
 
 const char *ResNum::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResNum>());
+    return Sire::typeName<ResNum>();
 }
 
 ResIdentifier *ResIdentifier::clone() const

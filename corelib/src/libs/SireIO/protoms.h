@@ -433,7 +433,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::ProtoMS)
+SIRE_DECLARE_METATYPE(SireIO::ProtoMS)
 
 SIRE_EXPOSE_CLASS(SireIO::ProtoMS)
 SIRE_EXPOSE_CLASS(SireIO::ProtoMSParameters)

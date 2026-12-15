@@ -1124,5 +1124,5 @@ Vector Cartesian::getBoxCenter(const Vector &, const Vector &center) const
 
 const char *Cartesian::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Cartesian>());
+    return Sire::typeName<Cartesian>();
 }

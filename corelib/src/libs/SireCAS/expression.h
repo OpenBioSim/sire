@@ -388,7 +388,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Expression)
+SIRE_DECLARE_METATYPE(SireCAS::Expression)
 
 SIRE_EXPOSE_CLASS(SireCAS::Expression)
 SIRE_EXPOSE_FUNCTION(SireCAS::pow)

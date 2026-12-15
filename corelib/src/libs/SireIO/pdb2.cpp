@@ -598,7 +598,7 @@ qint64 PDBAtom::getCharge() const
 /** Return the C++ name for this class */
 const char *PDBAtom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PDBAtom>());
+    return Sire::typeName<PDBAtom>();
 }
 
 /** Return a PDB record line for this atom. */
@@ -946,7 +946,7 @@ bool PDB2::operator!=(const PDB2 &other) const
 /** Return the C++ name for this class */
 const char *PDB2::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PDB2>());
+    return Sire::typeName<PDB2>();
 }
 
 /** Return the C++ name for this class */

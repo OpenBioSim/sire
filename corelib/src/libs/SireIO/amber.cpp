@@ -2306,7 +2306,7 @@ void Amber::writeCrd(const MoleculeGroup &mols, const Space &space, const QStrin
 
 const char *Amber::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Amber>());
+    return Sire::typeName<Amber>();
 }
 
 void Amber::set14Factors(double coul_14, double lj_14)

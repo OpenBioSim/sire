@@ -378,7 +378,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Chain);
+SIRE_DECLARE_METATYPE(SireMol::Chain);
 
 // Q_DECLARE_METATYPE(SireMol::Mover< SireMol::Selector<SireMol::Chain> >);
 
@@ -389,7 +389,7 @@ SIRE_EXPOSE_ALIAS(SireMol::Selector<SireMol::Chain>, SireMol::Selector_Chain_)
 
 #include "mover.hpp"
 
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Chain>);
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Chain>);
 
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 

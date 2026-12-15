@@ -226,7 +226,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Values)
+SIRE_DECLARE_METATYPE(SireCAS::Values)
 
 SIRE_EXPOSE_CLASS(SireCAS::Values)
 

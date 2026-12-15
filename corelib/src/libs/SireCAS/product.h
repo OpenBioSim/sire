@@ -150,7 +150,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Product)
+SIRE_DECLARE_METATYPE(SireCAS::Product)
 
 SIRE_EXPOSE_CLASS(SireCAS::Product)
 

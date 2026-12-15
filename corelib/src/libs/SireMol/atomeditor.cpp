@@ -310,7 +310,7 @@ AtomStructureEditor AtomEditor::reparent(const SegID &segid) const
 
 const char *AtomEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomEditor>());
+    return Sire::typeName<AtomEditor>();
 }
 
 /////////
@@ -602,7 +602,7 @@ AtomStructureEditor::operator Atom() const
 
 const char *AtomStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomStructureEditor>());
+    return Sire::typeName<AtomStructureEditor>();
 }
 
 AtomStructureEditor *AtomStructureEditor::clone() const

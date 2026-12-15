@@ -699,7 +699,7 @@ bool AtomIdx::operator==(const SireID::ID &other) const
 
 const char *AtomIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomIdx>());
+    return Sire::typeName<AtomIdx>();
 }
 
 /////////
@@ -813,7 +813,7 @@ QList<AtomIdx> AtomNum::map(const MolInfo &molinfo) const
 
 const char *AtomNum::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomNum>());
+    return Sire::typeName<AtomNum>();
 }
 
 /////////
@@ -915,7 +915,7 @@ QList<AtomIdx> AtomName::map(const MolInfo &molinfo) const
 
 const char *AtomName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomName>());
+    return Sire::typeName<AtomName>();
 }
 
 // fully instantiate Specify<AtomID>
