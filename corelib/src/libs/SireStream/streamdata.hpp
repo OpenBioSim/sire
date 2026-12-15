@@ -33,8 +33,8 @@
 #include <QLocale>
 #include <QStringList>
 
-#include <memory>
 #include <boost/tuple/tuple.hpp>
+#include <memory>
 
 #include "md5sum.h"
 
@@ -86,7 +86,7 @@ namespace SireStream
 
             void operator()(void const *ptr) const
             {
-                QMetaType::destroy(id, const_cast<void *>(ptr));
+                QMetaType(id).destroy(const_cast<void *>(ptr));
             }
 
         private:

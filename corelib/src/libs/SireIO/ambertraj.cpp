@@ -257,10 +257,10 @@ public:
             if (newline_length == -1)
             {
                 // how many bytes for a newline (\n or \r\n?)
-                newline_length = ts->pos() - start_frame_pos - line.count();
+                newline_length = ts->pos() - start_frame_pos - line.size();
             }
 
-            const auto length = line.count() + newline_length;
+            const auto length = line.size() + newline_length;
             nread_bytes += length;
 
             lines_per_frame += 1;
@@ -484,7 +484,7 @@ public:
 
         for (const auto &line : lines)
         {
-            const auto length = line.count();
+            const auto length = line.size();
 
             bool line_ok = false;
 

@@ -394,16 +394,16 @@ void SimStore::packToDisk(const QString &tempdir)
         throw SireError::file_error(QObject::tr("There was an error writing the packed SimStore to disk. "
                                                 "Maybe you don't have write permission or maybe there is not "
                                                 "enough disk space (we require at least %1 MB)")
-                                        .arg(compressed_data.count() / (1024.0 * 1024.0)),
+                                        .arg(compressed_data.size() / (1024.0 * 1024.0)),
                                     CODELOC);
     }
-    else if (nbytes != compressed_data.count())
+    else if (nbytes != compressed_data.size())
     {
         throw SireError::file_error(QObject::tr("There was a problem writing the packed SimStore to disk. "
                                                 "Only %1 bytes were written, out of the necessary %2 bytes. "
                                                 "Maybe the disk became full while it was being written?")
                                         .arg(nbytes)
-                                        .arg(compressed_data.count()),
+                                        .arg(compressed_data.size()),
                                     CODELOC);
     }
 

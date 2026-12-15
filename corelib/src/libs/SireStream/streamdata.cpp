@@ -49,6 +49,7 @@
 
 #include "registeralternativename.h"
 #include "shareddatastream.h"
+#include "sireqmetatype.h"
 
 #include "sire_version.h" // CONDITIONAL_INCLUDE
 
@@ -864,8 +865,8 @@ FileHeader::FileHeader(const QStringList &typ_names, const QByteArray &compresse
 
     data_digest = MD5Sum(compressed_data);
 
-    compressed_size = compressed_data.count();
-    uncompressed_size = raw_data.count();
+    compressed_size = compressed_data.size();
+    uncompressed_size = raw_data.size();
 
     system_info = getSystemInfo();
 
@@ -933,7 +934,12 @@ QString FileHeader::toString() const
         .arg(sysinfo.join("\n*              : "), build_version, build_repository)
         .arg(double(compressed_size) / 1024.0)
         .arg(double(uncompressed_size) / 1024.0)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 2, 0)
+        .arg(QLocale::territoryToString(system_locale.territory()),
+             QLocale::languageToString(system_locale.language()));
+#else
         .arg(QLocale::countryToString(system_locale.country()), QLocale::languageToString(system_locale.language()));
+#endif
 }
 
 /** Return the property associated with the passed key. Raises an exception
@@ -1232,7 +1238,7 @@ namespace SireStream
                     QString type_name = objects.at(i).get<1>();
 
                     // get the ID number of this type
-                    int id = QMetaType::type(type_name.toLatin1().constData());
+                    int id = Sire::metaTypeId(type_name.toLatin1().constData());
 
                     if (id == 0 or not QMetaType::isRegistered(id))
                         throw SireError::unknown_type(QObject::tr("The object with type \"%1\" does not appear to have been "
@@ -1242,7 +1248,7 @@ namespace SireStream
                                                           .arg(QMetaType::isRegistered(id)),
                                                       CODELOC);
 
-                    if (not QMetaType::save(ds2, id, objects.at(i).get<0>()))
+                    if (not Sire::saveMetaType(ds2, id, objects.at(i).get<0>()))
                         throw SireError::program_bug(QObject::tr("There was an error saving the object of type \"%1\". "
                                                                  "Has the programmer remembered to add a RegisterMetaType "
                                                                  "for this class?")
@@ -1344,7 +1350,7 @@ namespace SireStream
                     QString type_name = objects.at(i).get<1>();
 
                     // get the ID number of this type
-                    int id = QMetaType::type(type_name.toLatin1().constData());
+                    int id = Sire::metaTypeId(type_name.toLatin1().constData());
 
                     if (id == 0 or not QMetaType::isRegistered(id))
                         throw SireError::unknown_type(QObject::tr("The object with type \"%1\" does not appear to have been "
@@ -1354,7 +1360,7 @@ namespace SireStream
                                                           .arg(QMetaType::isRegistered(id)),
                                                       CODELOC);
 
-                    if (not QMetaType::save(ds2, id, objects.at(i).get<0>().get()))
+                    if (not Sire::saveMetaType(ds2, id, objects.at(i).get<0>().get()))
                         throw SireError::program_bug(QObject::tr("There was an error saving the object of type \"%1\". "
                                                                  "Has the programmer remembered to add a RegisterMetaType "
                                                                  "for this class?")
@@ -1415,7 +1421,7 @@ namespace SireStream
                 throw SireError::file_error(QObject::tr("There was an error writing to the file %1. Is there enough space to "
                                                         "to write a file of %d bytes?")
                                                 .arg(filename)
-                                                .arg(data.count()),
+                                                .arg(data.size()),
                                             CODELOC);
         }
 
@@ -1434,7 +1440,7 @@ namespace SireStream
                 throw SireError::file_error(QObject::tr("There was an error writing to the file %1. Is there enough space to "
                                                         "to write a file of %d bytes?")
                                                 .arg(filename)
-                                                .arg(data.count()),
+                                                .arg(data.size()),
                                             CODELOC);
         }
 
@@ -1556,7 +1562,7 @@ namespace SireStream
                 QString datatype = header.dataTypes().at(i);
 
                 // get the type that represents this name
-                int id = QMetaType::type(datatype.toLatin1().constData());
+                int id = Sire::metaTypeId(datatype.toLatin1().constData());
 
                 if (id == 0 or not QMetaType::isRegistered(id))
                 {
@@ -1565,7 +1571,7 @@ namespace SireStream
 
                     foreach (QString altname, altnames)
                     {
-                        id = QMetaType::type(altname.toLatin1().constData());
+                        id = Sire::metaTypeId(altname.toLatin1().constData());
 
                         if (id != 0 and QMetaType::isRegistered(id))
                         {
@@ -1585,7 +1591,7 @@ namespace SireStream
                 }
 
                 // create a default-constructed object of this type
-                shared_ptr<void> ptr(QMetaType::create(id, 0), detail::void_deleter(id));
+                shared_ptr<void> ptr(QMetaType(id).create(), detail::void_deleter(id));
 
                 if (ptr.get() == 0)
                     throw SireError::program_bug(QObject::tr("Could not create an object of type \"%1\" despite "
@@ -1595,7 +1601,7 @@ namespace SireStream
                                                  CODELOC);
 
                 // load the object from the datastream
-                if (not QMetaType::load(ds2, id, ptr.get()))
+                if (not Sire::loadMetaType(ds2, id, ptr.get()))
                     throw SireError::program_bug(
                         QObject::tr("There was an error loading the object of type \"%1\"").arg(datatype), CODELOC);
 

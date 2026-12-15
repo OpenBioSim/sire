@@ -38,6 +38,8 @@
 #include "SireStream/datastream.h"
 #include "SireStream/shareddatastream.h"
 
+#include "sireqmetatype.h"
+
 SIRE_BEGIN_HEADER
 
 namespace SireStream
@@ -62,7 +64,7 @@ namespace SireStream
             const char *objname = ptr->what();
 
             // get the ID number of this type
-            int id = QMetaType::type(objname);
+            int id = Sire::metaTypeId(objname);
 
             if (id == 0 or not QMetaType::isRegistered(id))
                 throw SireError::unknown_type(QObject::tr("The object with type \"%1\" does not appear to have been "
@@ -76,7 +78,7 @@ namespace SireStream
             ds << QString(objname);
 
             // use the QMetaType streaming function to save this object
-            if (not QMetaType::save(ds, id, ptr.get()))
+            if (not Sire::saveMetaType(ds, id, ptr.get()))
                 throw SireError::program_bug(
                     QObject::tr("There was an error saving the object of type \"%1\". "
                                 "Has the programmer remembered to add a RegisterMetaType for this class?")
@@ -112,7 +114,7 @@ namespace SireStream
         else
         {
             // get the type that represents this name
-            int id = QMetaType::type(type_name.toLatin1().constData());
+            int id = Sire::metaTypeId(type_name.toLatin1().constData());
 
             if (id == 0 or not QMetaType::isRegistered(id))
                 throw SireError::unknown_type(QObject::tr("Cannot deserialise an object of type \"%1\". "
@@ -123,7 +125,7 @@ namespace SireStream
                                               CODELOC);
 
             // create a default-constructed object of this type
-            ptr.reset(static_cast<T *>(QMetaType::create(id, 0)));
+            ptr.reset(static_cast<T *>(QMetaType(id).create()));
 
             if (ptr.get() == 0)
                 throw SireError::program_bug(QObject::tr("Could not create an object of type \"%1\" despite "
@@ -133,7 +135,7 @@ namespace SireStream
                                              CODELOC);
 
             // load the object from the datastream
-            if (not QMetaType::load(ds, id, ptr.get()))
+            if (not Sire::loadMetaType(ds, id, ptr.get()))
                 throw SireError::program_bug(
                     QObject::tr("There was an error loading the object of type \"%1\"").arg(type_name), CODELOC);
         }

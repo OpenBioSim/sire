@@ -520,8 +520,12 @@ QPair<QTemporaryFile *, std::shared_ptr<RestoredPage>> PageHandler::store(const 
         // compress the data and write it to a temporary file
         QByteArray compressed_data = qCompress(data, 9);
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        auto checksum = qChecksum(compressed_data);
+#else
         auto checksum = qChecksum(compressed_data.constData(),
                                   compressed_data.size());
+#endif
 
         if (compressed_data.size() != cache_file->write(compressed_data))
         {
@@ -570,7 +574,11 @@ std::shared_ptr<RestoredPage> PageHandler::restore(QTemporaryFile &pagefile)
     QMutexLocker lkr(&mutex);
 
     auto checksum = checksums.value(&pagefile, 0);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    auto readsum = qChecksum(compressed_data);
+#else
     auto readsum = qChecksum(compressed_data.constData(), compressed_data.size());
+#endif
 
     if (checksum != readsum)
     {

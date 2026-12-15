@@ -433,25 +433,25 @@ QString PDBAtom::toPDBName() const
      */
 
     // Truncate the name to 4 characters.
-    if (pdb_name.count() > 4)
+    if (pdb_name.size() > 4)
         pdb_name = pdb_name.left(4);
 
     // Apply formatting rules.
-    else if (pdb_name.count() < 4)
+    else if (pdb_name.size() < 4)
     {
-        if (pdb_name.count() == 3)
+        if (pdb_name.size() == 3)
         {
             if (pdb_name[0].isDigit())
                 pdb_name.append(" ");
             else
                 pdb_name.prepend(" ");
         }
-        else if (pdb_name.count() == 2)
+        else if (pdb_name.size() == 2)
         {
             pdb_name.prepend(" ");
             pdb_name.append(" ");
         }
-        else if (pdb_name.count() == 1)
+        else if (pdb_name.size() == 1)
         {
             pdb_name.prepend(" ");
             pdb_name.append("  ");
@@ -676,7 +676,7 @@ QString PDBAtom::toPDBRecord() const
 
     // Append the element (right-justified).
     auto el = element.left(2);
-    if (el.count() == 1)
+    if (el.size() == 1)
         el = QString(" %1").arg(el);
     line.append(QString("          %1").arg(el));
 

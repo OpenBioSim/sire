@@ -246,7 +246,7 @@ ErrorPacket &ErrorPacket::operator=(const ErrorPacket &other)
     the packet is being written */
 int ErrorPacket::approximatePacketSize() const
 {
-    return error_data.count() + WorkPacketBase::approximatePacketSize();
+    return error_data.size() + WorkPacketBase::approximatePacketSize();
 }
 
 /** Return whether or not the work has finished */

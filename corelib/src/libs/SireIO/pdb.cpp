@@ -31,6 +31,8 @@
 #include <QStringList>
 #include <QTextStream>
 
+#include <cstdio>
+
 #include "pdb.h"
 
 #include "SireMol/element.h"
@@ -442,8 +444,8 @@ PDBAtom PDBAtom::readFromLine(const QString &line, int linenum)
     char idline[31];
     idline[30] = '\0';
 
-    qsnprintf(idline, 30, "%4s %3s %1s %4d%1s %4s", qPrintable(atom.name), qPrintable(atom.resname),
-              qPrintable(atom.chainid), atom.resseq, qPrintable(atom.icode), qPrintable(atom.segid));
+    std::snprintf(idline, 30, "%4s %3s %1s %4d%1s %4s", qPrintable(atom.name), qPrintable(atom.resname),
+                  qPrintable(atom.chainid), atom.resseq, qPrintable(atom.icode), qPrintable(atom.segid));
 
     atom.idstring = QString::fromLocal8Bit(idline);
 

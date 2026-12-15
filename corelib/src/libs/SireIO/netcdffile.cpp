@@ -354,14 +354,14 @@ static QVector<QVariant> extract_values(const QByteArray &memdata, int nc_type, 
 {
 // ensure there is enough space in the data
 #ifdef SIRE_USE_NETCDF
-    if (nvals > (memdata.count() / nc_type_to_size(nc_type)))
+    if (nvals > (memdata.size() / nc_type_to_size(nc_type)))
     {
         throw SireError::invalid_arg(
             QObject::tr("You cannot read %1 values, as the array has only allocated space (%2) "
                         "for %3 values of type %4.")
                 .arg(nvals)
-                .arg(memdata.count())
-                .arg(memdata.count() / nc_type_to_size(nc_type))
+                .arg(memdata.size())
+                .arg(memdata.size() / nc_type_to_size(nc_type))
                 .arg(nc_type_to_string(nc_type)),
             CODELOC);
     }
@@ -454,7 +454,7 @@ static QVariant extract_value(const QByteArray &memdata, int nc_type)
 {
 // see if this is a single value or an array
 #ifdef SIRE_USE_NETCDF
-    int nvals = memdata.count() / nc_type_to_size(nc_type);
+    int nvals = memdata.size() / nc_type_to_size(nc_type);
 #else
     int nvals = 0;
 #endif
@@ -1706,7 +1706,7 @@ void NetCDFFile::_lkr_writeHeader(const QHash<QString, QString> &globals, const 
 
             // save the attribute to the file
             call_netcdf_function([&]()
-                                 { return nc_put_att_text(hndl, NC_GLOBAL, c_name.constData(), c_att.count(), c_att.constData()); });
+                                 { return nc_put_att_text(hndl, NC_GLOBAL, c_name.constData(), c_att.size(), c_att.constData()); });
         }
 
         // now write all of the attributes
@@ -1737,7 +1737,7 @@ void NetCDFFile::_lkr_writeHeader(const QHash<QString, QString> &globals, const 
                 case NC_CHAR:
                 {
                     const QByteArray c_att = att_value.toString().toUtf8();
-                    size_t len = c_att.count();
+                    size_t len = c_att.size();
 
                     call_netcdf_function(
                         [&]()

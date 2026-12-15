@@ -119,17 +119,17 @@ static QPair<QString, shared_ptr<QTemporaryFile>> writeToDisk(const QByteArray &
         throw SireError::file_error(QObject::tr("There was an error writing the trajectory to disk. "
                                                 "Maybe you don't have write permission or maybe there is not "
                                                 "enough disk space (we require at least %1 MB in %2)")
-                                        .arg(data.count() / (1024.0 * 1024.0))
+                                        .arg(data.size() / (1024.0 * 1024.0))
                                         .arg(save_dir),
                                     CODELOC);
     }
-    else if (nbytes != data.count())
+    else if (nbytes != data.size())
     {
         throw SireError::file_error(QObject::tr("There was a problem writing the trajectory to disk. "
                                                 "Only %1 bytes were written, out of the necessary %2 bytes. "
                                                 "Maybe the disk became full while it was being written (to %3)?")
                                         .arg(nbytes)
-                                        .arg(data.count())
+                                        .arg(data.size())
                                         .arg(save_dir),
                                     CODELOC);
     }
@@ -386,17 +386,17 @@ void TrajectoryMonitor::writeToDisk(const QString &file_template) const
             throw SireError::file_error(QObject::tr("There was an error writing a trajectory frame to disk. "
                                                     "Maybe you don't have write permission or maybe there is not "
                                                     "enough disk space (we require at least %1 MB for %2)")
-                                            .arg(data.count() / (1024.0 * 1024.0))
+                                            .arg(data.size() / (1024.0 * 1024.0))
                                             .arg(filename),
                                         CODELOC);
         }
-        else if (nbytes != data.count())
+        else if (nbytes != data.size())
         {
             throw SireError::file_error(QObject::tr("There was a problem writing the trajectory frame to disk. "
                                                     "Only %1 bytes were written, out of the necessary %2 bytes. "
                                                     "Maybe the disk became full while it was being written (to %3)?")
                                             .arg(nbytes)
-                                            .arg(data.count())
+                                            .arg(data.size())
                                             .arg(filename),
                                         CODELOC);
         }
@@ -409,7 +409,7 @@ void TrajectoryMonitor::writeToDisk(const QString &file_template) const
             QString suffix = QFileInfo(filename).completeSuffix();
 
             if (not suffix.isEmpty())
-                filename.replace(filename.lastIndexOf(suffix), suffix.count(), "xsc");
+                filename.replace(filename.lastIndexOf(suffix), suffix.size(), "xsc");
             else
                 filename += ".xsc";
 

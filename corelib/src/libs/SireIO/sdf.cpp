@@ -391,7 +391,7 @@ namespace SireIO
                 {
                     auto k = key.trimmed();
                     k.truncate(195);
-                    if (k.count() == 0)
+                    if (k.size() == 0)
 
                         if (not data.contains(k))
                         {
@@ -1381,7 +1381,7 @@ void SDF::parseMoleculeLines(const PropertyMap &map, const QStringList &l)
                                                     "have enough characters! '%1' / %2. It should be "
                                                     "at least 39 characters wide.")
                                             .arg(counts_line)
-                                            .arg(counts_line.count()));
+                                            .arg(counts_line.size()));
         return;
     }
 
@@ -1887,7 +1887,7 @@ MolEditor SDF::getMolecule(int imol, const PropertyMap &map) const
     if (not sdf_props.isEmpty())
         mol.setProperty(map["sdf_properties"], sdf_props);
 
-    if (sdfmol.comment.count() > 0)
+    if (sdfmol.comment.size() > 0)
         mol.setProperty(map["comment"], SireBase::wrap(sdfmol.comment));
 
     auto sdf_counts = sdfmol.getCounts();

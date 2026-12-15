@@ -299,7 +299,7 @@ void AmberRstFile::writeHeader(const QString &title, int nframes, int natoms,
         }
     }
 
-    if (t.count() > 80)
+    if (t.size() > 80)
     {
         globals.insert("title", t.mid(0, 80));
     }

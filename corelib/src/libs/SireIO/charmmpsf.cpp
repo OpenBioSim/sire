@@ -2149,7 +2149,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                 QString line = parameter_lines[i].simplified();
 
                 // Blank line.
-                if (line.count() == 0)
+                if (line.size() == 0)
                 {
                     is_blank_line = true;
                     break;
@@ -2192,7 +2192,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                 QString line = parameter_lines[i].simplified();
 
                 // Blank line.
-                if (line.count() == 0)
+                if (line.size() == 0)
                 {
                     is_blank_line = true;
                     break;
@@ -2235,7 +2235,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                 QString line = parameter_lines[i].simplified();
 
                 // Blank line.
-                if (line.count() == 0)
+                if (line.size() == 0)
                 {
                     is_blank_line = true;
                     break;
@@ -2325,7 +2325,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                 QString line = parameter_lines[i].simplified();
 
                 // Blank line.
-                if (line.count() == 0)
+                if (line.size() == 0)
                 {
                     is_blank_line = true;
                     break;
@@ -2374,7 +2374,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                         QString line = parameter_lines[i].simplified();
 
                         // Blank line.
-                        if (line.count() == 0)
+                        if (line.size() == 0)
                         {
                             is_blank_line = true;
                             break;

@@ -28,6 +28,8 @@
 
 #include "SireError/errors.h"
 
+#include "sireqmetatype.h"
+
 #include <QDebug>
 
 using namespace SireBase;
@@ -45,7 +47,7 @@ SharedPolyPointerBase::~SharedPolyPointerBase()
 void SharedPolyPointerBase::save(QDataStream &ds, const char *objname, const void *data)
 {
     // get the ID number of this type
-    int id = QMetaType::type(objname);
+    int id = Sire::metaTypeId(objname);
 
     if (id == 0 or not QMetaType::isRegistered(id))
         throw SireError::unknown_type(QObject::tr("The object with type \"%1\" does not appear to have been "
@@ -59,7 +61,7 @@ void SharedPolyPointerBase::save(QDataStream &ds, const char *objname, const voi
     ds << QString(objname);
 
     // use the QMetaType streaming function to save this table
-    if (not QMetaType::save(ds, id, data))
+    if (not Sire::saveMetaType(ds, id, data))
         throw SireError::program_bug(
             QObject::tr("There was an error saving the object of type \"%1\". "
                         "Has the programmer remembered to add a RegisterMetaType for this class?")
@@ -86,7 +88,7 @@ void *SharedPolyPointerBase::read(QDataStream &ds, void *ptr, const char *objnam
     else
     {
         // get the type that represents this name
-        int id = QMetaType::type(type_name.toLatin1().constData());
+        int id = Sire::metaTypeId(type_name.toLatin1().constData());
 
         if (id == 0 or not QMetaType::isRegistered(id))
             throw SireError::unknown_type(QObject::tr("Cannot deserialise an object of type \"%1\". "
@@ -101,7 +103,7 @@ void *SharedPolyPointerBase::read(QDataStream &ds, void *ptr, const char *objnam
         if (ptr == 0 or type_name != QLatin1String(objname))
         {
             // create a default-constructed object of this type
-            ptr = QMetaType::create(id, 0);
+            ptr = QMetaType(id).create();
 
             if (not ptr)
                 throw SireError::program_bug(QObject::tr("Could not create an object of type \"%1\" despite "
@@ -112,7 +114,7 @@ void *SharedPolyPointerBase::read(QDataStream &ds, void *ptr, const char *objnam
         }
 
         // load the object from the datastream
-        if (not QMetaType::load(ds, id, ptr))
+        if (not Sire::loadMetaType(ds, id, ptr))
             throw SireError::program_bug(
                 QObject::tr("There was an error loading the object of type \"%1\"").arg(type_name), CODELOC);
 
