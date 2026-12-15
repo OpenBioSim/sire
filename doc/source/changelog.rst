@@ -368,6 +368,16 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   tutorial. The perturbed-state terms were mapped through the merged molecule's atom layout
   rather than the perturbed molecule's.
 
+* Added support for building against Qt 6 as well as Qt 5. Qt versions before 5.15 are
+  no longer supported.
+
+* Fixed ``FFComponent::componentName()`` returning an empty string rather than the name
+  of the component.
+
+* Fixed ``ChunkedHash::value()`` with a default value always reading the first chunk. It
+  returned a default-constructed value rather than the one passed for keys held in other
+  chunks or missing, and read out of bounds when the hash was empty.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
