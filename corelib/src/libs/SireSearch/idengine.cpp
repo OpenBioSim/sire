@@ -515,11 +515,9 @@ SelectEnginePtr IDNameEngine::construct(IDObject o, NameValues vals)
                         CODELOC);
                 }
 
-// optimise (JIT-compile) the regular expression now as it will
-// be used a lot
-#if QT_VERSION >= QT_VERSION_CHECK(5, 4, 0)
-                regexp.optimize(); // introduced in Qt 5.4
-#endif
+                // optimise (JIT-compile) the regular expression now as it will
+                // be used a lot
+                regexp.optimize();
 
                 ptr->regexps.append(regexp);
             }

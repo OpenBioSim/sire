@@ -27,23 +27,23 @@
 #include <Python.h>
 #include <boost/python.hpp>
 
-#include <QVector>
 #include <QSet>
+#include <QVector>
 
 #include <boost/tuple/tuple.hpp>
 
-#include "Helpers/convertlist.hpp"
+#include "Base/convertpackedarray.hpp"
 #include "Helpers/convertdict.hpp"
+#include "Helpers/convertlist.hpp"
 #include "Helpers/convertset.hpp"
 #include "Helpers/tuples.hpp"
-#include "Base/convertpackedarray.hpp"
 
-#include "SireBase/propertymap.h"
-#include "SireBase/unittest.h"
-#include "SireBase/propertylist.h"
 #include "SireBase/numberproperty.h"
-#include "SireBase/stringproperty.h"
 #include "SireBase/properties.h"
+#include "SireBase/propertylist.h"
+#include "SireBase/propertymap.h"
+#include "SireBase/stringproperty.h"
+#include "SireBase/unittest.h"
 
 #include "SireCAS/expressionproperty.h"
 
@@ -62,65 +62,65 @@ struct from_py_PropertyList
         boost::python::converter::registry::push_back(
             &convertible,
             &construct,
-            bp::type_id< PropertyList >());
+            bp::type_id<PropertyList>());
     }
 
-    template<class T>
+    template <class T>
     static bool can_convert_to_property(const T &val)
     {
         return bp::extract<double>(val).check() or
                bp::extract<QString>(val).check() or
-               bp::extract<const Property*>(val).check() or
-               bp::extract<const SireCAS::ExBase*>(val).check() or
-               bp::extract<const SireCAS::Expression*>(val).check();
+               bp::extract<const Property *>(val).check() or
+               bp::extract<const SireCAS::ExBase *>(val).check() or
+               bp::extract<const SireCAS::Expression *>(val).check();
     }
 
-    template<class T>
+    template <class T>
     static PropertyPtr convert_to_property(const T &val)
     {
-        //number
+        // number
         {
             bp::extract<double> e(val);
             if (e.check())
                 return NumberProperty(e());
         }
-        //string
+        // string
         {
             bp::extract<QString> e(val);
             if (e.check())
                 return StringProperty(e());
         }
-        //Property class
+        // Property class
         {
-            bp::extract<const Property*> e(val) BOOST_EXTRACT_WORKAROUND;
+            bp::extract<const Property *> e(val) BOOST_EXTRACT_WORKAROUND;
             if (e.check())
-                return PropertyPtr( *(e()) );
+                return PropertyPtr(*(e()));
         }
-        //SireCAS::ExBase class
+        // SireCAS::ExBase class
         {
-            bp::extract<const SireCAS::ExBase*> e(val) BOOST_EXTRACT_WORKAROUND;
+            bp::extract<const SireCAS::ExBase *> e(val) BOOST_EXTRACT_WORKAROUND;
             if (e.check())
-                return SireCAS::ExpressionProperty( *(e()) );
+                return SireCAS::ExpressionProperty(*(e()));
         }
-        //SireCAS::Expression class
+        // SireCAS::Expression class
         {
-            bp::extract<const SireCAS::Expression*> e(val) BOOST_EXTRACT_WORKAROUND;
+            bp::extract<const SireCAS::Expression *> e(val) BOOST_EXTRACT_WORKAROUND;
             if (e.check())
-                return SireCAS::ExpressionProperty( *(e()) );
+                return SireCAS::ExpressionProperty(*(e()));
         }
 
         return PropertyPtr();
     }
 
-    static bool is_list(PyObject* obj_ptr)
+    static bool is_list(PyObject *obj_ptr)
     {
         if (PyTuple_Check(obj_ptr))
         {
-            bp::tuple t( bp::handle<>(bp::borrowed(obj_ptr)) );
+            bp::tuple t(bp::handle<>(bp::borrowed(obj_ptr)));
 
             int n = PyTuple_Size(obj_ptr);
 
-            for (int i=0; i<n; ++i)
+            for (int i = 0; i < n; ++i)
             {
                 if (not can_convert_to_property(t[i]))
                     return false;
@@ -130,11 +130,11 @@ struct from_py_PropertyList
         }
         else if (PyList_Check(obj_ptr))
         {
-            bp::list l( bp::handle<>(bp::borrowed(obj_ptr)) );
+            bp::list l(bp::handle<>(bp::borrowed(obj_ptr)));
 
             int n = PyList_Size(obj_ptr);
 
-            for (int i=0; i<n; ++i)
+            for (int i = 0; i < n; ++i)
             {
                 if (not can_convert_to_property(l[i]))
                     return false;
@@ -146,17 +146,17 @@ struct from_py_PropertyList
             return false;
     }
 
-    static bool is_list_of_list(PyObject* obj_ptr)
+    static bool is_list_of_list(PyObject *obj_ptr)
     {
         if (PyTuple_Check(obj_ptr))
         {
-            bp::tuple t( bp::handle<>(bp::borrowed(obj_ptr)) );
+            bp::tuple t(bp::handle<>(bp::borrowed(obj_ptr)));
 
             int n = PyTuple_Size(obj_ptr);
 
-            for (int i=0; i<n; ++i)
+            for (int i = 0; i < n; ++i)
             {
-                if ( from_py_PropertyList::is_list( bp::object(t[i]).ptr()) )
+                if (from_py_PropertyList::is_list(bp::object(t[i]).ptr()))
                     return true;
             }
 
@@ -164,13 +164,13 @@ struct from_py_PropertyList
         }
         else if (PyList_Check(obj_ptr))
         {
-            bp::list l( bp::handle<>(bp::borrowed(obj_ptr)) );
+            bp::list l(bp::handle<>(bp::borrowed(obj_ptr)));
 
             int n = PyList_Size(obj_ptr);
 
-            for (int i=0; i<n; ++i)
+            for (int i = 0; i < n; ++i)
             {
-                if ( from_py_PropertyList::is_list( bp::object(l[i]).ptr()) )
+                if (from_py_PropertyList::is_list(bp::object(l[i]).ptr()))
                     return true;
             }
 
@@ -182,7 +182,7 @@ struct from_py_PropertyList
 
     /** Test whether or not it is possible to convert the PyObject
         to a PropertyList */
-    static void* convertible(PyObject* obj_ptr)
+    static void *convertible(PyObject *obj_ptr)
     {
         if (from_py_PropertyList::is_list(obj_ptr))
             return obj_ptr;
@@ -194,37 +194,37 @@ struct from_py_PropertyList
             return 0;
     }
 
-    static PropertyList convertToList(PyObject* obj_ptr)
+    static PropertyList convertToList(PyObject *obj_ptr)
     {
-        //this is a single list
+        // this is a single list
         if (PyTuple_Check(obj_ptr))
         {
-            //this is a tuple
-            bp::tuple t( bp::handle<>(bp::borrowed(obj_ptr)) );
+            // this is a tuple
+            bp::tuple t(bp::handle<>(bp::borrowed(obj_ptr)));
 
             int n = PyTuple_Size(obj_ptr);
 
             PropertyList list;
 
-            for (int i=0; i<n; ++i)
+            for (int i = 0; i < n; ++i)
             {
-                list.append( convert_to_property(t[i]) );
+                list.append(convert_to_property(t[i]));
             }
 
             return list;
         }
         else if (PyList_Check(obj_ptr))
         {
-            //this is a list
-            bp::list l( bp::handle<>(bp::borrowed(obj_ptr)) );
+            // this is a list
+            bp::list l(bp::handle<>(bp::borrowed(obj_ptr)));
 
             int n = PyList_Size(obj_ptr);
 
             PropertyList list;
 
-            for (int i=0; i<n; ++i)
+            for (int i = 0; i < n; ++i)
             {
-                list.append( convert_to_property(l[i]) );
+                list.append(convert_to_property(l[i]));
             }
 
             return list;
@@ -236,8 +236,8 @@ struct from_py_PropertyList
     /** Construct a PropertyList from the PyObject pointed to
         by 'obj_ptr' */
     static void construct(
-        PyObject* obj_ptr,
-        bp::converter::rvalue_from_python_stage1_data* data)
+        PyObject *obj_ptr,
+        bp::converter::rvalue_from_python_stage1_data *data)
     {
         PropertyList list;
 
@@ -245,17 +245,17 @@ struct from_py_PropertyList
         {
             if (PyTuple_Check(obj_ptr))
             {
-                bp::tuple t( bp::handle<>(bp::borrowed(obj_ptr)) );
+                bp::tuple t(bp::handle<>(bp::borrowed(obj_ptr)));
 
                 int n = PyTuple_Size(obj_ptr);
 
-                for (int i=0; i<n; ++i)
+                for (int i = 0; i < n; ++i)
                 {
                     PropertyList sublist = from_py_PropertyList::convertToList(
-                                                          bp::object(t[i]).ptr());
+                        bp::object(t[i]).ptr());
 
                     if (sublist.count() == 0)
-                        list.append( convert_to_property(t[i]) );
+                        list.append(convert_to_property(t[i]));
                     else if (sublist.count() == 1)
                         list.append(sublist.at(0));
                     else
@@ -264,17 +264,17 @@ struct from_py_PropertyList
             }
             else if (PyList_Check(obj_ptr))
             {
-                bp::list l( bp::handle<>(bp::borrowed(obj_ptr)) );
+                bp::list l(bp::handle<>(bp::borrowed(obj_ptr)));
 
                 int n = PyList_Size(obj_ptr);
 
-                for (int i=0; i<n; ++i)
+                for (int i = 0; i < n; ++i)
                 {
                     PropertyList sublist = from_py_PropertyList::convertToList(
-                                                        bp::object(l[i]).ptr());
+                        bp::object(l[i]).ptr());
 
                     if (sublist.count() == 0)
-                        list.append( convert_to_property(l[i]) );
+                        list.append(convert_to_property(l[i]));
                     else if (sublist.count() == 1)
                         list.append(sublist.at(0));
                     else
@@ -287,12 +287,12 @@ struct from_py_PropertyList
             list = from_py_PropertyList::convertToList(obj_ptr);
         }
 
-        //locate the storage space for the result
-        void* storage =
-            ( (bp::converter::rvalue_from_python_storage<PropertyList>*)data )->storage.bytes;
+        // locate the storage space for the result
+        void *storage =
+            ((bp::converter::rvalue_from_python_storage<PropertyList> *)data)->storage.bytes;
 
-        //create the PropertyList
-        new (storage) PropertyList( list );
+        // create the PropertyList
+        new (storage) PropertyList(list);
 
         data->convertible = storage;
     }
@@ -300,27 +300,21 @@ struct from_py_PropertyList
 
 void register_PropertyList()
 {
-    //bp::to_python_converter< C, to_py_PackedArray<C> >();
+    // bp::to_python_converter< C, to_py_PackedArray<C> >();
 
-    bp::converter::registry::push_back( &from_py_PropertyList::convertible,
-                                        &from_py_PropertyList::construct,
-                                        bp::type_id<PropertyList>() );
+    bp::converter::registry::push_back(&from_py_PropertyList::convertible,
+                                       &from_py_PropertyList::construct,
+                                       bp::type_id<PropertyList>());
 }
 
 void register_SireBase_containers()
 {
-    register_list< QList< std::shared_ptr<UnitTest> > >();
-    register_list< QList< PropertyPtr > >();
+    register_list<QList<std::shared_ptr<UnitTest>>>();
+    register_list<QList<PropertyPtr>>();
 
     register_PropertyList();
 
-    register_list< QList< Properties > >();
+    register_list<QList<Properties>>();
 
-    #if QT_VERSION >= QT_VERSION_CHECK(4, 2, 0)
-    register_dict< QHash<QString,PropertyName> >();
-
-    #else
-    register_dict< QHash<QString,PropertyName>, QString, PropertyName>();
-
-    #endif
+    register_dict<QHash<QString, PropertyName>>();
 }

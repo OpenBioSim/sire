@@ -1377,29 +1377,6 @@ AtomNum MoleculeInfoData::number(AtomIdx atomidx) const
     return atoms_by_index[atomidx].number;
 }
 
-#if QT_VERSION < QT_VERSION_CHECK(4, 3, 0)
-/** This function provides the same functionality as the Qt 4.3 QMultiHash::remove(Key, Value) function */
-template <class Key, class T>
-void remove_from_hash(QMultiHash<Key, T> &hash, const Key &key, const T &value)
-{
-    // get all items with this key
-    QList<T> values = hash.values(key);
-
-    // remove all item with this value
-    if (values.removeAll(value) > 0)
-    {
-        // some items were removed
-        hash.remove(key);
-
-        // put them back into the hash in the right order
-        for (int i = values.count() - 1; i >= 0; ++i)
-        {
-            hash.insertMulti(key, values.at(i));
-        }
-    }
-}
-#endif
-
 /** Return the alternate name of the specified atom */
 const AtomName &MoleculeInfoData::alternateName(const AtomID &atomid) const
 {
@@ -1555,21 +1532,13 @@ MoleculeInfoData MoleculeInfoData::rename(AtomIdx atomidx, const AtomName &newna
 
     AtomInfo &atom = newinfo.atoms_by_index[atomidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.atoms_by_name.remove(atom.name, atomidx);
-#else
-    ::remove_from_hash(newinfo.atoms_by_name, QString(atom.name), atomidx);
-#endif
 
     if (not atom.residx.isNull())
     {
         ResInfo &residue = newinfo.res_by_index[atom.residx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
         residue.atoms_by_name.remove(atom.name, atomidx);
-#else
-        ::remove_from_hash(residue.atoms_by_name, QString(atom.name), atomidx);
-#endif
 
         if (not newname.isNull())
             residue.atoms_by_name.insert(newname, atomidx);
@@ -1602,11 +1571,7 @@ MoleculeInfoData MoleculeInfoData::renumber(AtomIdx atomidx, const AtomNum &newn
 
     AtomInfo &atom = newinfo.atoms_by_index[atomidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.atoms_by_num.remove(atom.number, atomidx);
-#else
-    ::remove_from_hash(newinfo.atoms_by_num, atom.number, atomidx);
-#endif
 
     if (not newnum.isNull())
         newinfo.atoms_by_num.insert(newnum, atomidx);
@@ -1712,11 +1677,7 @@ MoleculeInfoData MoleculeInfoData::rename(ResIdx residx, const ResName &newname)
 
     ResInfo &residue = newinfo.res_by_index[residx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.res_by_name.remove(residue.name, residx);
-#else
-    ::remove_from_hash(newinfo.res_by_name, QString(residue.name), residx);
-#endif
 
     if (not newname.isNull())
         newinfo.res_by_name.insert(newname, residx);
@@ -1745,11 +1706,7 @@ MoleculeInfoData MoleculeInfoData::renumber(ResIdx residx, const ResNum &newnum)
 
     ResInfo &residue = newinfo.res_by_index[residx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.res_by_num.remove(residue.number, residx);
-#else
-    ::remove_from_hash(newinfo.res_by_num, residue.number, residx);
-#endif
 
     if (not newnum.isNull())
         newinfo.res_by_num.insert(newnum, residx);
@@ -1777,11 +1734,7 @@ MoleculeInfoData MoleculeInfoData::rename(CGIdx cgidx, const CGName &newname) co
 
     CGInfo &cgroup = newinfo.cg_by_index[cgidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.cg_by_name.remove(cgroup.name, cgidx);
-#else
-    ::remove_from_hash(newinfo.cg_by_name, QString(cgroup.name), cgidx);
-#endif
 
     if (not newname.isNull())
         newinfo.cg_by_name.insert(newname, cgidx);
@@ -1809,11 +1762,7 @@ MoleculeInfoData MoleculeInfoData::rename(ChainIdx chainidx, const ChainName &ne
 
     ChainInfo &chain = newinfo.chains_by_index[chainidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.chains_by_name.remove(chain.name, chainidx);
-#else
-    ::remove_from_hash(newinfo.chains_by_name, QString(chain.name), chainidx);
-#endif
 
     if (not newname.isNull())
         newinfo.chains_by_name.insert(newname, chainidx);
@@ -1841,11 +1790,7 @@ MoleculeInfoData MoleculeInfoData::rename(SegIdx segidx, const SegName &newname)
 
     SegInfo &segment = newinfo.seg_by_index[segidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.seg_by_name.remove(segment.name, segidx);
-#else
-    ::remove_from_hash(newinfo.seg_by_name, QString(segment.name), segidx);
-#endif
 
     if (not newname.isNull())
         newinfo.seg_by_name.insert(newname, segidx);

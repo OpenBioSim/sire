@@ -429,11 +429,7 @@ bool Process::wait(int ms)
     QElapsedTimer t;
     t.start();
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     if (d->datamutex.tryLock(ms))
-#else
-    if (d->datamutex.tryLock())
-#endif
     {
         if (not d->is_running)
         {

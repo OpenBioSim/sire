@@ -29,13 +29,7 @@
 
 #include "sireglobal.h"
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 4, 0)
 #include <QAtomicInt>
-#elif QT_VERSION >= QT_VERSION_CHECK(4, 1, 0)
-#include <QAtomic>
-#else
-#error You need at least Qt Version 4.1
-#endif
 
 #include <boost/throw_exception.hpp>
 

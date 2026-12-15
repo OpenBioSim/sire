@@ -27,20 +27,20 @@
 #include <Python.h>
 #include <boost/python.hpp>
 
-#include <QVector>
 #include <QSet>
+#include <QVector>
 
 #include <boost/tuple/tuple.hpp>
 
-#include "Helpers/convertlist.hpp"
 #include "Helpers/convertdict.hpp"
+#include "Helpers/convertlist.hpp"
 #include "Helpers/convertset.hpp"
 #include "Helpers/tuples.hpp"
 
-#include "SireCAS/symbol.h"
-#include "SireCAS/expression.h"
-#include "SireCAS/symbolvalue.h"
 #include "SireCAS/complexvalues.h"
+#include "SireCAS/expression.h"
+#include "SireCAS/symbol.h"
+#include "SireCAS/symbolvalue.h"
 
 using namespace SireCAS;
 
@@ -48,45 +48,28 @@ using boost::python::register_tuple;
 
 void register_SireCAS_containers()
 {
-    register_list< QList<Expression> >();
-    register_list< QVector<Expression> >();
+    register_list<QList<Expression>>();
+    register_list<QVector<Expression>>();
 
-    register_list< QList<Factor> >();
+    register_list<QList<Factor>>();
 
-    register_list< QList<Symbol> >();
-    register_list< QVector<Symbol> >();
+    register_list<QList<Symbol>>();
+    register_list<QVector<Symbol>>();
 
-    register_list< QList<SymbolValue> >();
-    register_list< QList<SymbolComplex> >();
-    register_list< QList<SymbolExpression> >();
+    register_list<QList<SymbolValue>>();
+    register_list<QList<SymbolComplex>>();
+    register_list<QList<SymbolExpression>>();
 
-    #if QT_VERSION >= QT_VERSION_CHECK(4, 2, 0)
-    register_set< QSet<SymbolID> >();
-    register_set< QSet<Symbol> >();
+    register_set<QSet<SymbolID>>();
+    register_set<QSet<Symbol>>();
 
-    register_set< Symbols >();
+    register_set<Symbols>();
 
-    register_dict< QHash<SymbolID,Complex> >();
-    register_dict< QHash<SymbolID,Expression> >();
-    register_dict< QHash<SymbolID,double> >();
+    register_dict<QHash<SymbolID, Complex>>();
+    register_dict<QHash<SymbolID, Expression>>();
+    register_dict<QHash<SymbolID, double>>();
 
-    register_dict< QHash<Symbol,double> >();
-    register_dict< QHash<Symbol,Complex> >();
-    register_dict< QHash<Symbol,Expression> >();
-
-    #else
-    register_set< QSet<SymbolID>, SymbolID >();
-    register_set< QSet<Symbol>, Symbol >();
-
-    register_set< Symbols, Symbol >();
-
-    register_dict< QHash<SymbolID,Complex>, SymbolID, Complex >();
-    register_dict< QHash<SymbolID,Expression>, SymbolID, Expression >();
-    register_dict< QHash<SymbolID,double>, SymbolID, double >();
-
-    register_dict< QHash<Symbol,double>, Symbol, double >();
-    register_dict< QHash<Symbol,Complex>, Symbol, Complex >();
-    register_dict< QHash<Symbol,Expression>, Symbol, Expression >();
-
-    #endif
+    register_dict<QHash<Symbol, double>>();
+    register_dict<QHash<Symbol, Complex>>();
+    register_dict<QHash<Symbol, Expression>>();
 }

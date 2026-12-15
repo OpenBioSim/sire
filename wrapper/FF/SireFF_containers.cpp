@@ -27,16 +27,16 @@
 #include <Python.h>
 #include <boost/python.hpp>
 
-#include <QVector>
 #include <QSet>
+#include <QVector>
 
 #include <boost/tuple/tuple.hpp>
 
-#include "Helpers/convertlist.hpp"
+#include "Base/convertpackedarray.hpp"
 #include "Helpers/convertdict.hpp"
+#include "Helpers/convertlist.hpp"
 #include "Helpers/convertset.hpp"
 #include "Helpers/tuples.hpp"
-#include "Base/convertpackedarray.hpp"
 
 #include "SireFF/ffname.h"
 #include "SireFF/forcefield.h"
@@ -52,16 +52,10 @@ using boost::python::register_tuple;
 
 void register_SireFF_containers()
 {
-    register_list< QVector<ForceField> >();
-    register_list< QVector<ForceFields> >();
-    register_list< QVector<PointPtr> >();
-    register_list< QList<PointPtr> >();
+    register_list<QVector<ForceField>>();
+    register_list<QVector<ForceFields>>();
+    register_list<QVector<PointPtr>>();
+    register_list<QList<PointPtr>>();
 
-    #if QT_VERSION >= QT_VERSION_CHECK(4, 2, 0)
-    register_dict< QHash<FFName,Properties> >();
-
-    #else
-    register_dict< QHash<FFName,Properties>, FFName, Properties > >();
-
-    #endif
+    register_dict<QHash<FFName, Properties>>();
 }

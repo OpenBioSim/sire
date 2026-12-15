@@ -11,11 +11,11 @@
 
 #ifdef __cplusplus
 
-#include <qmetatype.h>
-#include <QString>
 #include <QList>
 #include <QSet>
+#include <QString>
 #include <QVector>
+#include <qmetatype.h>
 
 #if __cplusplus >= 201703L
 // Need to define this with C++17 so that
@@ -27,42 +27,6 @@
 #endif
 #endif
 
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-// Newer Qt moves QString::SkipEmptyParts to the Qt namespace,
-// and deprecates the functions that use the QString value.
-// However, Qt < 5.14 doesn't have SkipEmptyParts defined in
-// the Qt namespace, so we need to do this here
-namespace Qt
-{
-    const auto SkipEmptyParts = QString::SkipEmptyParts;
-}
-
-// Older Qt also uses a now deprecated way to initialise QSets
-template <class T>
-inline QSet<T> convert_to_qset(const QList<T> &l)
-{
-    return l.toSet();
-}
-
-template <class T>
-inline QSet<T> convert_to_qset(const QVector<T> &v)
-{
-    return v.toList().toSet();
-}
-
-template <class T>
-inline QList<T> convert_to_qlist(const QVector<T> &v)
-{
-    return v.toList();
-}
-
-template <class T>
-inline QList<T> convert_to_qlist(const QSet<T> &s)
-{
-    return s.toList();
-}
-#else
-// Newer Qt also has a different way of initialising QSet!
 template <class T>
 inline QSet<T> convert_to_qset(const QList<T> &l)
 {
@@ -86,7 +50,6 @@ inline QList<T> convert_to_qlist(const QSet<T> &s)
 {
     return QList<T>(s.begin(), s.end());
 }
-#endif
 
 #include <boost/current_function.hpp>
 // macro used to return the current file and line as a QString
