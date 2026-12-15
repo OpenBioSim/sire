@@ -62,7 +62,7 @@ namespace SireMol
     {
 
         friend SIREMOL_EXPORT QDataStream & ::operator<< <>(QDataStream &, const AtomsIn<GROUP> &);
-        friend SIREMOL_EXPORT QDataStream & ::operator>><>(QDataStream &, AtomsIn<GROUP> &);
+        friend SIREMOL_EXPORT QDataStream & ::operator>> <>(QDataStream &, AtomsIn<GROUP> &);
 
     public:
         AtomsIn();
@@ -152,9 +152,9 @@ namespace SireMol
         if (strt == 0 and end == -1)
             return QString("(%1).atoms()").arg(groupid.toString());
         else if (strt == end)
-            return QString("(%1).atom(%2)").arg(groupid.toString()).arg(strt);
+            return QString("(%1).atom(%2)").arg(groupid.toString()).arg(strt.value());
         else
-            return QString("(%1).atoms(%2,%3)").arg(groupid.toString()).arg(strt).arg(end);
+            return QString("(%1).atoms(%2,%3)").arg(groupid.toString()).arg(strt.value()).arg(end.value());
     }
 
     /** Copy assignment operator */

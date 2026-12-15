@@ -29,8 +29,8 @@
 #include "molecule.h"
 #include "partialmolecule.h"
 #include "selector.hpp"
-#include "viewsofmol.h"
 #include "selectormol.h"
+#include "viewsofmol.h"
 
 #include "editor.hpp"
 #include "mover.hpp"
@@ -656,7 +656,7 @@ void Molecules::assertContains(MolNum molnum) const
     if (not mols.contains(molnum))
         throw SireMol::missing_molecule(QObject::tr("The molecule with number %1 is not present in this set "
                                                     "(that contains the molecules with numbers %2).")
-                                            .arg(molnum)
+                                            .arg(molnum.value())
                                             .arg(Sire::toString(this->molNums())),
                                         CODELOC);
 }
@@ -672,7 +672,7 @@ const ViewsOfMol &Molecules::operator[](MolNum molnum) const
     if (it == mols.end())
         throw SireMol::missing_molecule(QObject::tr("The molecule with number %1 is not present in this set "
                                                     "(that contains the molecules with numbers %2).")
-                                            .arg(molnum)
+                                            .arg(molnum.value())
                                             .arg(Sire::toString(this->molNums())),
                                         CODELOC);
 

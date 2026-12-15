@@ -483,7 +483,7 @@ Residue ResID::selectFrom(const Molecules &molecules, const PropertyMap &map) co
         throw SireMol::duplicate_residue(QObject::tr("While only one molecule (MolNum == %1) "
                                                      "contains an atom that matches this ID (%2), it contains "
                                                      "more than one atom that matches.")
-                                             .arg(atoms.data().number())
+                                             .arg(atoms.data().number().value())
                                              .arg(this->toString()),
                                          CODELOC);
 

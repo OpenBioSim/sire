@@ -947,7 +947,7 @@ QList<AtomIdx> NullBeading::atomIdxs(const MoleculeInfoData &moldata, const Bead
 {
     throw SireError::invalid_index(QObject::tr("The NullBeading beader creates no beads, so there is no bead with "
                                                "index %1.")
-                                       .arg(bead),
+                                       .arg(bead.value()),
                                    CODELOC);
 
     return QList<AtomIdx>();

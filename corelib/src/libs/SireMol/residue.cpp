@@ -192,7 +192,7 @@ bool Residue::operator!=(const Residue &other) const
 /** Return a string representation of this residue */
 QString Residue::toString() const
 {
-    QString n = QString("%1:%2").arg(this->name()).arg(this->number());
+    QString n = QString("%1:%2").arg(this->name()).arg(this->number().value());
 
     return QObject::tr("Residue( %1 num_atoms=%2 )").arg(n, -7).arg(this->nAtoms());
 }
@@ -363,7 +363,7 @@ void Residue::assertContainsProperty(const PropertyName &key) const
         throw SireBase::missing_property(QObject::tr("There is no residue property at key \"%1\" for the "
                                                      "residue %2 (%3) in the molecule \"%4\".")
                                              .arg(key.toString(), this->name())
-                                             .arg(this->number())
+                                             .arg(this->number().value())
                                              .arg(d->name()),
                                          CODELOC);
 }
@@ -378,7 +378,7 @@ void Residue::assertContainsMetadata(const PropertyName &metakey) const
         throw SireBase::missing_property(QObject::tr("There is no residue metadata at metakey \"%1\" for the "
                                                      "residue %2 (%3) in the molecule \"%4\".")
                                              .arg(metakey.toString(), this->name())
-                                             .arg(this->number())
+                                             .arg(this->number().value())
                                              .arg(d->name()),
                                          CODELOC);
 }
@@ -395,7 +395,7 @@ void Residue::assertContainsMetadata(const PropertyName &key, const PropertyName
                                                      "property at key \"%2\" for the "
                                                      "residue %2 (%3) in the molecule \"%4\".")
                                              .arg(metakey.toString(), key.toString(), this->name())
-                                             .arg(this->number())
+                                             .arg(this->number().value())
                                              .arg(d->name()),
                                          CODELOC);
 }

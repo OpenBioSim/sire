@@ -810,7 +810,7 @@ SelectorMol SelectorMol::molecules(const MolNum &molnum, const PropertyMap &) co
 
     if (m.isEmpty())
         throw SireMol::missing_molecule(
-            QObject::tr("There is no molecule with number %1 in this container.").arg(molnum), CODELOC);
+            QObject::tr("There is no molecule with number %1 in this container.").arg(molnum.value()), CODELOC);
 
     return m;
 }

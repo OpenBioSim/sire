@@ -2215,7 +2215,7 @@ QList<AtomIdx> MoleculeInfoData::getAtomsIn(ResIdx residx, const AtomName &name)
         throw SireMol::missing_atom(QObject::tr("There is no atom called \"%1\" in the residue at index %2 "
                                                 "in the layout \"%3\".")
                                         .arg(name)
-                                        .arg(residx)
+                                        .arg(residx.value())
                                         .arg(uid.toString()),
                                     CODELOC);
 
@@ -2291,7 +2291,7 @@ QList<AtomIdx> MoleculeInfoData::getAtomsIn(ChainIdx chainidx, const AtomName &n
         throw SireMol::missing_atom(QObject::tr("There are no atoms called \"%1\" in the chain at index "
                                                 "%2 in the layout \"%3\".")
                                         .arg(name)
-                                        .arg(chainidx)
+                                        .arg(chainidx.value())
                                         .arg(uid.toString()),
                                     CODELOC);
 
@@ -2606,7 +2606,7 @@ ChainIdx MoleculeInfoData::parentChain(ResIdx residx) const
 
     if (chainidx.isNull())
         throw SireMol::missing_chain(
-            QObject::tr("The residue at index '%1' has not been added to any chain!").arg(residx), CODELOC);
+            QObject::tr("The residue at index '%1' has not been added to any chain!").arg(residx.value()), CODELOC);
 
     return chainidx;
 }
@@ -2640,7 +2640,7 @@ ResIdx MoleculeInfoData::parentResidue(AtomIdx atomidx) const
 
     if (residx.isNull())
         throw SireMol::missing_residue(
-            QObject::tr("The atom at index %1 has not been added to any residue!").arg(atomidx), CODELOC);
+            QObject::tr("The atom at index %1 has not been added to any residue!").arg(atomidx.value()), CODELOC);
 
     return residx;
 }
@@ -2692,7 +2692,7 @@ SegIdx MoleculeInfoData::parentSegment(AtomIdx atomidx) const
 
     if (segidx.isNull())
         throw SireMol::missing_segment(
-            QObject::tr("The atom at index %1 has not been added to any segment!").arg(atomidx), CODELOC);
+            QObject::tr("The atom at index %1 has not been added to any segment!").arg(atomidx.value()), CODELOC);
 
     return segidx;
 }
@@ -3627,7 +3627,7 @@ QList<ResIdx> MoleculeInfoData::map(ResNum num) const
 
     if (residxs.isEmpty())
         throw SireMol::missing_residue(QObject::tr("There is no residue with the number \"%1\" in the layout \"%2\".")
-                                           .arg(num)
+                                           .arg(num.value())
                                            .arg(uid.toString()),
                                        CODELOC);
 
@@ -3648,7 +3648,7 @@ QList<ResIdx> MoleculeInfoData::map(ResIdx idx) const
 
     if (idxs.isEmpty())
         throw SireError::invalid_index(
-            QObject::tr("There is no residue with the index \"%1\" in the layout \"%2\".").arg(idx).arg(uid.toString()),
+            QObject::tr("There is no residue with the index \"%1\" in the layout \"%2\".").arg(idx.value()).arg(uid.toString()),
             CODELOC);
 
     return idxs;
@@ -3699,7 +3699,7 @@ QList<ChainIdx> MoleculeInfoData::map(ChainIdx idx) const
 
     if (idxs.isEmpty())
         throw SireError::invalid_index(
-            QObject::tr("There is no chain with the index \"%1\" in the layout \"%2\".").arg(idx).arg(uid.toString()),
+            QObject::tr("There is no chain with the index \"%1\" in the layout \"%2\".").arg(idx.value()).arg(uid.toString()),
             CODELOC);
 
     return idxs;
@@ -3746,7 +3746,7 @@ QList<SegIdx> MoleculeInfoData::map(SegIdx idx) const
 
     if (idxs.isEmpty())
         throw SireError::invalid_index(
-            QObject::tr("There is no segment with the index \"%1\" in the layout \"%2\".").arg(idx).arg(uid.toString()),
+            QObject::tr("There is no segment with the index \"%1\" in the layout \"%2\".").arg(idx.value()).arg(uid.toString()),
             CODELOC);
 
     return idxs;
@@ -3793,7 +3793,7 @@ QList<CGIdx> MoleculeInfoData::map(CGIdx idx) const
 
     if (idxs.isEmpty())
         throw SireError::invalid_index(QObject::tr("There is no CutGroup with the index \"%1\" in the layout \"%2\".")
-                                           .arg(idx)
+                                           .arg(idx.value())
                                            .arg(uid.toString()),
                                        CODELOC);
 
@@ -3838,7 +3838,7 @@ QList<AtomIdx> MoleculeInfoData::map(AtomNum num) const
 
     if (atomidxs.isEmpty())
         throw SireMol::missing_atom(
-            QObject::tr("There is no atom with the number \"%1\" in the layout \"%2\".").arg(num).arg(uid.toString()),
+            QObject::tr("There is no atom with the number \"%1\" in the layout \"%2\".").arg(num.value()).arg(uid.toString()),
             CODELOC);
 
     return atomidxs;
@@ -3855,7 +3855,7 @@ QList<AtomIdx> MoleculeInfoData::map(AtomIdx idx) const
 
     if (atomidxs.isEmpty())
         throw SireError::invalid_index(
-            QObject::tr("There is no atom with the index \"%1\" in the layout \"%2\".").arg(idx).arg(uid.toString()),
+            QObject::tr("There is no atom with the index \"%1\" in the layout \"%2\".").arg(idx.value()).arg(uid.toString()),
             CODELOC);
 
     return atomidxs;
@@ -3888,7 +3888,7 @@ void MoleculeInfoData::assertContains(AtomIdx atomidx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no atom at index %1. nAtoms() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(atomidx)
+                                           .arg(atomidx.value())
                                            .arg(nAtoms())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -3909,7 +3909,7 @@ void MoleculeInfoData::assertContains(CGIdx cgidx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no CutGroup at index %1. nCutGroups() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(cgidx)
+                                           .arg(cgidx.value())
                                            .arg(nCutGroups())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -3930,7 +3930,7 @@ void MoleculeInfoData::assertContains(ResIdx residx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no residue at index %1. nResidues() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(residx)
+                                           .arg(residx.value())
                                            .arg(nResidues())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -3951,7 +3951,7 @@ void MoleculeInfoData::assertContains(ChainIdx chainidx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no chain at index %1. nChains() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(chainidx)
+                                           .arg(chainidx.value())
                                            .arg(nChains())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -3972,7 +3972,7 @@ void MoleculeInfoData::assertContains(SegIdx segidx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no atom at index %1. nSegments() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(segidx)
+                                           .arg(segidx.value())
                                            .arg(nSegments())
                                            .arg(UID().toString()),
                                        CODELOC);

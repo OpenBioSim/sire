@@ -146,7 +146,7 @@ QString PartialMolecule::toString() const
 {
     return QObject::tr("PartialMolecule( %1 : %2 : nAtoms() == %3 )")
         .arg(this->name())
-        .arg(this->number())
+        .arg(this->number().value())
         .arg(selected_atoms.nSelected());
 }
 

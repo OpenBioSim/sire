@@ -269,7 +269,7 @@ QString ViewsOfMol::toString() const
 {
     return QObject::tr("ViewsOfMol( %1 : %2 : nViews() == %3 )")
         .arg(this->name())
-        .arg(this->number())
+        .arg(this->number().value())
         .arg(this->nViews());
 }
 
@@ -1099,7 +1099,7 @@ void ViewsOfMol::assertNoOverlap() const
                                                   .arg(i)
                                                   .arg(j)
                                                   .arg(this->name())
-                                                  .arg(this->number()),
+                                                  .arg(this->number().value()),
                                               CODELOC);
         }
     }

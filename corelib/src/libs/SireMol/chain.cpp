@@ -246,10 +246,10 @@ void Chain::update(const MoleculeData &moldata)
                                                         "has a .info() object that has the same UID. You are "
                                                         "trying to update chain %1 in molecule %2 with UID %3 "
                                                         "with molecule %4 with UID %5.")
-                                                .arg(chainidx)
-                                                .arg(d->number())
+                                                .arg(chainidx.value())
+                                                .arg(d->number().value())
                                                 .arg(d->info().UID().toString())
-                                                .arg(moldata.number())
+                                                .arg(moldata.number().value())
                                                 .arg(moldata.info().UID().toString()),
                                             CODELOC);
     }

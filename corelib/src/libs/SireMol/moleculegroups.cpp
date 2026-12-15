@@ -60,8 +60,8 @@
 
 #include "tostring.h"
 
-#include "SireBase/slice.h"
 #include "SireBase/lazyevaluator.h"
+#include "SireBase/slice.h"
 
 #include "SireError/errors.h"
 #include "SireMol/errors.h"
@@ -346,7 +346,7 @@ MGIdx MolGroupsBase::mgIdx(MGNum mgnum) const
     if (i == -1)
         throw SireMol::missing_group(QObject::tr("There is no molecule group with number %1 in this set. "
                                                  "Available groups are %2.")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(mgidx_to_num)),
                                      CODELOC);
 
@@ -1535,7 +1535,7 @@ const QList<MGNum> &MolGroupsBase::groupsContaining(MolNum molnum) const
 
     if (it == molnum_to_mgnum.end())
         throw SireMol::missing_molecule(
-            QObject::tr("There is no molecule with number %1 is the groups in this set.").arg(molnum), CODELOC);
+            QObject::tr("There is no molecule with number %1 is the groups in this set.").arg(molnum.value()), CODELOC);
 
     return *it;
 }
@@ -1737,7 +1737,7 @@ void MolGroupsBase::assertContains(MolNum molnum) const
     if (not molnum_to_mgnum.contains(molnum))
         throw SireMol::missing_molecule(QObject::tr("None of the groups in this set contain the molecule with "
                                                     "number %1.")
-                                            .arg(molnum),
+                                            .arg(molnum.value()),
                                         CODELOC);
 }
 
@@ -1761,7 +1761,7 @@ void MolGroupsBase::assertContains(MGNum mgnum) const
     if (not mgidx_to_num.contains(mgnum))
         throw SireMol::missing_group(QObject::tr("This set does not contain the molecule group with "
                                                  "number %1. Contained groups have numbers %2.")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(mgidx_to_num)),
                                      CODELOC);
 }
@@ -2419,7 +2419,7 @@ const MoleculeGroup &MoleculeGroups::at(MGNum mgnum) const
     if (it == mgroups.end())
         throw SireMol::missing_group(QObject::tr("There is no molecule group with number %1 in this set. "
                                                  "The available groups are [ %2 ].")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(this->mgNums())),
                                      CODELOC);
 
@@ -3377,7 +3377,7 @@ MoleculeGroup &MoleculeGroups::getGroup(MGNum mgnum)
     if (it == mgroups.end())
         throw SireMol::missing_group(QObject::tr("Cannot find the MoleculeGroup with number %1. Available "
                                                  "groups are %2")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(mgroups.keys())),
                                      CODELOC);
 
@@ -3396,7 +3396,7 @@ const MoleculeGroup &MoleculeGroups::getGroup(MGNum mgnum) const
     if (it == mgroups.end())
         throw SireMol::missing_group(QObject::tr("Cannot find the MoleculeGroup with number %1. Available "
                                                  "groups are %2")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(mgroups.keys())),
                                      CODELOC);
 
@@ -3421,7 +3421,7 @@ void MoleculeGroups::getGroups(const QList<MGNum> &mgnums, QVarLengthArray<const
         if (it == mgroups.end())
             throw SireMol::missing_group(QObject::tr("Cannot find the MoleculeGroup with number %1. Available "
                                                      "groups are %2")
-                                             .arg(mgnum)
+                                             .arg(mgnum.value())
                                              .arg(Sire::toString(mgroups.keys())),
                                          CODELOC);
 

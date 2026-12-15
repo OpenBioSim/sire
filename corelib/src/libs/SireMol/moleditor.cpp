@@ -491,7 +491,7 @@ MolStructureEditor &MolStructureEditor::operator=(const MolStructureEditor &othe
 /** Return a string representation of this editor */
 QString MolStructureEditor::toString() const
 {
-    return QObject::tr("StructureEditor{ Molecule( %1 : %2 ) }").arg(this->name()).arg(this->number());
+    return QObject::tr("StructureEditor{ Molecule( %1 : %2 ) }").arg(this->name()).arg(this->number().value());
 }
 
 /** Return whether or not this is a complete molecule */

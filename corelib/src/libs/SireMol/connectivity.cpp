@@ -473,9 +473,9 @@ static QString atomString(const MoleculeInfoData &molinfo, AtomIdx atom)
         return QString("%1:%2:%3")
             .arg(molinfo.name(atom))
             .arg(molinfo.name(molinfo.parentResidue(atom)))
-            .arg(molinfo.number(molinfo.parentResidue(atom)));
+            .arg(molinfo.number(molinfo.parentResidue(atom)).value());
     else
-        return QString("%1:%2").arg(molinfo.name(atom)).arg(atom);
+        return QString("%1:%2").arg(molinfo.name(atom)).arg(atom.value());
 }
 
 QString ConnectivityBase::toString() const
@@ -497,13 +497,13 @@ QString ConnectivityBase::toString() const
 
             foreach (ResIdx j, connected_res.at(i))
             {
-                resnums.append(QString("%1:%2").arg(minfo.name(j)).arg(minfo.number(j)));
+                resnums.append(QString("%1:%2").arg(minfo.name(j)).arg(minfo.number(j).value()));
             }
 
             if (not connected_res.at(i).isEmpty())
                 lines.append(QObject::tr("  * Residue %1:%2 bonded to %3.")
                                  .arg(minfo.name(ResIdx(i)))
-                                 .arg(minfo.number(ResIdx(i)))
+                                 .arg(minfo.number(ResIdx(i)).value())
                                  .arg(resnums.join(" ")));
         }
 

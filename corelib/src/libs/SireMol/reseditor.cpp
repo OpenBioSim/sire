@@ -401,7 +401,7 @@ ResStructureEditor &ResStructureEditor::operator=(const ResStructureEditor &othe
 /** Return a string representation of this editor */
 QString ResStructureEditor::toString() const
 {
-    return QObject::tr("StructureEditor{ Residue( %1 : %2 ) }").arg(this->name()).arg(this->number());
+    return QObject::tr("StructureEditor{ Residue( %1 : %2 ) }").arg(this->name()).arg(this->number().value());
 }
 
 /** Is this editor editing the entire molecule? */

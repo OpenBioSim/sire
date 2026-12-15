@@ -396,7 +396,7 @@ AtomStructureEditor &AtomStructureEditor::operator=(const AtomStructureEditor &o
 /** Return a string representation of this editor */
 QString AtomStructureEditor::toString() const
 {
-    return QObject::tr("StructureEditor{ Atom( %1 : %2 ) }").arg(this->name()).arg(this->number());
+    return QObject::tr("StructureEditor{ Atom( %1 : %2 ) }").arg(this->name()).arg(this->number().value());
 }
 
 /** Return whether or not this contains the whole molecule */

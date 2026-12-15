@@ -25,10 +25,10 @@
 \*********************************************/
 
 #include "atomselection.h"
-#include "moleculedata.h"
-#include "moleculeview.h"
 #include "atomidxmapping.h"
+#include "moleculedata.h"
 #include "moleculeinfodata.h"
+#include "moleculeview.h"
 
 #include "SireError/errors.h"
 #include "SireMol/errors.h"
@@ -3913,7 +3913,7 @@ void AtomSelection::assertSelected(AtomIdx atomidx) const
 {
     if (not this->contains(atomidx))
         throw SireError::invalid_index(
-            QObject::tr("This selection does not contain the atom at index %1.").arg(atomidx), CODELOC);
+            QObject::tr("This selection does not contain the atom at index %1.").arg(atomidx.value()), CODELOC);
 }
 
 /** Assert that this selection contains all of the atoms identified
