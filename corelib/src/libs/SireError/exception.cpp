@@ -35,6 +35,7 @@
 #include <sstream>
 
 #include <QDataStream>
+#include <QIODevice>
 #include <QThreadStorage>
 
 #include <QDebug>

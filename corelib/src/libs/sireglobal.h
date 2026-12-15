@@ -61,13 +61,8 @@ inline QList<T> convert_to_qlist(const QSet<T> &s)
 
 #define CODELOC QString("FILE: %1, LINE: %2, FUNCTION: %3").arg(__FILE__).arg(__LINE__).arg(BOOST_CURRENT_FUNCTION)
 
-// copy the QT_BEGIN_HEADER and QT_END_HEADER
-// to SIRE_BEGIN_HEADER and SIRE_END_HEADER. This
-// will allow me to change their definition at some
-// future point in time without having to mess with
-// Qt
-#define SIRE_BEGIN_HEADER QT_BEGIN_HEADER
-#define SIRE_END_HEADER QT_END_HEADER
+#define SIRE_BEGIN_HEADER
+#define SIRE_END_HEADER
 
 // create keywords that control whether classes or functions are
 // exposed to a scripting language
@@ -557,7 +552,9 @@ namespace Sire
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
             qRegisterMetaTypeStreamOperators<T>(this->typeName());
+#endif
             detail::registerLeaf(this->typeNameString(), T::ROOT::typeName());
         }
 
@@ -568,7 +565,9 @@ namespace Sire
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
             qRegisterMetaTypeStreamOperators<T>(this->typeName());
+#endif
             detail::registerRootless(this->typeNameString());
         }
 
