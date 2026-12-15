@@ -124,12 +124,12 @@ QString FFComponent::componentName() const
 {
     QRegExp local_copy = name_regexp;
 
-    if (name_regexp.indexIn(Symbol::toString()) == -1)
+    if (local_copy.indexIn(Symbol::toString()) == -1)
         // we could not interpret the name!
         throw SireError::program_bug(
             QObject::tr("Could not interpret this symbol (%1) as an FFComponent.").arg(Symbol::toString()), CODELOC);
 
-    return local_copy.cap(1);
+    return local_copy.cap(2);
 }
 
 /** Protected function used to set the energy of the component with symbol
