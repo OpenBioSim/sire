@@ -263,3 +263,15 @@ def test_ion_merge(ala_mols):
     coords1 = merged.property("coordinates1").to_vector()[0]
 
     assert coords0 == coords1
+
+
+def test_merge_streamed_water_ion(merged_zan_ose):
+    # Properties of the streamed water and of the ion are created in
+    # different libraries, but must still be recognised as the same type.
+    water = merged_zan_ose["water"].molecules()[0]
+
+    ion = sr.legacy.IO.createSodiumIon(water["element O"].coordinates(), "tip3p")
+
+    merged = sr.morph.merge(water, ion, map={"as_new_molecule": False})
+
+    assert merged.is_perturbable()

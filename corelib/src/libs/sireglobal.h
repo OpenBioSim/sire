@@ -486,6 +486,10 @@ namespace Sire
 
             return n;
         }
+
+        /** Return a pointer to the single, process-wide copy of 'name', so
+            that type names compare equal by pointer across libraries */
+        SIRESTREAM_EXPORT const char *internTypeName(const QByteArray &name);
     } // namespace detail
 } // namespace Sire
 
@@ -494,20 +498,21 @@ struct SireMetaTypeName
 {
     static const char *name()
     {
-        return QMetaType::fromType<T>().name();
+        static const char *n = Sire::detail::internTypeName(QMetaType::fromType<T>().name());
+        return n;
     }
 };
 
-#define SIRE_DECLARE_METATYPE(TYPE)                                                                                    \
-    Q_DECLARE_METATYPE(TYPE)                                                                                           \
-    template <>                                                                                                        \
-    struct SireMetaTypeName<TYPE>                                                                                      \
-    {                                                                                                                  \
-        static const char *name()                                                                                      \
-        {                                                                                                              \
-            static const QByteArray n = Sire::detail::qt5TypeName(#TYPE);                                             \
-            return n.constData();                                                                                      \
-        }                                                                                                              \
+#define SIRE_DECLARE_METATYPE(TYPE)                                                                \
+    Q_DECLARE_METATYPE(TYPE)                                                                       \
+    template <>                                                                                    \
+    struct SireMetaTypeName<TYPE>                                                                  \
+    {                                                                                              \
+        static const char *name()                                                                  \
+        {                                                                                          \
+            static const char *n = Sire::detail::internTypeName(Sire::detail::qt5TypeName(#TYPE)); \
+            return n;                                                                              \
+        }                                                                                          \
     };
 
 #else
