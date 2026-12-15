@@ -74,3 +74,23 @@ def test_pdb_empty_codes(tmpdir, ala_mols):
     pdb_mol = sr.load(pdb_file)[0]
 
     assert pdb_mol.num_atoms() == ala_mols[0].num_atoms()
+
+
+def test_pdb_mapped_insert_code(tmpdir, ala_mols):
+    """
+    Test that a mapped insertion code property is written.
+    """
+
+    c = ala_mols[0].cursor()
+
+    for residue in c.residues():
+        residue["my_insert_code"] = "A"
+
+    pdb_file = str(tmpdir.join("mapped_insert_code.pdb"))
+    sr.save(c.commit(), pdb_file, map={"insert_code": "my_insert_code"})
+
+    with open(pdb_file) as f:
+        atom_lines = [line for line in f if line.startswith(("ATOM", "HETATM"))]
+
+    assert len(atom_lines) == ala_mols[0].num_atoms()
+    assert all(line[26] == "A" for line in atom_lines)

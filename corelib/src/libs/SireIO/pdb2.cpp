@@ -350,7 +350,7 @@ PDBAtom::PDBAtom(const SireMol::Atom &atom, bool is_ter, const PropertyMap &map,
         res_num = atom.residue().number().value();
 
         // Optional insertion code property.
-        if (atom.residue().hasProperty("insert_code"))
+        if (atom.residue().hasProperty(map["insert_code"]))
             insert_code = firstChar(atom.residue().property<QString>(map["insert_code"]));
     }
 
