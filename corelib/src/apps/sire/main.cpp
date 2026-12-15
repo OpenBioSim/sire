@@ -379,7 +379,8 @@ void printLicense()
 
     QFile f(":COPYING");
 
-    f.open(QIODevice::ReadOnly);
+    if (not f.open(QIODevice::ReadOnly))
+        throw SireError::file_error(f, CODELOC);
 
     QString copying = f.readAll();
 

@@ -265,7 +265,8 @@ QString ProtoMS::writeCommandFile(const TempDir &tmpdir, const Molecule &molecul
 
     {
         QFile f(QString("%1/%2").arg(tmpdir.path(), name));
-        f.open(QIODevice::WriteOnly);
+        if (not f.open(QIODevice::WriteOnly))
+            throw SireError::file_error(f, CODELOC);
 
         f.write(QString("header %1\n").arg(name).toUtf8().constData());
 
@@ -277,7 +278,8 @@ QString ProtoMS::writeCommandFile(const TempDir &tmpdir, const Molecule &molecul
     QString cmdfile = QString("%1/protoms_input").arg(tmpdir.path());
 
     QFile f(cmdfile);
-    f.open(QIODevice::WriteOnly);
+    if (not f.open(QIODevice::WriteOnly))
+        throw SireError::file_error(f, CODELOC);
 
     QTextStream ts(&f);
 
@@ -292,7 +294,8 @@ QString ProtoMS::writeShellFile(const TempDir &tempdir, const QString &cmdfile) 
     QString shellfile = QString("%1/run_protoms.cmd").arg(tempdir.path());
 
     QFile f(shellfile);
-    f.open(QIODevice::WriteOnly);
+    if (not f.open(QIODevice::WriteOnly))
+        throw SireError::file_error(f, CODELOC);
 
     QTextStream ts(&f);
 
