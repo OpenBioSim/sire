@@ -1082,7 +1082,7 @@ namespace SireBase
     template <class Key, class T, int N>
     SIRE_OUTOFLINE_TEMPLATE const T ChunkedHash<Key, T, N>::value(const Key &key, const T &defaultValue) const
     {
-        int idx = key_to_chunkidx.value(-1);
+        int idx = key_to_chunkidx.value(key, -1);
 
         if (idx == -1)
             return defaultValue;
