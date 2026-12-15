@@ -1954,13 +1954,13 @@ QString ZMatrixCoords::toString() const
                               .arg(line.bond().value())
                               .arg(line.angle().value())
                               .arg(line.dihedral().value())
-                              .arg(line.bondLength())
+                              .arg(line.bondLength().value())
                               .arg(line.angleSize().to(degrees))
                               .arg(line.dihedralSize().to(degrees)));
         }
         else
         {
-            output.append(QObject::tr("%1 - %2").arg(i).arg(cartesian_coords[info().cgAtomIdx(i)].toString()));
+            output.append(QObject::tr("%1 - %2").arg(i.value()).arg(cartesian_coords[info().cgAtomIdx(i)].toString()));
         }
     }
 

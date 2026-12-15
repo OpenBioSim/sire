@@ -1080,7 +1080,7 @@ void RigidBodyMC::performMove(System &system, double &old_bias, double &new_bias
     Vector delta = generator().vectorOnSphere(adel);
 
     if (std::isnan(rdel.value()) or std::isinf(rdel.value()))
-        throw SireError::program_bug(QObject::tr("INVALID ROTATION DELTA! %1").arg(rdel), CODELOC);
+        throw SireError::program_bug(QObject::tr("INVALID ROTATION DELTA! %1").arg(rdel.value()), CODELOC);
 
     Quaternion rotdelta(rdel * generator().rand(), generator().vectorOnSphere());
 
