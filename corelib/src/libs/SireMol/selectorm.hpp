@@ -1353,7 +1353,7 @@ namespace SireMol
         // this container
         QMultiHash<MolNum, qint64> molnum_to_idx;
 
-        const int nmols = this->vws.count();
+        const auto nmols = this->vws.count();
 
         molnum_to_idx.reserve(nmols);
 

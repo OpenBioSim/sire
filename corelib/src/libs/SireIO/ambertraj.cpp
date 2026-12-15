@@ -279,7 +279,7 @@ public:
                 }
                 else
                 {
-                    QStringView(line).mid(pos, 8).toDouble(&ok);
+                    (void)QStringView(line).mid(pos, 8).toDouble(&ok);
                 }
 
                 if (not ok)

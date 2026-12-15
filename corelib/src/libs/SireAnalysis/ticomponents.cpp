@@ -79,7 +79,7 @@ void ComponentGradients::checkSane() const
     if (grads.isEmpty())
         return;
 
-    const FreeEnergyMonitor &first = grads.constBegin().value();
+    const FreeEnergyMonitor &first = grads.first();
 
     for (QMap<double, FreeEnergyMonitor>::const_iterator it = grads.constBegin(); it != grads.constEnd(); ++it)
     {

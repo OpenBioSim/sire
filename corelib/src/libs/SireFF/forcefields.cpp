@@ -2752,7 +2752,8 @@ void ForceFields::setConstantComponent(const Symbol &symbol, double value)
     if (ffsymbols.contains(symbol))
     {
         // if we are just changing the value then we can short-cut the process
-        const FFSymbolPtr &ffsym = ffsymbols.constFind(symbol).value();
+        const auto ffsym_it = ffsymbols.constFind(symbol);
+        const FFSymbolPtr &ffsym = ffsym_it.value();
 
         if (ffsym->isA<FFConstantValue>())
         {
