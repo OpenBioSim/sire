@@ -753,3 +753,42 @@ def test_reload_after_force_load(tmp_path):
     assert real_type == "module"
     assert same_module
     assert value == 5
+
+
+def _run_without_lazy_import(code):
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "SIRE_NO_LAZY_IMPORT": "1"}
+
+    return subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=300,
+    )
+
+
+def test_no_lazy_import_old_api():
+    """
+    The old API can still be activated with SIRE_NO_LAZY_IMPORT set.
+    """
+    result = _run_without_lazy_import(
+        "import sire; sire.use_old_api(); import Sire.Mol; print(Sire.Mol.Molecule)"
+    )
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_no_lazy_import_submodule_access():
+    """
+    Submodules can be used as attributes of sire with SIRE_NO_LAZY_IMPORT set.
+    """
+    result = _run_without_lazy_import(
+        "import sire as sr; print(sr.morph.link_to_reference, sr.mol.Molecule); "
+        "assert 'morph' in dir(sr)"
+    )
+
+    assert result.returncode == 0, result.stderr

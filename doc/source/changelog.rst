@@ -392,6 +392,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   arrays. It read past the end of the arrays, so it could intermittently fail to load
   valid files, or miss real 10-12 HBond parameters.
 
+* Fixed ``sire.use_old_api()`` failing when ``SIRE_NO_LAZY_IMPORT`` is set. Submodules are
+  now imported on first use, rather than when ``sire`` is imported.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
