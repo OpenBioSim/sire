@@ -3976,15 +3976,13 @@ SelectResult IDClosestEngine::select(const SelectResult &mols, const PropertyMap
         }
     }
 
-    // use const here so that we don't modify it when reading
-    const QVector<CoordGroup> reference_coords;
+    QVector<CoordGroup> reference_coords;
     bool uses_point = false;
 
     if (reference_set.get() == 0)
     {
         QVector<Vector> coords(1, point);
-        // so need to const_cast when writing
-        const_cast<QVector<CoordGroup> *>(&reference_coords)->append(CoordGroup(coords));
+        reference_coords.append(CoordGroup(coords));
         uses_point = true;
     }
     else
@@ -4010,8 +4008,7 @@ SelectResult IDClosestEngine::select(const SelectResult &mols, const PropertyMap
 
         for (const auto &mol : reference_items)
         {
-            // so need to const_cast when writing
-            const_cast<QVector<CoordGroup> *>(&reference_coords)->append(CoordGroup(_get_coords(mol->atoms(), coords_property)));
+            reference_coords.append(CoordGroup(_get_coords(mol->atoms(), coords_property)));
         }
     }
 
