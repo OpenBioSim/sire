@@ -4674,6 +4674,17 @@ static QStringList writeMolType(const QString &name, const GroMolType &moltype, 
         {
         }
 
+        // Sorted, so that the pairs aren't written in hash order
+        QList<QPair<AtomIdx, AtomIdx>> sorted_pairs_14;
+
+        for (const auto &pair14 : pairs_14)
+        {
+            if (pair14.first < pair14.second)
+                sorted_pairs_14.append(pair14);
+        }
+
+        std::sort(sorted_pairs_14.begin(), sorted_pairs_14.end());
+
         if (is_perturbable)
         {
             CLJNBPairs scl0;
@@ -4806,10 +4817,8 @@ static QStringList writeMolType(const QString &name, const GroMolType &moltype, 
 
             if (not pairs_14.isEmpty())
             {
-                for (const auto &pair14 : pairs_14)
+                for (const auto &pair14 : sorted_pairs_14)
                 {
-                    if (pair14.first >= pair14.second)
-                        continue;
                     write_pair14(pair14.first, pair14.second);
                 }
             }
@@ -4924,10 +4933,8 @@ static QStringList writeMolType(const QString &name, const GroMolType &moltype, 
 
             if (not pairs_14.isEmpty())
             {
-                for (const auto &pair14 : pairs_14)
+                for (const auto &pair14 : sorted_pairs_14)
                 {
-                    if (pair14.first >= pair14.second)
-                        continue;
                     write_pair14(pair14.first, pair14.second);
                 }
             }
