@@ -628,7 +628,6 @@ Process Process::run(const QString &command, const QStringList &arguments, const
     }
     static const int MAX_GUID_LEN = 40;
     QVector<wchar_t> guid_w(MAX_GUID_LEN, L'\0');
-    QByteArray guid_a(MAX_GUID_LEN, '\0');
     size_t guid_len = StringFromGUID2(guid, guid_w.data(), guid_w.size());
     if (!guid_len)
     {
@@ -636,19 +635,12 @@ Process Process::run(const QString &command, const QStringList &arguments, const
         return Process();
     }
     guid_w.resize(static_cast<int>(guid_len));
-    guid_len = WideCharToMultiByte(CP_ACP, 0, guid_w.data(), -1, guid_a.data(), guid_a.size(), NULL, NULL);
-    if (!guid_len)
-    {
-        qDebug() << error_msg << "WideCharToMultiByte() failed.";
-        return Process();
-    }
-    guid_a.resize(static_cast<int>(guid_len));
 
     // Create the job object with the generated GUID as name.
-    job_handle = CreateJobObject(NULL, guid_a.data());
+    job_handle = CreateJobObjectW(NULL, guid_w.data());
     if (!job_handle)
     {
-        qDebug() << error_msg << "CreateJobObject() failed.";
+        qDebug() << error_msg << "CreateJobObjectW() failed.";
         return Process();
     }
 
