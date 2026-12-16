@@ -404,6 +404,10 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed molecule creation becoming extremely slow when many molecules were alive, as
   every new molecule could trigger a full sweep of the molecule version registry.
 
+* Fixed old module names, e.g. ``Sire.MM``, loading the legacy modules a second time
+  when using the old API, which could make calls fail with an ``ArgumentError``
+  depending on the order in which modules were imported.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
