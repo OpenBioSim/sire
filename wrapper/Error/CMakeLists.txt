@@ -36,6 +36,7 @@ set_target_properties (Error
 target_link_libraries (Error
                        SirePython
                        SIRE_SireError
+                       SIRE_SireMol
                        ${Boost_LIBRARIES}
                       )
 
