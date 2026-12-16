@@ -68,6 +68,7 @@ static bool compute_sys_stdout_is_atty()
         if (result == 0)
         {
             qWarning() << "UNABLE TO DETERMINE IF STDOUT IS A TTY";
+            PyErr_Clear();
             ret = false;
         }
         else
