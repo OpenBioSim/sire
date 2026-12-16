@@ -651,51 +651,7 @@ static const QString &getSystemInfo()
 #else
 #ifdef Q_OS_WIN32
     lines.append("Platform: Windows");
-
-    switch (QSysInfo::windowsVersion())
-    {
-    case QSysInfo::WV_32s:
-        lines.append("Windows Version: 3.1");
-        break;
-    case QSysInfo::WV_95:
-        lines.append("Windows Version: 95");
-        break;
-    case QSysInfo::WV_98:
-        lines.append("Windows Version: 98");
-        break;
-    case QSysInfo::WV_Me:
-        lines.append("Windows Version: Me");
-        break;
-    case QSysInfo::WV_NT:
-        lines.append("Windows Version: NT");
-        break;
-    case QSysInfo::WV_2000:
-        lines.append("Windows Version: 2000");
-        break;
-    case QSysInfo::WV_XP:
-        lines.append("Windows Version: XP");
-        break;
-    case QSysInfo::WV_2003:
-        lines.append("Windows Version: Server 2003");
-        break;
-    case QSysInfo::WV_VISTA:
-        lines.append("Windows Version: Vista");
-        break;
-    case QSysInfo::WV_CE:
-        lines.append("Windows Version: CE");
-        break;
-    case QSysInfo::WV_CENET:
-        lines.append("Windows Version: CE .NET");
-        break;
-    case QSysInfo::WV_CE_5:
-        lines.append("Windows Version: CE 5");
-        break;
-    case QSysInfo::WV_CE_6:
-        lines.append("Windows Version: CE 6");
-        break;
-    default:
-        lines.append("Windows Version: Unknown");
-    }
+    lines.append(QString("Windows Version: %1").arg(QSysInfo::prettyProductName()));
 #else
 #ifdef Q_OS_OS2
     lines.append("System: OS/2");
