@@ -22,6 +22,11 @@ void set_is_ipython(bool value)
 
 static PyObject *sys_stdout = 0;
 
+// Cached at import, so worker threads don't need the GIL, which the caller may hold
+static int cached_stdout_is_atty = -1;
+
+static bool compute_sys_stdout_is_atty();
+
 static bool sys_stdout_is_atty()
 {
     if (is_ipython())
@@ -29,6 +34,14 @@ static bool sys_stdout_is_atty()
         // be treated as interactive
         return true;
 
+    if (cached_stdout_is_atty >= 0)
+        return cached_stdout_is_atty == 1;
+
+    return compute_sys_stdout_is_atty();
+}
+
+static bool compute_sys_stdout_is_atty()
+{
     PyGILState_STATE gilstate = PyGILState_Ensure();
 
     // copied from the python code
@@ -377,6 +390,8 @@ private:
 
 void register_releasegil()
 {
+    cached_stdout_is_atty = compute_sys_stdout_is_atty() ? 1 : 0;
+
     ReleaseGIL::register_releasegil();
 
     boost::python::def("set_is_ipython", &set_is_ipython);

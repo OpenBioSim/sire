@@ -352,18 +352,18 @@ def test_glycam(tmpdir):
     # The system has both glycan (SCEE=1.0, SCNB=1.0) and protein
     # (SCEE=1.2, SCNB=2.0) dihedrals. Both values must be present.
     # Before the fix, all glycan entries would be 0.0.
-    assert any(
-        v == pytest.approx(1.0) for v in scee_values
-    ), "No SCEE=1.0 entries found; GLYCAM glycan dihedrals were not written correctly"
-    assert any(
-        v == pytest.approx(1.2, rel=1e-3) for v in scee_values
-    ), "No SCEE=1.2 entries found; standard AMBER protein dihedrals are missing"
-    assert any(
-        v == pytest.approx(1.0) for v in scnb_values
-    ), "No SCNB=1.0 entries found; GLYCAM glycan dihedrals were not written correctly"
-    assert any(
-        v == pytest.approx(2.0, rel=1e-3) for v in scnb_values
-    ), "No SCNB=2.0 entries found; standard AMBER protein dihedrals are missing"
+    assert any(v == pytest.approx(1.0) for v in scee_values), (
+        "No SCEE=1.0 entries found; GLYCAM glycan dihedrals were not written correctly"
+    )
+    assert any(v == pytest.approx(1.2, rel=1e-3) for v in scee_values), (
+        "No SCEE=1.2 entries found; standard AMBER protein dihedrals are missing"
+    )
+    assert any(v == pytest.approx(1.0) for v in scnb_values), (
+        "No SCNB=1.0 entries found; GLYCAM glycan dihedrals were not written correctly"
+    )
+    assert any(v == pytest.approx(2.0, rel=1e-3) for v in scnb_values), (
+        "No SCNB=2.0 entries found; standard AMBER protein dihedrals are missing"
+    )
 
     # SCEE/SCNB=0.0 is valid and expected — it marks dihedrals that share
     # terminal atoms with another dihedral and should not contribute a 1-4 term.
@@ -379,3 +379,40 @@ def test_glycam(tmpdir):
     # (a separate Windows-specific bug). Skip the energy check on that platform.
     if sys.platform != "win32":
         assert mols2.energy().value() == pytest.approx(mols.energy().value(), rel=1e-3)
+
+
+def test_old_api_parallel_read_unknown_suffix(tmpdir, ala_mols):
+    """
+    Test that reading files with unregistered suffixes in parallel with the
+    old API doesn't deadlock when a progress bar is created on a worker thread.
+    """
+    import shutil
+    import subprocess
+
+    files = ala_mols.property("filenames")
+    top = [f for f in files if f.endswith(".top")][0]
+    crd = [f for f in files if f.endswith(".crd")][0]
+
+    parm7 = str(tmpdir.join("ala.parm7"))
+    rst7 = str(tmpdir.join("ala.rst7"))
+    shutil.copy(top, parm7)
+    shutil.copy(crd, rst7)
+
+    code = (
+        "import sys, sire; sire.use_old_api(); "
+        "from Sire.IO import MoleculeParser; "
+        "print(MoleculeParser.read(sys.argv[1], sys.argv[2]).nMolecules())"
+    )
+
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", code, parm7, rst7],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    except subprocess.TimeoutExpired:
+        pytest.fail("Reading the files deadlocked.")
+
+    assert result.returncode == 0, result.stderr
+    assert int(result.stdout.split()[-1]) == ala_mols.num_molecules()

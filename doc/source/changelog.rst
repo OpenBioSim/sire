@@ -395,6 +395,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed ``sire.use_old_api()`` failing when ``SIRE_NO_LAZY_IMPORT`` is set. Submodules are
   now imported on first use, rather than when ``sire`` is imported.
 
+* Fixed a deadlock when the legacy API read files in parallel and a progress bar was
+  created on a worker thread, e.g. when a file's suffix isn't recognised.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 
