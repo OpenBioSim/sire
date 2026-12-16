@@ -401,6 +401,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed the TI free energy analysis in ``analyse_freenrg`` failing with NumPy versions
   that no longer provide ``numpy.trapz``.
 
+* Fixed molecule creation becoming extremely slow when many molecules were alive, as
+  every new molecule could trigger a full sweep of the molecule version registry.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

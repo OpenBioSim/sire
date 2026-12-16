@@ -169,6 +169,9 @@ QHash<MolNum, std::weak_ptr<MoleculeData::PropVersions>> MoleculeData::version_r
 
 QMutex MoleculeData::version_registry_mutex;
 
+// Registrations since expired molecules were last removed from the registry
+static qsizetype registrations_since_cleanup = 0;
+
 /** Return the version object that is used to get version numbers
     for the molecule with ID number 'molnum' */
 std::shared_ptr<MoleculeData::PropVersions> MoleculeData::registerMolecule(MolNum molnum)
@@ -182,13 +185,12 @@ std::shared_ptr<MoleculeData::PropVersions> MoleculeData::registerMolecule(MolNu
         vrsns.reset(new PropVersions());
         version_registry[molnum] = vrsns;
 
-        if (version_registry.capacity() - version_registry.count() < 10)
+        // Remove expired molecules once the registrations since the last clean-up
+        // match the registry size, so each full sweep is spread over that many calls
+        if (++registrations_since_cleanup >= qMax(qsizetype(1000), qsizetype(version_registry.count())))
         {
-            // ok, its time to try and clean out - remove all expired
-            // molecules from the registry - this prevents us filling
-            // up memory, and also may prevent the next malloc of the
-            // hash (as the test is based on the remaining capacity
-            // of the hash)
+            registrations_since_cleanup = 0;
+
             QMutableHashIterator<MolNum, std::weak_ptr<PropVersions>> it(version_registry);
 
             while (it.hasNext())
