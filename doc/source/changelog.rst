@@ -398,6 +398,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed a deadlock when the legacy API read files in parallel and a progress bar was
   created on a worker thread, e.g. when a file's suffix isn't recognised.
 
+* Fixed the TI free energy analysis in ``analyse_freenrg`` failing with NumPy versions
+  that no longer provide ``numpy.trapz``.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

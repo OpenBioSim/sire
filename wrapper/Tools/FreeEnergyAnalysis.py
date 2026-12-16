@@ -16,6 +16,10 @@ except ImportError:
     raise ImportError(
         "Numpy is not installed. Please install numpy in order to use MBAR for your free energy analysis."
     )
+
+# NumPy 2 renamed trapz to trapezoid, and has since removed trapz.
+_trapezoid = getattr(numpy, "trapezoid", None) or numpy.trapz
+
 try:
     scipy = Sire.try_import("scipy")
 except ImportError:
@@ -68,9 +72,6 @@ if _pymbar_version_no < 4:
     timeseries.subsample_correlated_data = timeseries.subsampleCorrelatedData
 
 
-import warnings
-
-
 class FreeEnergies(object):
     r"""This class contains all the different pmf information
     The constructor expects subsampled MBAR and TI compatible data.
@@ -121,11 +122,9 @@ class FreeEnergies(object):
             )
             self._pmf_ti[:, 0] = self._lambda_array
             for i in range(1, self._lambda_array.shape[0]):
-                self._pmf_ti[i - 1][1] = numpy.trapz(
-                    means[0:i], self._lambda_array[0:i]
-                )
-            self._pmf_ti[-1][1] = numpy.trapz(means, self._lambda_array)
-            self._deltaF_ti = numpy.trapz(means, self._lambda_array)
+                self._pmf_ti[i - 1][1] = _trapezoid(means[0:i], self._lambda_array[0:i])
+            self._pmf_ti[-1][1] = _trapezoid(means, self._lambda_array)
+            self._deltaF_ti = _trapezoid(means, self._lambda_array)
 
     def run_mbar(self, test_overlap=True):
         r"""Runs MBAR free energy estimate"""
@@ -239,9 +238,9 @@ class SubSample(object):
             )
         self.subsample = subsample
         self.percentage = percentage
-        assert (
-            percentage > 0.0 and percentage <= 100.0
-        ), "You must provide a percentage between 0 and 100"
+        assert percentage > 0.0 and percentage <= 100.0, (
+            "You must provide a percentage between 0 and 100"
+        )
 
     def subsample_gradients(self):
         r"""method to subsample gradients and get a better estiamte."""
