@@ -26,16 +26,6 @@
 
 #include "metatype.h"
 
-namespace Sire
-{
-    namespace detail
-    {
-        const QHash<QString, QSet<QString>> branchClasses();
-        const QHash<QString, QSet<QString>> leafClasses();
-        const QSet<QString> rootlessClasses();
-    } // namespace detail
-} // namespace Sire
-
 namespace SireStream
 {
     /** Return whether the class 'type_name' is registered as a leaf of
