@@ -40,14 +40,14 @@ namespace SireFF
     class FFBeadChange;
 } // namespace SireFF
 
-QDataStream &operator<<(QDataStream &, const SireFF::Patches &);
-QDataStream &operator>>(QDataStream &, SireFF::Patches &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::Patches &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::Patches &);
 
-QDataStream &operator<<(QDataStream &, const SireFF::FFBead &);
-QDataStream &operator>>(QDataStream &, SireFF::FFBead &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::FFBead &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::FFBead &);
 
-QDataStream &operator<<(QDataStream &, const SireFF::FFBeadChange &);
-QDataStream &operator>>(QDataStream &, SireFF::FFBeadChange &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::FFBeadChange &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::FFBeadChange &);
 
 namespace SireFF
 {

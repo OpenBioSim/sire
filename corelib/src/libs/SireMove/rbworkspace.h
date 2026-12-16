@@ -39,8 +39,8 @@ namespace SireMove
     class RBWorkspace;
 }
 
-QDataStream &operator<<(QDataStream &, const SireMove::RBWorkspace &);
-QDataStream &operator>>(QDataStream &, SireMove::RBWorkspace &);
+SIREMOVE_EXPORT QDataStream &operator<<(QDataStream &, const SireMove::RBWorkspace &);
+SIREMOVE_EXPORT QDataStream &operator>>(QDataStream &, SireMove::RBWorkspace &);
 
 namespace SireMove
 {

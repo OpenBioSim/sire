@@ -55,14 +55,14 @@ namespace SireMove
     class AtomicVelocityWorkspace;
 } // namespace SireMove
 
-QDataStream &operator<<(QDataStream &, const SireMove::IntegratorWorkspace &);
-QDataStream &operator>>(QDataStream &, SireMove::IntegratorWorkspace &);
+SIREMOVE_EXPORT QDataStream &operator<<(QDataStream &, const SireMove::IntegratorWorkspace &);
+SIREMOVE_EXPORT QDataStream &operator>>(QDataStream &, SireMove::IntegratorWorkspace &);
 
-QDataStream &operator<<(QDataStream &, const SireMove::NullIntegratorWorkspace &);
-QDataStream &operator>>(QDataStream &, SireMove::NullIntegratorWorkspace &);
+SIREMOVE_EXPORT QDataStream &operator<<(QDataStream &, const SireMove::NullIntegratorWorkspace &);
+SIREMOVE_EXPORT QDataStream &operator>>(QDataStream &, SireMove::NullIntegratorWorkspace &);
 
-QDataStream &operator<<(QDataStream &, const SireMove::AtomicVelocityWorkspace &);
-QDataStream &operator>>(QDataStream &, SireMove::AtomicVelocityWorkspace &);
+SIREMOVE_EXPORT QDataStream &operator<<(QDataStream &, const SireMove::AtomicVelocityWorkspace &);
+SIREMOVE_EXPORT QDataStream &operator>>(QDataStream &, SireMove::AtomicVelocityWorkspace &);
 
 namespace SireMol
 {

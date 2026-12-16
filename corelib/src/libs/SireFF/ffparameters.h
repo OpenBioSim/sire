@@ -43,17 +43,17 @@ namespace SireFF
 
 } // namespace SireFF
 
-QDataStream &operator<<(QDataStream &, const SireFF::FFParameters &);
-QDataStream &operator>>(QDataStream &, SireFF::FFParameters &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::FFParameters &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::FFParameters &);
 
-QDataStream &operator<<(QDataStream &, const SireFF::FFParametersArray &);
-QDataStream &operator>>(QDataStream &, SireFF::FFParametersArray &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::FFParametersArray &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::FFParametersArray &);
 
-QDataStream &operator<<(QDataStream &, const SireFF::NullFFParameters &);
-QDataStream &operator>>(QDataStream &, SireFF::NullFFParameters &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::NullFFParameters &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::NullFFParameters &);
 
-QDataStream &operator<<(QDataStream &, const SireFF::NullFFParametersArray &);
-QDataStream &operator>>(QDataStream &, SireFF::NullFFParametersArray &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::NullFFParametersArray &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::NullFFParametersArray &);
 
 namespace SireFF
 {

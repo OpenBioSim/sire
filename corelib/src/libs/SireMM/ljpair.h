@@ -38,8 +38,8 @@ namespace SireMM
 }
 
 class QDataStream;
-QDataStream &operator<<(QDataStream &, const SireMM::LJPair &);
-QDataStream &operator>>(QDataStream &, SireMM::LJPair &);
+SIREMM_EXPORT QDataStream &operator<<(QDataStream &, const SireMM::LJPair &);
+SIREMM_EXPORT QDataStream &operator>>(QDataStream &, SireMM::LJPair &);
 
 namespace SireMM
 {

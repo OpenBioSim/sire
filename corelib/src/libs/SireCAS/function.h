@@ -41,11 +41,11 @@ namespace SireCAS
     class Function;
 } // namespace SireCAS
 
-QDataStream &operator<<(QDataStream &, const SireCAS::FunctionPvt &);
-QDataStream &operator>>(QDataStream &, SireCAS::FunctionPvt &);
+SIRECAS_EXPORT QDataStream &operator<<(QDataStream &, const SireCAS::FunctionPvt &);
+SIRECAS_EXPORT QDataStream &operator>>(QDataStream &, SireCAS::FunctionPvt &);
 
-QDataStream &operator<<(QDataStream &, const SireCAS::Function &);
-QDataStream &operator>>(QDataStream &, SireCAS::Function &);
+SIRECAS_EXPORT QDataStream &operator<<(QDataStream &, const SireCAS::Function &);
+SIRECAS_EXPORT QDataStream &operator>>(QDataStream &, SireCAS::Function &);
 
 namespace SireCAS
 {
