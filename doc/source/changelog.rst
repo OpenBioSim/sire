@@ -384,7 +384,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed energies being calculated without the periodic space and cutoff when the first
   molecule in a collection, in hash order, had no ``space`` property. This depended on the
   hash seed, so the energy of a system could change from run to run. Energies between two
-  groups of molecules also depended on the order of the groups.
+  groups of molecules also depended on the order of the groups. Energies of collections
+  of molecules now also check that the molecules' force fields are compatible, as
+  ``dynamics()`` already does.
 
 * Fixed the PDB writer ignoring a mapped ``insert_code`` property.
 
