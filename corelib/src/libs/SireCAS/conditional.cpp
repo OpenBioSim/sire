@@ -372,7 +372,7 @@ bool GreaterThan::operator==(const ExBase &other) const
 
 const char *GreaterThan::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GreaterThan>());
+    return Sire::typeName<GreaterThan>();
 }
 
 /** Compare the values 'val0' and 'val1' */
@@ -516,7 +516,7 @@ bool LessThan::operator==(const ExBase &other) const
 
 const char *LessThan::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LessThan>());
+    return Sire::typeName<LessThan>();
 }
 
 /** Compare the values 'val0' and 'val1' */
@@ -660,7 +660,7 @@ bool GreaterOrEqualThan::operator==(const ExBase &other) const
 
 const char *GreaterOrEqualThan::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GreaterOrEqualThan>());
+    return Sire::typeName<GreaterOrEqualThan>();
 }
 
 /** Compare the values 'val0' and 'val1' */
@@ -804,7 +804,7 @@ bool LessOrEqualThan::operator==(const ExBase &other) const
 
 const char *LessOrEqualThan::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LessOrEqualThan>());
+    return Sire::typeName<LessOrEqualThan>();
 }
 
 /** Compare the values 'val0' and 'val1' */
@@ -948,7 +948,7 @@ bool EqualTo::operator==(const ExBase &other) const
 
 const char *EqualTo::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<EqualTo>());
+    return Sire::typeName<EqualTo>();
 }
 
 /** Compare the values 'val0' and 'val1' */
@@ -1092,7 +1092,7 @@ bool NotEqualTo::operator==(const ExBase &other) const
 
 const char *NotEqualTo::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NotEqualTo>());
+    return Sire::typeName<NotEqualTo>();
 }
 
 /** Compare the values 'val0' and 'val1' */
@@ -1225,7 +1225,7 @@ bool AlwaysTrue::operator==(const ExBase &other) const
 
 const char *AlwaysTrue::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AlwaysTrue>());
+    return Sire::typeName<AlwaysTrue>();
 }
 
 /** Return a string representation of truth */
@@ -1427,7 +1427,7 @@ bool AlwaysFalse::operator==(const ExBase &other) const
 
 const char *AlwaysFalse::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AlwaysFalse>());
+    return Sire::typeName<AlwaysFalse>();
 }
 
 /** Return a string representation of truth */
@@ -1671,7 +1671,7 @@ bool Conditional::operator==(const ExBase &other) const
 
 const char *Conditional::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Conditional>());
+    return Sire::typeName<Conditional>();
 }
 
 /** Return the condition */

@@ -99,7 +99,7 @@ namespace SireSystem
         std::shared_ptr<SysID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const SysIdentifier &sysid)
+    SIRE_ALWAYS_INLINE size_t qHash(const SysIdentifier &sysid)
     {
         return sysid.hash();
     }
@@ -108,10 +108,10 @@ namespace SireSystem
 
 #include "sysidx.h"
 
-Q_DECLARE_METATYPE(SireID::Specify<SireSystem::SysID>)
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireSystem::SysID>)
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireSystem::SysID>)
+SIRE_DECLARE_METATYPE(SireID::Specify<SireSystem::SysID>)
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireSystem::SysID>)
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireSystem::SysID>)
 
-Q_DECLARE_METATYPE(SireSystem::SysIdentifier);
+SIRE_DECLARE_METATYPE(SireSystem::SysIdentifier);
 
 #endif

@@ -293,9 +293,9 @@ namespace SireAnalysis
 
 } // namespace SireAnalysis
 
-Q_DECLARE_METATYPE(SireAnalysis::Gradients)
-Q_DECLARE_METATYPE(SireAnalysis::TI)
-Q_DECLARE_METATYPE(SireAnalysis::TIPMF)
+SIRE_DECLARE_METATYPE(SireAnalysis::Gradients)
+SIRE_DECLARE_METATYPE(SireAnalysis::TI)
+SIRE_DECLARE_METATYPE(SireAnalysis::TIPMF)
 
 SIRE_EXPOSE_CLASS(SireAnalysis::Gradients)
 SIRE_EXPOSE_CLASS(SireAnalysis::TI)

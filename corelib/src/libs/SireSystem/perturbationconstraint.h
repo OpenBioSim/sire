@@ -159,7 +159,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::PerturbationConstraint)
+SIRE_DECLARE_METATYPE(SireSystem::PerturbationConstraint)
 
 SIRE_EXPOSE_CLASS(SireSystem::PerturbationConstraint)
 

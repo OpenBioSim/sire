@@ -90,6 +90,6 @@ namespace SireStream
 
 SIRE_END_HEADER
 
-Q_DECLARE_METATYPE(SireStream::version_error)
+SIRE_DECLARE_METATYPE(SireStream::version_error)
 
 #endif

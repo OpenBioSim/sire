@@ -394,10 +394,10 @@ namespace SireMol
 
 } // end of namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::parse_error)
-Q_DECLARE_METATYPE(SireMol::Select)
-Q_DECLARE_METATYPE(SireMol::SelectResult)
-Q_DECLARE_METATYPE(SireMol::SelectResultMover)
+SIRE_DECLARE_METATYPE(SireMol::parse_error)
+SIRE_DECLARE_METATYPE(SireMol::Select)
+SIRE_DECLARE_METATYPE(SireMol::SelectResult)
+SIRE_DECLARE_METATYPE(SireMol::SelectResultMover)
 
 SIRE_EXPOSE_CLASS(SireMol::Select)
 SIRE_EXPOSE_CLASS(SireMol::SelectResult)

@@ -201,7 +201,7 @@ namespace SireID
     template <class ID>
     SIRE_OUTOFLINE_TEMPLATE const char *InvertMatch<ID>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<InvertMatch<ID>>());
+        return Sire::typeName<InvertMatch<ID>>();
     }
 
     template <class ID>

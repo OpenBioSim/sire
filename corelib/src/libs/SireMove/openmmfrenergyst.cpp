@@ -4686,7 +4686,7 @@ IntegratorWorkspacePtr OpenMMFrEnergyST::createWorkspace(const MoleculeGroup &mo
 
 const char *OpenMMFrEnergyST::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<OpenMMFrEnergyST>());
+    return Sire::typeName<OpenMMFrEnergyST>();
 }
 
 void OpenMMFrEnergyST::setDebug(bool debug)

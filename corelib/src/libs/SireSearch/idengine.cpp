@@ -49,8 +49,6 @@
 
 #include "tostring.h"
 
-#include <QRegExp>
-
 using namespace SireSearch;
 using namespace SireMol;
 using namespace SireMM;
@@ -517,11 +515,9 @@ SelectEnginePtr IDNameEngine::construct(IDObject o, NameValues vals)
                         CODELOC);
                 }
 
-// optimise (JIT-compile) the regular expression now as it will
-// be used a lot
-#if QT_VERSION >= QT_VERSION_CHECK(5, 4, 0)
-                regexp.optimize(); // introduced in Qt 5.4
-#endif
+                // optimise (JIT-compile) the regular expression now as it will
+                // be used a lot
+                regexp.optimize();
 
                 ptr->regexps.append(regexp);
             }
@@ -3980,15 +3976,13 @@ SelectResult IDClosestEngine::select(const SelectResult &mols, const PropertyMap
         }
     }
 
-    // use const here so that we don't modify it when reading
-    const QVector<CoordGroup> reference_coords;
+    QVector<CoordGroup> reference_coords;
     bool uses_point = false;
 
     if (reference_set.get() == 0)
     {
         QVector<Vector> coords(1, point);
-        // so need to const_cast when writing
-        const_cast<QVector<CoordGroup> *>(&reference_coords)->append(CoordGroup(coords));
+        reference_coords.append(CoordGroup(coords));
         uses_point = true;
     }
     else
@@ -4014,8 +4008,7 @@ SelectResult IDClosestEngine::select(const SelectResult &mols, const PropertyMap
 
         for (const auto &mol : reference_items)
         {
-            // so need to const_cast when writing
-            const_cast<QVector<CoordGroup> *>(&reference_coords)->append(CoordGroup(_get_coords(mol->atoms(), coords_property)));
+            reference_coords.append(CoordGroup(_get_coords(mol->atoms(), coords_property)));
         }
     }
 
@@ -4125,7 +4118,7 @@ SelectResult IDClosestEngine::select(const SelectResult &mols, const PropertyMap
                 minimum_distances.removeAt(0);
             }
 
-            num_to_return = std::min(n, minimum_distances.count());
+            num_to_return = std::min<qsizetype>(n, minimum_distances.count());
         }
 
         for (int i = 0; i < num_to_return; ++i)

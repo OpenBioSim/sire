@@ -69,7 +69,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomCutting);
+SIRE_DECLARE_METATYPE(SireMol::AtomCutting);
 
 SIRE_EXPOSE_CLASS(SireMol::AtomCutting)
 

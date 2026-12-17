@@ -31,6 +31,7 @@
 #include "SireIO/errors.h"
 
 #include <QFileInfo>
+#include <QIODevice>
 
 using namespace SireIO;
 
@@ -149,7 +150,9 @@ bool TextFile::_lkr_open(QIODevice::OpenMode mode)
     }
 
     ts = new QTextStream(f);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     ts->setCodec("UTF-8");
+#endif
     ts->setAutoDetectUnicode(true);
 
     return true;

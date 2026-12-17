@@ -169,7 +169,7 @@ double UniformSampler::probabilityOfMolecule(const Molecule &molecule) const
 
 const char *UniformSampler::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<UniformSampler>());
+    return Sire::typeName<UniformSampler>();
 }
 
 UniformSampler *UniformSampler::clone() const

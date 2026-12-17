@@ -93,7 +93,7 @@ namespace SireStream
 
 } // namespace SireStream
 
-Q_DECLARE_METATYPE(SireStream::magic_error);
+SIRE_DECLARE_METATYPE(SireStream::magic_error);
 
 SIRE_END_HEADER
 

@@ -193,7 +193,7 @@ bool MonitorIdx::operator==(const SireID::ID &other) const
 
 const char *MonitorIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MonitorIdx>());
+    return Sire::typeName<MonitorIdx>();
 }
 
 ///////
@@ -287,7 +287,7 @@ QList<MonitorName> MonitorName::map(const SystemMonitors &monitors) const
 
 const char *MonitorName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MonitorName>());
+    return Sire::typeName<MonitorName>();
 }
 
 ///////

@@ -247,7 +247,7 @@ NullInserter::~NullInserter()
 
 const char *NullInserter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullInserter>());
+    return Sire::typeName<NullInserter>();
 }
 
 /** Copy assignment operator */
@@ -337,7 +337,7 @@ UniformInserter::~UniformInserter()
 
 const char *UniformInserter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<UniformInserter>());
+    return Sire::typeName<UniformInserter>();
 }
 
 /** Copy assignment operator */

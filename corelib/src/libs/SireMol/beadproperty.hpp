@@ -29,9 +29,9 @@
 
 #include <QVector>
 
+#include "SireBase/console.h"
 #include "SireBase/qvariant_metatype.h"
 #include "SireBase/slice.h"
-#include "SireBase/console.h"
 
 #include "beadidx.h"
 #include "beading.h"
@@ -240,7 +240,7 @@ namespace SireMol
             throw SireError::invalid_cast(QObject::tr("Cannot convert an object of type %1 to an object "
                                                       "of type %2, as required by a %3.")
                                               .arg(value.typeName())
-                                              .arg(QMetaType::typeName(qMetaTypeId<T>()))
+                                              .arg(Sire::typeName<T>())
                                               .arg(this->what()),
                                           CODELOC);
         }
@@ -339,7 +339,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *BeadProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<BeadProperty<T>>());
+        return Sire::typeName<BeadProperty<T>>();
     }
 
     template <class T>
@@ -465,7 +465,7 @@ namespace SireMol
 
         for (int i = 0; i < nvals; ++i)
         {
-            converted_vals_array[i].setValue<T>(props_array[i]);
+            converted_vals_array[i].setValue(props_array[i]);
         }
 
         return BeadProperty<QVariant>(converted_vals, this->beading());
@@ -601,11 +601,11 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireMol::BeadPr
     return ds;
 }
 
-Q_DECLARE_METATYPE(SireMol::BeadStringProperty);
-Q_DECLARE_METATYPE(SireMol::BeadIntProperty);
-Q_DECLARE_METATYPE(SireMol::BeadFloatProperty);
-Q_DECLARE_METATYPE(SireMol::BeadVariantProperty);
-Q_DECLARE_METATYPE(SireMol::BeadPropertyProperty);
+SIRE_DECLARE_METATYPE(SireMol::BeadStringProperty);
+SIRE_DECLARE_METATYPE(SireMol::BeadIntProperty);
+SIRE_DECLARE_METATYPE(SireMol::BeadFloatProperty);
+SIRE_DECLARE_METATYPE(SireMol::BeadVariantProperty);
+SIRE_DECLARE_METATYPE(SireMol::BeadPropertyProperty);
 
 SIRE_EXPOSE_CLASS(SireMol::BeadProp)
 

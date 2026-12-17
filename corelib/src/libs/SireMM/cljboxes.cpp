@@ -387,7 +387,7 @@ CLJAtom CLJBox::getitem(int i) const
 
 const char *CLJBox::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJBox>());
+    return Sire::typeName<CLJBox>();
 }
 
 const char *CLJBox::what() const
@@ -829,7 +829,7 @@ bool CLJBoxDistance::operator>(const CLJBoxDistance &other) const
 
 const char *CLJBoxDistance::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJBoxDistance>());
+    return Sire::typeName<CLJBoxDistance>();
 }
 
 QString CLJBoxDistance::toString() const
@@ -1437,7 +1437,7 @@ Length CLJBoxes::length() const
 
 const char *CLJBoxes::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJBoxes>());
+    return Sire::typeName<CLJBoxes>();
 }
 
 const char *CLJBoxes::what() const

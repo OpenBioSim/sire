@@ -473,9 +473,9 @@ static QString atomString(const MoleculeInfoData &molinfo, AtomIdx atom)
         return QString("%1:%2:%3")
             .arg(molinfo.name(atom))
             .arg(molinfo.name(molinfo.parentResidue(atom)))
-            .arg(molinfo.number(molinfo.parentResidue(atom)));
+            .arg(molinfo.number(molinfo.parentResidue(atom)).value());
     else
-        return QString("%1:%2").arg(molinfo.name(atom)).arg(atom);
+        return QString("%1:%2").arg(molinfo.name(atom)).arg(atom.value());
 }
 
 QString ConnectivityBase::toString() const
@@ -491,19 +491,19 @@ QString ConnectivityBase::toString() const
     {
         lines.append(QObject::tr("Connected residues:"));
 
-        for (int i = 0; i < std::min(5, connected_res.count()); ++i)
+        for (int i = 0; i < std::min<qsizetype>(5, connected_res.count()); ++i)
         {
             QStringList resnums;
 
             foreach (ResIdx j, connected_res.at(i))
             {
-                resnums.append(QString("%1:%2").arg(minfo.name(j)).arg(minfo.number(j)));
+                resnums.append(QString("%1:%2").arg(minfo.name(j)).arg(minfo.number(j).value()));
             }
 
             if (not connected_res.at(i).isEmpty())
                 lines.append(QObject::tr("  * Residue %1:%2 bonded to %3.")
                                  .arg(minfo.name(ResIdx(i)))
-                                 .arg(minfo.number(ResIdx(i)))
+                                 .arg(minfo.number(ResIdx(i)).value())
                                  .arg(resnums.join(" ")));
         }
 
@@ -515,7 +515,7 @@ QString ConnectivityBase::toString() const
     {
         lines.append(QObject::tr("Connected atoms:"));
 
-        for (int i = 0; i < std::min(10, connected_atoms.count()); ++i)
+        for (int i = 0; i < std::min<qsizetype>(10, connected_atoms.count()); ++i)
         {
             QStringList atoms;
 
@@ -4055,7 +4055,7 @@ ConnectivityEditor Connectivity::edit() const
 
 const char *Connectivity::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Connectivity>());
+    return Sire::typeName<Connectivity>();
 }
 
 /////////
@@ -4649,5 +4649,5 @@ Connectivity ConnectivityEditor::commit() const
 
 const char *ConnectivityEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ConnectivityEditor>());
+    return Sire::typeName<ConnectivityEditor>();
 }

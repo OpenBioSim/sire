@@ -42,8 +42,8 @@ namespace SireCAS
     class FunctionSignature;
 }
 
-QDataStream &operator<<(QDataStream &, const SireCAS::FunctionSignature &);
-QDataStream &operator>>(QDataStream &, SireCAS::FunctionSignature &);
+SIRECAS_EXPORT QDataStream &operator<<(QDataStream &, const SireCAS::FunctionSignature &);
+SIRECAS_EXPORT QDataStream &operator>>(QDataStream &, SireCAS::FunctionSignature &);
 
 namespace SireCAS
 {
@@ -126,14 +126,14 @@ namespace SireCAS
     };
 
     /** Return a hash for this signature */
-    SIRE_ALWAYS_INLINE uint qHash(const FunctionSignature &sig)
+    SIRE_ALWAYS_INLINE size_t qHash(const FunctionSignature &sig)
     {
         return qHash(sig.name());
     }
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::FunctionSignature)
+SIRE_DECLARE_METATYPE(SireCAS::FunctionSignature)
 
 SIRE_END_HEADER
 

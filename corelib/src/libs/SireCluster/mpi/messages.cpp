@@ -1562,52 +1562,52 @@ void GetUIDs::read()
 
 const char *Broadcast::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Broadcast>());
+    return Sire::typeName<Broadcast>();
 }
 
 const char *Result::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Result>());
+    return Sire::typeName<Result>();
 }
 
 const char *Error::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Error>());
+    return Sire::typeName<Error>();
 }
 
 const char *RegisterBackend::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RegisterBackend>());
+    return Sire::typeName<RegisterBackend>();
 }
 
 const char *ReserveBackend::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ReserveBackend>());
+    return Sire::typeName<ReserveBackend>();
 }
 
 const char *RequestAvailability::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RequestAvailability>());
+    return Sire::typeName<RequestAvailability>();
 }
 
 const char *Reservation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Reservation>());
+    return Sire::typeName<Reservation>();
 }
 
 const char *Shutdown::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Shutdown>());
+    return Sire::typeName<Shutdown>();
 }
 
 const char *GetUIDs::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GetUIDs>());
+    return Sire::typeName<GetUIDs>();
 }
 
 const char *Message::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Message>());
+    return Sire::typeName<Message>();
 }
 
 Reservation *Reservation::clone() const

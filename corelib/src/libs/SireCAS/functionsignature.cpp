@@ -62,5 +62,5 @@ QDataStream &operator>>(QDataStream &ds, FunctionSignature &sig)
 
 const char *FunctionSignature::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FunctionSignature>());
+    return Sire::typeName<FunctionSignature>();
 }

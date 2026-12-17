@@ -196,7 +196,7 @@ QList<SysIdx> SysIdentifier::map(const Systems &systems) const
 
 const char *SysIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SysIdentifier>());
+    return Sire::typeName<SysIdentifier>();
 }
 
 SysIdentifier *SysIdentifier::clone() const

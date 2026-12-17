@@ -130,7 +130,7 @@ namespace SireMol
     template <class G0, class G1>
     SIRE_OUTOFLINE_TEMPLATE const char *GroupGroupID<G0, G1>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<GroupGroupID<G0, G1>>());
+        return Sire::typeName<GroupGroupID<G0, G1>>();
     }
 
     template <class G0, class G1>
@@ -245,11 +245,11 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireMol::GroupG
 }
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
-Q_DECLARE_METATYPE(SireMol::SegResID);
-Q_DECLARE_METATYPE(SireMol::SegChainID);
-Q_DECLARE_METATYPE(SireMol::SegCGID);
-Q_DECLARE_METATYPE(SireMol::CGResID);
-Q_DECLARE_METATYPE(SireMol::CGChainID);
+SIRE_DECLARE_METATYPE(SireMol::SegResID);
+SIRE_DECLARE_METATYPE(SireMol::SegChainID);
+SIRE_DECLARE_METATYPE(SireMol::SegCGID);
+SIRE_DECLARE_METATYPE(SireMol::CGResID);
+SIRE_DECLARE_METATYPE(SireMol::CGChainID);
 
 SIRE_EXPOSE_ALIAS((SireMol::GroupGroupID<SireMol::SegID, SireMol::ResID>), SireMol::SegResID)
 SIRE_EXPOSE_ALIAS((SireMol::GroupGroupID<SireMol::SegID, SireMol::ChainID>), SireMol::SegChainID)

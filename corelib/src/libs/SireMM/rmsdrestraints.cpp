@@ -153,7 +153,7 @@ RMSDRestraints RMSDRestraint::operator+(const RMSDRestraints &other) const
 
 const char *RMSDRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RMSDRestraint>());
+    return Sire::typeName<RMSDRestraint>();
 }
 
 const char *RMSDRestraint::what() const
@@ -328,7 +328,7 @@ bool RMSDRestraints::operator!=(const RMSDRestraints &other) const
 
 const char *RMSDRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RMSDRestraints>());
+    return Sire::typeName<RMSDRestraints>();
 }
 
 const char *RMSDRestraints::what() const

@@ -247,9 +247,9 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::DistanceComponent)
-Q_DECLARE_METATYPE(SireSystem::DoubleDistanceComponent)
-Q_DECLARE_METATYPE(SireSystem::TripleDistanceComponent)
+SIRE_DECLARE_METATYPE(SireSystem::DistanceComponent)
+SIRE_DECLARE_METATYPE(SireSystem::DoubleDistanceComponent)
+SIRE_DECLARE_METATYPE(SireSystem::TripleDistanceComponent)
 
 SIRE_EXPOSE_CLASS(SireSystem::DistanceComponent)
 SIRE_EXPOSE_CLASS(SireSystem::DoubleDistanceComponent)

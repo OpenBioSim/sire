@@ -107,12 +107,9 @@ void register_QUuid_class(){
         }
         { //::QUuid::createUuidV3
 
-            typedef ::QUuid ( *createUuidV3_function_type )( ::QUuid const &,::QByteArray const & );
-            createUuidV3_function_type createUuidV3_function_value( &::QUuid::createUuidV3 );
-
             QUuid_exposer.def(
                 "createUuidV3"
-                , createUuidV3_function_value
+                , +[]( ::QUuid const &ns, ::QByteArray const &baseData ) -> ::QUuid { return ::QUuid::createUuidV3(ns, baseData); }
                 , ( bp::arg("ns"), bp::arg("baseData") ) );
 
         }
@@ -129,12 +126,9 @@ void register_QUuid_class(){
         }
         { //::QUuid::createUuidV5
 
-            typedef ::QUuid ( *createUuidV5_function_type )( ::QUuid const &,::QByteArray const & );
-            createUuidV5_function_type createUuidV5_function_value( &::QUuid::createUuidV5 );
-
             QUuid_exposer.def(
                 "createUuidV5"
-                , createUuidV5_function_value
+                , +[]( ::QUuid const &ns, ::QByteArray const &baseData ) -> ::QUuid { return ::QUuid::createUuidV5(ns, baseData); }
                 , ( bp::arg("ns"), bp::arg("baseData") ) );
 
         }
@@ -151,23 +145,17 @@ void register_QUuid_class(){
         }
         { //::QUuid::fromRfc4122
 
-            typedef ::QUuid ( *fromRfc4122_function_type )( ::QByteArray const & );
-            fromRfc4122_function_type fromRfc4122_function_value( &::QUuid::fromRfc4122 );
-
             QUuid_exposer.def(
                 "fromRfc4122"
-                , fromRfc4122_function_value
+                , +[]( ::QByteArray const &arg0 ) -> ::QUuid { return ::QUuid::fromRfc4122(arg0); }
                 , ( bp::arg("arg0") ) );
 
         }
         { //::QUuid::isNull
 
-            typedef bool ( ::QUuid::*isNull_function_type )(  ) const;
-            isNull_function_type isNull_function_value( &::QUuid::isNull );
-
             QUuid_exposer.def(
                 "isNull"
-                , isNull_function_value );
+                , +[]( ::QUuid const &self ) -> bool { return self.isNull(); } );
 
         }
         QUuid_exposer.def( bp::self != bp::self );
@@ -176,12 +164,9 @@ void register_QUuid_class(){
         QUuid_exposer.def( bp::self > bp::self );
         { //::QUuid::toByteArray
 
-            typedef ::QByteArray ( ::QUuid::*toByteArray_function_type )(  ) const;
-            toByteArray_function_type toByteArray_function_value( &::QUuid::toByteArray );
-
             QUuid_exposer.def(
                 "toByteArray"
-                , toByteArray_function_value );
+                , +[]( ::QUuid const &self ) -> ::QByteArray { return self.toByteArray(); } );
 
         }
         { //::QUuid::toRfc4122
@@ -196,32 +181,23 @@ void register_QUuid_class(){
         }
         { //::QUuid::toString
 
-            typedef ::QString ( ::QUuid::*toString_function_type )(  ) const;
-            toString_function_type toString_function_value( &::QUuid::toString );
-
             QUuid_exposer.def(
                 "toString"
-                , toString_function_value );
+                , +[]( ::QUuid const &self ) -> ::QString { return self.toString(); } );
 
         }
         { //::QUuid::variant
 
-            typedef ::QUuid::Variant ( ::QUuid::*variant_function_type )(  ) const;
-            variant_function_type variant_function_value( &::QUuid::variant );
-
             QUuid_exposer.def(
                 "variant"
-                , variant_function_value );
+                , +[]( ::QUuid const &self ) -> ::QUuid::Variant { return self.variant(); } );
 
         }
         { //::QUuid::version
 
-            typedef ::QUuid::Version ( ::QUuid::*version_function_type )(  ) const;
-            version_function_type version_function_value( &::QUuid::version );
-
             QUuid_exposer.def(
                 "version"
-                , version_function_value );
+                , +[]( ::QUuid const &self ) -> ::QUuid::Version { return self.version(); } );
 
         }
         QUuid_exposer.def_readwrite( "data1", &QUuid::data1 );

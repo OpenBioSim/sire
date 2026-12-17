@@ -317,9 +317,11 @@ def _detect_vs_generator():
 def make_cmd(ncores, install=False):
     if is_windows:
         action = "INSTALL" if install else "ALL_BUILD"
-        make_args = "%s -- /m:%s /p:Configuration=Release /p:Platform=x64" % (
-            action,
-            ncores,
+        # Compile files in parallel, with at most ncores compilers across all projects.
+        make_args = (
+            "%s -- /m:%s /p:Configuration=Release /p:Platform=x64 "
+            "/p:UseMultiToolTask=true /p:EnforceProcessCountAcrossBuilds=true "
+            "/p:CL_MPCount=%s" % (action, ncores, ncores)
         )
     else:
         action = "install" if install else "all"

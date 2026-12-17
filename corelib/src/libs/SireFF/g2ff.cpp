@@ -62,7 +62,7 @@ namespace SireFF
                                                             "changed molecule (version %3) to those in the molecule that "
                                                             "is already present in this forcefield (version %4).")
                                                     .arg(molname)
-                                                    .arg(molnum)
+                                                    .arg(molnum.value())
                                                     .arg(v0)
                                                     .arg(v1),
                                                 CODELOC);
@@ -197,9 +197,9 @@ void G2FF::assertContains(MGNum mgnum) const
         throw SireMol::missing_group(QObject::tr("The forcefield %1 does not contain a group with "
                                                  "number %2. The only groups it contains have numbers %4 and %5.")
                                          .arg(this->name())
-                                         .arg(mgnum)
-                                         .arg(molgroup[0].number())
-                                         .arg(molgroup[1].number()),
+                                         .arg(mgnum.value())
+                                         .arg(molgroup[0].number().value())
+                                         .arg(molgroup[1].number().value()),
                                      CODELOC);
 }
 
@@ -297,9 +297,9 @@ void G2FF::assertNoOverlap(const MoleculeGroup &group, const MoleculeView &molvi
         throw SireMol::duplicate_atom(QObject::tr("Some of the atoms in the view of the molecule %1 (%2) "
                                                   "are already present in the forcefield group %3 (%4).")
                                           .arg(molview.data().name())
-                                          .arg(molview.data().number())
+                                          .arg(molview.data().number().value())
                                           .arg(group.name())
-                                          .arg(group.number()),
+                                          .arg(group.number().value()),
                                       CODELOC);
 }
 

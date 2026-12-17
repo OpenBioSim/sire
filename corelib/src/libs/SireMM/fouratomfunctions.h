@@ -145,7 +145,7 @@ namespace SireMM
             quint32 atom3;
         };
 
-        SIRE_ALWAYS_INLINE uint qHash(const IDQuad &idquad)
+        SIRE_ALWAYS_INLINE size_t qHash(const IDQuad &idquad)
         {
             return (idquad.atom0 << 24) | ((idquad.atom1 << 16) & 0x00FF0000) | ((idquad.atom2 << 8) & 0x0000FF00) |
                    (idquad.atom3 & 0x000000FF);
@@ -283,7 +283,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::FourAtomFunctions);
+SIRE_DECLARE_METATYPE(SireMM::FourAtomFunctions);
 
 SIRE_EXPOSE_CLASS(SireMM::FourAtomFunction)
 SIRE_EXPOSE_CLASS(SireMM::FourAtomFunctions)

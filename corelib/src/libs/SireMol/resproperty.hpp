@@ -29,10 +29,10 @@
 
 #include <QVector>
 
+#include "SireBase/console.h"
 #include "SireBase/convert_property.hpp"
 #include "SireBase/qvariant_metatype.h"
 #include "SireBase/slice.h"
-#include "SireBase/console.h"
 
 #include "moleculeinfodata.h"
 #include "molviewproperty.h"
@@ -221,7 +221,7 @@ namespace SireMol
             throw SireError::invalid_cast(QObject::tr("Cannot convert an object of type %1 to an object "
                                                       "of type %2, as required by a %3.")
                                               .arg(value.typeName())
-                                              .arg(QMetaType::typeName(qMetaTypeId<T>()))
+                                              .arg(Sire::typeName<T>())
                                               .arg(this->what()),
                                           CODELOC);
         }
@@ -320,7 +320,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *ResProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<ResProperty<T>>());
+        return Sire::typeName<ResProperty<T>>();
     }
 
     template <class T>
@@ -442,7 +442,7 @@ namespace SireMol
 
         for (int i = 0; i < nvals; ++i)
         {
-            converted_vals_array[i].setValue<T>(props_array[i]);
+            converted_vals_array[i].setValue(props_array[i]);
         }
 
         return ResProperty<QVariant>(converted_vals);
@@ -603,11 +603,11 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireMol::ResPro
     return ds;
 }
 
-Q_DECLARE_METATYPE(SireMol::ResStringProperty);
-Q_DECLARE_METATYPE(SireMol::ResIntProperty);
-Q_DECLARE_METATYPE(SireMol::ResFloatProperty);
-Q_DECLARE_METATYPE(SireMol::ResVariantProperty);
-Q_DECLARE_METATYPE(SireMol::ResPropertyProperty);
+SIRE_DECLARE_METATYPE(SireMol::ResStringProperty);
+SIRE_DECLARE_METATYPE(SireMol::ResIntProperty);
+SIRE_DECLARE_METATYPE(SireMol::ResFloatProperty);
+SIRE_DECLARE_METATYPE(SireMol::ResVariantProperty);
+SIRE_DECLARE_METATYPE(SireMol::ResPropertyProperty);
 
 SIRE_EXPOSE_CLASS(SireMol::ResProp)
 

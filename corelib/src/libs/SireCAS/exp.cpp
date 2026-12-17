@@ -145,7 +145,7 @@ Expression Exp::power() const
 
 const char *Exp::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Exp>());
+    return Sire::typeName<Exp>();
 }
 
 /////////////
@@ -237,7 +237,7 @@ Expression Ln::integ() const
 
 const char *Ln::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Ln>());
+    return Sire::typeName<Ln>();
 }
 
 Ln *Ln::clone() const

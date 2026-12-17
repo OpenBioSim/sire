@@ -152,7 +152,7 @@ namespace SireMol
 
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
-    SIRE_ALWAYS_INLINE uint qHash(const DihedralID &dihedralid)
+    SIRE_ALWAYS_INLINE size_t qHash(const DihedralID &dihedralid)
     {
         return dihedralid.hash();
     }
@@ -161,7 +161,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::DihedralID);
+SIRE_DECLARE_METATYPE(SireMol::DihedralID);
 
 SIRE_EXPOSE_CLASS(SireMol::DihedralID)
 

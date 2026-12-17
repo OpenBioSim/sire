@@ -27,7 +27,7 @@
 #ifndef SIREBASE_INCREMENT_H
 #define SIREBASE_INCREMENT_H
 
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QString>
 
 SIRE_BEGIN_HEADER
@@ -43,12 +43,13 @@ namespace SireBase
         to foobar_2, or foobar will be incremented to foobar_1 */
     SIRE_ALWAYS_INLINE QString increment(QString name)
     {
-        QRegExp nummatch("_(\\d+)$");
+        const QRegularExpression nummatch("_(\\d+)$");
 
-        int pos = nummatch.indexIn(name);
-        if (pos != -1)
+        const auto match = nummatch.match(name);
+        if (match.hasMatch())
         {
-            QString numstring = nummatch.cap(1);
+            int pos = match.capturedStart(0);
+            QString numstring = match.captured(1);
             int lgth = numstring.size();
             int num = numstring.toInt();
             name.remove(pos, name.length());

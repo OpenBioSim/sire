@@ -296,7 +296,7 @@ NMatrix NMatrix::createRowMajor(int nr, int nc)
 
 const char *NMatrix::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NMatrix>());
+    return Sire::typeName<NMatrix>();
 }
 
 const char *NMatrix::what() const

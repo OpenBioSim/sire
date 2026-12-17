@@ -1488,5 +1488,5 @@ Vector TriclinicBox::getBoxCenter(const Vector &p, const Vector &center) const
 
 const char *TriclinicBox::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TriclinicBox>());
+    return Sire::typeName<TriclinicBox>();
 }

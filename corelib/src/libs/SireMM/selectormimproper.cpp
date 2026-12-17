@@ -361,7 +361,7 @@ SelectorMImproper::~SelectorMImproper()
 
 const char *SelectorMImproper::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorMImproper>());
+    return Sire::typeName<SelectorMImproper>();
 }
 
 SelectorMImproper &SelectorMImproper::operator=(const SelectorMImproper &other)
@@ -1254,11 +1254,7 @@ bool SelectorMImproper::hasMetadata(const SireBase::PropertyName &key, const Sir
 template <class T>
 inline QSet<T> _to_set(const QList<T> &l)
 {
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-    return l.toSet();
-#else
     return QSet<T>(l.constBegin(), l.constEnd());
-#endif
 }
 
 QStringList SelectorMImproper::propertyKeys() const

@@ -52,11 +52,11 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::IntraCoulombFFBase);
-Q_DECLARE_METATYPE(SireMM::IntraCoulombFF);
+SIRE_DECLARE_METATYPE(SireMM::IntraCoulombFFBase);
+SIRE_DECLARE_METATYPE(SireMM::IntraCoulombFF);
 
-Q_DECLARE_METATYPE(SireMM::IntraGroupCoulombFFBase);
-Q_DECLARE_METATYPE(SireMM::IntraGroupCoulombFF);
+SIRE_DECLARE_METATYPE(SireMM::IntraGroupCoulombFFBase);
+SIRE_DECLARE_METATYPE(SireMM::IntraGroupCoulombFF);
 
 SIRE_EXPOSE_ALIAS(SireMM::CoulombPotentialInterface<SireMM::IntraCoulombPotential>,
                   SireMM::CoulombPotentialInterface_IntraCoulombPotential_)

@@ -537,7 +537,7 @@ SelectorAngle::~SelectorAngle()
 
 const char *SelectorAngle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorAngle>());
+    return Sire::typeName<SelectorAngle>();
 }
 
 SelectorAngle &SelectorAngle::operator=(const SelectorAngle &other)
@@ -624,8 +624,8 @@ SelectorAngle SelectorAngle::add(const Angle &angle) const
     {
         throw SireError::incompatible_error(QObject::tr("You cannot add Angles from a different molecule (%1) to "
                                                         "a set of Angles from molecule %2.")
-                                                .arg(angle.data().number())
-                                                .arg(this->data().number()),
+                                                .arg(angle.data().number().value())
+                                                .arg(this->data().number().value()),
                                             CODELOC);
     }
 

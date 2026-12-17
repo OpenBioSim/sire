@@ -174,7 +174,7 @@ QList<MGNum> MGIdx::map(const MolGroupsBase &molgroups) const
 
 const char *MGIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MGIdx>());
+    return Sire::typeName<MGIdx>();
 }
 
 ////////
@@ -249,7 +249,7 @@ QList<MGNum> MGName::map(const MolGroupsBase &molgroups) const
 
 const char *MGName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MGName>());
+    return Sire::typeName<MGName>();
 }
 
 ////////
@@ -336,7 +336,7 @@ QList<MGNum> MGNum::map(const MolGroupsBase &molgroups) const
 
 const char *MGNum::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MGNum>());
+    return Sire::typeName<MGNum>();
 }
 
 ///////

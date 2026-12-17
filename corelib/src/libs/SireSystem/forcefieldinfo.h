@@ -158,7 +158,7 @@ namespace SireSystem
 
 }
 
-Q_DECLARE_METATYPE(SireSystem::ForceFieldInfo)
+SIRE_DECLARE_METATYPE(SireSystem::ForceFieldInfo)
 
 SIRE_EXPOSE_CLASS(SireSystem::ForceFieldInfo)
 

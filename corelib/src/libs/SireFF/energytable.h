@@ -462,8 +462,8 @@ SireFF::EnergyTable operator+(const SireMaths::Vector &force, const SireFF::Ener
 
 SireFF::EnergyTable operator*(double value, const SireFF::EnergyTable &table);
 
-Q_DECLARE_METATYPE(SireFF::EnergyTable);
-Q_DECLARE_METATYPE(SireFF::MolEnergyTable);
+SIRE_DECLARE_METATYPE(SireFF::EnergyTable);
+SIRE_DECLARE_METATYPE(SireFF::MolEnergyTable);
 
 SIRE_EXPOSE_CLASS(SireFF::EnergyTable)
 SIRE_EXPOSE_CLASS(SireFF::MolEnergyTable)

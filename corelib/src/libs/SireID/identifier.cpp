@@ -168,7 +168,7 @@ bool Identifier::operator!=(const Identifier &other) const
 
 const char *Identifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Identifier>());
+    return Sire::typeName<Identifier>();
 }
 
 Identifier *Identifier::clone() const

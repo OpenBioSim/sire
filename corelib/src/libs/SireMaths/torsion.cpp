@@ -168,5 +168,5 @@ const Vector &Torsion::at(int i) const
 
 const char *Torsion::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Torsion>());
+    return Sire::typeName<Torsion>();
 }

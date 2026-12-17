@@ -183,8 +183,8 @@ namespace SireMM
 
 } // end of namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::SelectorBond)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMM::SelectorBond>)
+SIRE_DECLARE_METATYPE(SireMM::SelectorBond)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMM::SelectorBond>)
 
 SIRE_EXPOSE_CLASS(SireMM::SelectorBond)
 

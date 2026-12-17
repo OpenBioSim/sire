@@ -407,7 +407,7 @@ Molecule MolEditor::commit() const
 
 const char *MolEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolEditor>());
+    return Sire::typeName<MolEditor>();
 }
 
 //////////
@@ -491,7 +491,7 @@ MolStructureEditor &MolStructureEditor::operator=(const MolStructureEditor &othe
 /** Return a string representation of this editor */
 QString MolStructureEditor::toString() const
 {
-    return QObject::tr("StructureEditor{ Molecule( %1 : %2 ) }").arg(this->name()).arg(this->number());
+    return QObject::tr("StructureEditor{ Molecule( %1 : %2 ) }").arg(this->name()).arg(this->number().value());
 }
 
 /** Return whether or not this is a complete molecule */
@@ -850,7 +850,7 @@ MolStructureEditor::operator Molecule() const
 
 const char *MolStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolStructureEditor>());
+    return Sire::typeName<MolStructureEditor>();
 }
 
 MolStructureEditor *MolStructureEditor::clone() const

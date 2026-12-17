@@ -50,8 +50,8 @@
 #include "SireCAS/identities.h"
 
 #include "SireBase/combineproperties.h"
-#include "SireBase/linktoproperty.h"
 #include "SireBase/lazyevaluator.h"
+#include "SireBase/linktoproperty.h"
 
 #include "tostring.h"
 
@@ -904,7 +904,7 @@ Expression FFSymbolFF::toExpression() const
 double FFSymbolFF::value(const QHash<Symbol, FFSymbolPtr> &) const
 {
     throw SireError::program_bug(QObject::tr("There is no constant value associated with a forcefield (%1, %2)")
-                                     .arg(ffidx)
+                                     .arg(ffidx.value())
                                      .arg(this->symbol().toString()),
                                  CODELOC);
 
@@ -1884,7 +1884,7 @@ void ForceFields::rebuildIndex()
                 throw SireMol::duplicate_group(QObject::tr("Cannot have two different forcefields containing the same "
                                                            "molecule group - %1 (%2 version %3 %4 vs. "
                                                            "%5 version %6 %7)")
-                                                   .arg(mgnum)
+                                                   .arg(mgnum.value())
                                                    .arg(ffield->name())
                                                    .arg(ffield->version())
                                                    .arg(ffield->UID().toString())
@@ -1998,6 +1998,7 @@ ForceFields::ForceFields(const FF &forcefield) : ConcreteProperty<ForceFields, M
     this->rebuildIndex();
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct a group that holds lots of forcefields */
 ForceFields::ForceFields(const QList<FFPtr> &forcefields) : ConcreteProperty<ForceFields, MolGroupsBase>()
 {
@@ -2020,6 +2021,7 @@ ForceFields::ForceFields(const QList<FFPtr> &forcefields) : ConcreteProperty<For
 
     this->rebuildIndex();
 }
+#endif
 
 /** Construct a group that holds lots of forcefields */
 ForceFields::ForceFields(const QVector<FFPtr> &forcefields)
@@ -2083,7 +2085,7 @@ MoleculeGroup &ForceFields::getGroup(MGNum mgnum)
     if (not mgroups_by_num.contains(mgnum))
         throw SireMol::missing_group(QObject::tr("None of the forcefields in this set contain a molecule group "
                                                  "with number %1. Available groups are %2.")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(mgroups_by_num.keys())),
                                      CODELOC);
 
@@ -2096,7 +2098,7 @@ const MoleculeGroup &ForceFields::getGroup(MGNum mgnum) const
     if (not mgroups_by_num.contains(mgnum))
         throw SireMol::missing_group(QObject::tr("None of the forcefields in this set contain a molecule group "
                                                  "with number %1. Available groups are %2.")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(mgroups_by_num.keys())),
                                      CODELOC);
 
@@ -2232,7 +2234,7 @@ const FF &ForceFields::forceField(const MGNum &mgnum) const
     if (not mgroups_by_num.contains(mgnum))
         throw SireMol::missing_group(QObject::tr("None of the forcefields in this set contain a molecule group "
                                                  "with number %1. Available groups are %2.")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(mgroups_by_num.keys())),
                                      CODELOC);
 
@@ -2750,7 +2752,8 @@ void ForceFields::setConstantComponent(const Symbol &symbol, double value)
     if (ffsymbols.contains(symbol))
     {
         // if we are just changing the value then we can short-cut the process
-        const FFSymbolPtr &ffsym = ffsymbols.constFind(symbol).value();
+        const auto ffsym_it = ffsymbols.constFind(symbol);
+        const FFSymbolPtr &ffsym = ffsym_it.value();
 
         if (ffsym->isA<FFConstantValue>())
         {
@@ -4375,7 +4378,7 @@ const MoleculeGroup &ForceFields::at(MGNum mgnum) const
     if (not mgroups_by_num.contains(mgnum))
         throw SireMol::missing_group(QObject::tr("None of the forcefields in this set contain a molecule group "
                                                  "with number %1. Available groups have numbers %2.")
-                                         .arg(mgnum)
+                                         .arg(mgnum.value())
                                          .arg(Sire::toString(mgroups_by_num.keys())),
                                      CODELOC);
 
@@ -5611,5 +5614,5 @@ void ForceFields::deleteFrame(int frame, const SireBase::PropertyMap &map)
 
 const char *ForceFields::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ForceFields>());
+    return Sire::typeName<ForceFields>();
 }

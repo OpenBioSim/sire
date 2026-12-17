@@ -186,7 +186,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::Replica)
+SIRE_DECLARE_METATYPE(SireMove::Replica)
 
 SIRE_EXPOSE_CLASS(SireMove::Replica)
 

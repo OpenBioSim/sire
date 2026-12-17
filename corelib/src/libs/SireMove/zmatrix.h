@@ -515,11 +515,11 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::ZMatrix)
-Q_DECLARE_METATYPE(SireMove::ZMatrixLine)
+SIRE_DECLARE_METATYPE(SireMove::ZMatrix)
+SIRE_DECLARE_METATYPE(SireMove::ZMatrixLine)
 
-Q_DECLARE_METATYPE(SireMove::ZMatrixCoords)
-Q_DECLARE_METATYPE(SireMove::ZMatrixCoordsLine)
+SIRE_DECLARE_METATYPE(SireMove::ZMatrixCoords)
+SIRE_DECLARE_METATYPE(SireMove::ZMatrixCoordsLine)
 
 SIRE_EXPOSE_CLASS(SireMove::ZMatrix)
 SIRE_EXPOSE_CLASS(SireMove::ZMatrixLine)

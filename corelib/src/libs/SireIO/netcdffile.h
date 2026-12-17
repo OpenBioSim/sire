@@ -29,11 +29,11 @@
 
 #include "sireglobal.h"
 
+#include <QIODevice>
 #include <QMutex>
 #include <QString>
 #include <QStringList>
 #include <QVariant>
-#include <QIODevice>
 
 #include <boost/noncopyable.hpp>
 
@@ -232,7 +232,7 @@ namespace SireIO
             char *data = memdata.data();
             const char *orig = reinterpret_cast<const char *>(values.data());
 
-            for (int i = 0; i < memdata.count(); ++i)
+            for (int i = 0; i < memdata.size(); ++i)
             {
                 data[i] = orig[i];
             }
@@ -254,7 +254,7 @@ namespace SireIO
             char *data = memdata.data();
             const char *orig = reinterpret_cast<const char *>(values.data());
 
-            for (int i = 0; i < memdata.count(); ++i)
+            for (int i = 0; i < memdata.size(); ++i)
             {
                 data[i] = orig[i];
             }
@@ -277,7 +277,7 @@ namespace SireIO
             char *data = memdata.data();
             const char *orig = reinterpret_cast<const char *>(values.data());
 
-            for (int i = 0; i < memdata.count(); ++i)
+            for (int i = 0; i < memdata.size(); ++i)
             {
                 data[i] = orig[i];
             }

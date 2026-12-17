@@ -123,7 +123,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::NullSupraSubMove)
+SIRE_DECLARE_METATYPE(SireMove::NullSupraSubMove)
 
 SIRE_EXPOSE_CLASS(SireMove::SupraSubMove)
 SIRE_EXPOSE_CLASS(SireMove::NullSupraSubMove)

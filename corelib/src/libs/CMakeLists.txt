@@ -32,6 +32,7 @@ endforeach (DIR)
 
 set ( SIRE_HEADERS
       sireglobal.h
+      sireqmetatype.h
       tostring.h
     )
 

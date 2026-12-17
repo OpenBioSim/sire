@@ -145,8 +145,8 @@ void IDAssigner::validateGroup(const MoleculeGroup &new_group) const
                                                             "Only molecules with completely compatible coordinates "
                                                             "properties can be used in an IDAssigner.")
                                                     .arg(coords_property.toString())
-                                                    .arg(first_mol.number())
-                                                    .arg(it.key()),
+                                                    .arg(first_mol.number().value())
+                                                    .arg(it.key().value()),
                                                 CODELOC);
     }
 }
@@ -379,7 +379,7 @@ bool IDAssigner::updateGroup(const System &system)
 
 const char *IDAssigner::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<IDAssigner>());
+    return Sire::typeName<IDAssigner>();
 }
 
 const char *IDAssigner::what() const

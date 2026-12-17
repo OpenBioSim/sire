@@ -300,7 +300,7 @@ QHash<MolNum, Selector<Residue>> MolResID::selectAllFrom(const MolGroupsBase &mo
 
 const char *MolResID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolResID>());
+    return Sire::typeName<MolResID>();
 }
 
 MolResID *MolResID::clone() const
@@ -460,7 +460,7 @@ QHash<MolNum, Selector<Residue>> MolResNum::selectAllFrom(const MolGroupsBase &m
 
 const char *MolResNum::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolResNum>());
+    return Sire::typeName<MolResNum>();
 }
 
 MolResNum *MolResNum::clone() const

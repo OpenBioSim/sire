@@ -115,7 +115,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::Amber)
+SIRE_DECLARE_METATYPE(SireIO::Amber)
 
 SIRE_EXPOSE_CLASS(SireIO::Amber)
 

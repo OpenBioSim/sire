@@ -120,6 +120,7 @@ Constraints::Constraints(const QVector<ConstraintPtr> &constraints) : ConcretePr
     }
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct from the passed list of constraints */
 Constraints::Constraints(const QList<ConstraintPtr> &constraints) : ConcreteProperty<Constraints, Property>()
 {
@@ -128,6 +129,7 @@ Constraints::Constraints(const QList<ConstraintPtr> &constraints) : ConcreteProp
         cons.append(constraint);
     }
 }
+#endif
 
 /** Copy constructor */
 Constraints::Constraints(const Constraints &other) : ConcreteProperty<Constraints, Property>(other), cons(other.cons)
@@ -472,5 +474,5 @@ void Constraints::committed(const System &system)
 
 const char *Constraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Constraints>());
+    return Sire::typeName<Constraints>();
 }

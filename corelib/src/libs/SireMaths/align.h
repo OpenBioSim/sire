@@ -136,7 +136,7 @@ namespace SireMaths
     SIREMATHS_EXPORT QVector<Vector> align(const QVector<Vector> &p, const QVector<Vector> &q, bool fit = true);
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Transform)
+SIRE_DECLARE_METATYPE(SireMaths::Transform)
 
 SIRE_EXPOSE_CLASS(SireMaths::Transform)
 

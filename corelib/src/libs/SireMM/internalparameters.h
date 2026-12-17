@@ -122,7 +122,7 @@ namespace SireMM
             CGIdx cgidxs[4];
         };
 
-        SIRE_ALWAYS_INLINE uint qHash(const CGIDQuad &idquad)
+        SIRE_ALWAYS_INLINE size_t qHash(const CGIDQuad &idquad)
         {
             return idquad.hash();
         }
@@ -952,8 +952,8 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::InternalParameters);
-Q_DECLARE_METATYPE(SireMM::InternalParameters3D);
+SIRE_DECLARE_METATYPE(SireMM::InternalParameters);
+SIRE_DECLARE_METATYPE(SireMM::InternalParameters3D);
 
 SIRE_EXPOSE_CLASS(SireMM::GroupInternalParameters)
 SIRE_EXPOSE_CLASS(SireMM::InternalParameters)

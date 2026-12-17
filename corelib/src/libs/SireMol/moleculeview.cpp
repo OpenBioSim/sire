@@ -450,9 +450,9 @@ void MoleculeView::assertSameMolecule(const MoleculeData &other) const
         throw SireError::incompatible_error(QObject::tr("The molecules \"%1\", number %2, and \"%3\", number %4, "
                                                         "are different, and therefore incompatible.")
                                                 .arg(d->name())
-                                                .arg(d->number())
+                                                .arg(d->number().value())
                                                 .arg(other.name())
-                                                .arg(other.number()),
+                                                .arg(other.number().value()),
                                             CODELOC);
 }
 
@@ -579,8 +579,8 @@ void MoleculeView::assertContains(AtomIdx atomidx) const
         throw SireMol::missing_atom(QObject::tr("This view of the molecule \"%1\" (%2) does not "
                                                 "contain the atom at index %3.")
                                         .arg(d->name())
-                                        .arg(d->number())
-                                        .arg(atomidx),
+                                        .arg(d->number().value())
+                                        .arg(atomidx.value()),
                                     CODELOC);
 }
 

@@ -99,7 +99,7 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::NumberProperty)
+SIRE_DECLARE_METATYPE(SireBase::NumberProperty)
 
 SIRE_EXPOSE_CLASS(SireBase::NumberProperty)
 

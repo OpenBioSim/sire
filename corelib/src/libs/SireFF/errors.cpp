@@ -33,47 +33,47 @@ using namespace SireFF;
 
 const char *missing_component::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_component>());
+    return Sire::typeName<missing_component>();
 }
 
 const char *missing_function::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_function>());
+    return Sire::typeName<missing_function>();
 }
 
 const char *missing_forcefield::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_forcefield>());
+    return Sire::typeName<missing_forcefield>();
 }
 
 const char *missing_derivative::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_derivative>());
+    return Sire::typeName<missing_derivative>();
 }
 
 const char *missing_parameter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_parameter>());
+    return Sire::typeName<missing_parameter>();
 }
 
 const char *duplicate_component::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_component>());
+    return Sire::typeName<duplicate_component>();
 }
 
 const char *duplicate_function::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_function>());
+    return Sire::typeName<duplicate_function>();
 }
 
 const char *duplicate_forcefield::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_forcefield>());
+    return Sire::typeName<duplicate_forcefield>();
 }
 
 const char *invalid_group::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<invalid_group>());
+    return Sire::typeName<invalid_group>();
 }
 
 static const RegisterMetaType<missing_component> r_mcomp;

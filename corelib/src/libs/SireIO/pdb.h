@@ -307,7 +307,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::PDB);
+SIRE_DECLARE_METATYPE(SireIO::PDB);
 
 SIRE_EXPOSE_CLASS(SireIO::PDBParameters)
 SIRE_EXPOSE_CLASS(SireIO::PDB)

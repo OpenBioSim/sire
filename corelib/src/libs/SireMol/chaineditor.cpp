@@ -268,7 +268,7 @@ Chain ChainEditor::commit() const
 
 const char *ChainEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChainEditor>());
+    return Sire::typeName<ChainEditor>();
 }
 
 ////////
@@ -605,7 +605,7 @@ ChainStructureEditor::operator Chain() const
 
 const char *ChainStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChainStructureEditor>());
+    return Sire::typeName<ChainStructureEditor>();
 }
 
 ChainStructureEditor *ChainStructureEditor::clone() const

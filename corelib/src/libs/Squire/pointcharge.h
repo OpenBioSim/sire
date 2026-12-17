@@ -87,7 +87,7 @@ namespace Squire
 
 } // namespace Squire
 
-Q_DECLARE_METATYPE(Squire::PointCharge)
+SIRE_DECLARE_METATYPE(Squire::PointCharge)
 
 SIRE_EXPOSE_CLASS(Squire::PointCharge)
 

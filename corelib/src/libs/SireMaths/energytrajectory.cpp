@@ -125,7 +125,7 @@ EnergyTrajectory *EnergyTrajectory::clone() const
 
 const char *EnergyTrajectory::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<EnergyTrajectory>());
+    return Sire::typeName<EnergyTrajectory>();
 }
 
 const char *EnergyTrajectory::what() const

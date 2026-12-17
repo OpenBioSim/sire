@@ -252,5 +252,5 @@ QList<SupraSubMovePtr> SameSupraSubMoves::subMoves() const
 
 const char *SameSupraSubMoves::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SameSupraSubMoves>());
+    return Sire::typeName<SameSupraSubMoves>();
 }

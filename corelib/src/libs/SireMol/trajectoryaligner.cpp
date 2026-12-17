@@ -177,7 +177,7 @@ const char *FrameTransform::what() const
 
 const char *FrameTransform::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FrameTransform>());
+    return Sire::typeName<FrameTransform>();
 }
 
 QString FrameTransform::toString() const
@@ -538,7 +538,7 @@ const char *TrajectoryAligner::what() const
 
 const char *TrajectoryAligner::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TrajectoryAligner>());
+    return Sire::typeName<TrajectoryAligner>();
 }
 
 QString TrajectoryAligner::toString() const

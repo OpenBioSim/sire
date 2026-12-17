@@ -308,7 +308,7 @@ namespace Squire
 
 } // end of namespace Squire
 
-Q_DECLARE_METATYPE(Squire::QMComponent)
+SIRE_DECLARE_METATYPE(Squire::QMComponent)
 
 SIRE_EXPOSE_CLASS(Squire::QMComponent)
 

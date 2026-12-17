@@ -211,7 +211,7 @@ namespace SireMaths
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *Vector3D<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<Vector3D<T>>());
+        return Sire::typeName<Vector3D<T>>();
     }
 
     template <class T>

@@ -170,7 +170,7 @@ const AbsFromNumber &WeightFunction::null()
 
 const char *AbsFromNumber::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AbsFromNumber>());
+    return Sire::typeName<AbsFromNumber>();
 }
 
 //////////
@@ -243,7 +243,7 @@ double RelFromNumber::operator()(const MoleculeView &view0, const PropertyMap &,
 
 const char *RelFromNumber::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RelFromNumber>());
+    return Sire::typeName<RelFromNumber>();
 }
 
 //////////
@@ -314,7 +314,7 @@ double AbsFromMass::operator()(const MoleculeView &view0, const PropertyMap &map
 
 const char *AbsFromMass::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AbsFromMass>());
+    return Sire::typeName<AbsFromMass>();
 }
 
 //////////
@@ -385,5 +385,5 @@ double RelFromMass::operator()(const MoleculeView &view0, const PropertyMap &map
 
 const char *RelFromMass::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RelFromMass>());
+    return Sire::typeName<RelFromMass>();
 }

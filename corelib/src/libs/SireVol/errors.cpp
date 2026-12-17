@@ -30,7 +30,7 @@ using namespace SireVol;
 
 const char *incompatible_space::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<incompatible_space>());
+    return Sire::typeName<incompatible_space>();
 }
 
 static const RegisterMetaType<incompatible_space> r_incspace;

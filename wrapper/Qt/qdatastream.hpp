@@ -29,9 +29,10 @@
 
 #include <Python.h>
 
-#include <QDataStream>
 #include <QByteArray>
+#include <QDataStream>
 #include <QDebug>
+#include <QIODevice>
 
 #include <boost/python.hpp>
 
@@ -44,26 +45,26 @@ namespace bp = boost::python;
 SIRE_BEGIN_HEADER
 
 /** Expose the QDataStream serialisation function */
-template<class T>
-QDataStream& __rlshift__QDataStream(const T &value, QDataStream &ds)
+template <class T>
+QDataStream &__rlshift__QDataStream(const T &value, QDataStream &ds)
 {
     ds << value;
     return ds;
 }
 
 /** Expose the QDataStream deserialisation function */
-template<class T>
-QDataStream& __rrshift__QDataStream(T &value, QDataStream &ds)
+template <class T>
+QDataStream &__rrshift__QDataStream(T &value, QDataStream &ds)
 {
     ds >> value;
     return ds;
 }
 
 /** Template class to handle the whole pickling process */
-template<class T>
+template <class T>
 struct sire_pickle_suite : bp::pickle_suite
 {
-    static bp::tuple getinitargs(const T&)
+    static bp::tuple getinitargs(const T &)
     {
         return bp::tuple();
     }
@@ -84,7 +85,7 @@ struct sire_pickle_suite : bp::pickle_suite
 
         // version 1 of the format uses Qt 4.2 datastream format
         // This is the same as the s3 file format
-        ds.setVersion( QDataStream::Qt_4_2 );
+        ds.setVersion(QDataStream::Qt_4_2);
 
         ds << value;
 
@@ -108,11 +109,12 @@ struct sire_pickle_suite : bp::pickle_suite
         if (version != 1)
         {
             throw SireStream::version_error(
-              QObject::tr("Unsupported pickle version: %1")
-                .arg(version), CODELOC );
+                QObject::tr("Unsupported pickle version: %1")
+                    .arg(version),
+                CODELOC);
         }
 
-        const char *s = bp::extract<const char*>(d["sire_pickle_data"]);
+        const char *s = bp::extract<const char *>(d["sire_pickle_data"]);
 
         auto b = QByteArray::fromBase64(QByteArray(s));
         b = qUncompress(b);
@@ -122,7 +124,6 @@ struct sire_pickle_suite : bp::pickle_suite
         ds >> value;
     }
 };
-
 
 SIRE_END_HEADER
 

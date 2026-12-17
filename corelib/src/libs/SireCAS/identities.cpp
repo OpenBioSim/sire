@@ -408,7 +408,7 @@ Identities::Identities(const SymbolExpression &symex0, const SymbolExpression &s
 
 const char *Identities::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Identities>());
+    return Sire::typeName<Identities>();
 }
 
 /** Return a list of the symbols that are present in this set */

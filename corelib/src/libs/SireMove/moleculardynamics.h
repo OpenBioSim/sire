@@ -164,7 +164,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::MolecularDynamics)
+SIRE_DECLARE_METATYPE(SireMove::MolecularDynamics)
 
 SIRE_EXPOSE_CLASS(SireMove::MolecularDynamics)
 

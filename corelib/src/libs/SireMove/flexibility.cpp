@@ -30,12 +30,12 @@
 
 #include "SireMol/angleid.h"
 #include "SireMol/atomidx.h"
+#include "SireMol/atomidxmapping.h"
 #include "SireMol/bondid.h"
 #include "SireMol/dihedralid.h"
 #include "SireMol/molecule.h"
 #include "SireMol/mover.hpp"
 #include "SireMol/partialmolecule.h"
-#include "SireMol/atomidxmapping.h"
 
 #include "SireUnits/convert.h"
 #include "SireUnits/units.h"
@@ -198,7 +198,7 @@ bool DofID::operator!=(const DofID &other) const
 
 const char *DofID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DofID>());
+    return Sire::typeName<DofID>();
 }
 
 //
@@ -320,7 +320,7 @@ const MoleculeInfoData &Flexibility::info() const
 
 static QString getAtom(const AtomIdx &idx, const MoleculeInfoData &molinfo)
 {
-    return QString("%1:%2").arg(molinfo.name(idx)).arg(molinfo.number(idx));
+    return QString("%1:%2").arg(molinfo.name(idx)).arg(molinfo.number(idx).value());
 }
 
 /** Return a string representation of this flexibility */
@@ -587,7 +587,7 @@ QList<DihedralID> Flexibility::flexibleDihedrals() const
 
 const char *Flexibility::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Flexibility>());
+    return Sire::typeName<Flexibility>();
 }
 
 /** Merge this property with another property */

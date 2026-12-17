@@ -83,7 +83,9 @@ namespace SireFF
     public:
         ForceFields();
         ForceFields(const FF &forcefield);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         ForceFields(const QList<FFPtr> &forcefields);
+#endif
         ForceFields(const QVector<FFPtr> &forcefields);
 
         ForceFields(const ForceFields &other);
@@ -400,7 +402,7 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::ForceFields)
+SIRE_DECLARE_METATYPE(SireFF::ForceFields)
 
 SIRE_EXPOSE_CLASS(SireFF::ForceFields)
 

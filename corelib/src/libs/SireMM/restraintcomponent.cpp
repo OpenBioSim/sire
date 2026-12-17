@@ -103,5 +103,5 @@ void RestraintComponent::changeEnergy(FF &ff, const RestraintEnergy &delta) cons
 
 const char *RestraintComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RestraintComponent>());
+    return Sire::typeName<RestraintComponent>();
 }

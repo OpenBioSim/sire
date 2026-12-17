@@ -214,7 +214,7 @@ Mol2Atom::Mol2Atom() : name("X"), type("Du"), charge(0)
 Mol2Atom::Mol2Atom(const QString &line, QStringList &errors) : record(line), name("X"), type("Du"), charge(0)
 {
     // Tokenize the string, splitting using a single whitespace character.
-    QStringList data = line.simplified().split(QRegExp("\\s"));
+    QStringList data = line.simplified().split(' ');
 
     // The Mol2 record indicator. All record types start with this prefix.
     const QString record_indicator("@<TRIPOS>");
@@ -439,7 +439,7 @@ QString Mol2Atom::toMol2Record() const
 
 const char *Mol2Atom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2Atom>());
+    return Sire::typeName<Mol2Atom>();
 }
 
 /** Get the atom number. */
@@ -499,7 +499,7 @@ Mol2Bond::Mol2Bond()
 Mol2Bond::Mol2Bond(const QString &line, QStringList &errors) : record(line)
 {
     // Tokenize the string, splitting using a single whitespace character.
-    QStringList data = line.simplified().split(QRegExp("\\s"));
+    QStringList data = line.simplified().split(' ');
 
     // There must be at least four records.
     if (data.count() < 4)
@@ -626,7 +626,7 @@ QString Mol2Bond::toMol2Record() const
 
 const char *Mol2Bond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2Bond>());
+    return Sire::typeName<Mol2Bond>();
 }
 
 /** Get the bond ID. */
@@ -695,7 +695,7 @@ Mol2Molecule::Mol2Molecule(const QVector<QString> &lines, QStringList &errors, i
     }
 
     // Tokenize the string, splitting using a single whitespace character.
-    QStringList data = lines[1].simplified().split(QRegExp("\\s"));
+    QStringList data = lines[1].simplified().split(' ');
 
     // List of "number" data strings.
     QStringList strings;
@@ -1063,7 +1063,7 @@ QVector<QString> Mol2Molecule::toMol2Record() const
 
 const char *Mol2Molecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2Molecule>());
+    return Sire::typeName<Mol2Molecule>();
 }
 
 /** Get the number of atoms in the molecule. */
@@ -1208,7 +1208,7 @@ Mol2Substructure::Mol2Substructure(const QString &line, QStringList &errors)
     : record(line), root_atom(0), dict_type(0), num_inter_bonds(0)
 {
     // Tokenize the string, splitting using a single whitespace character.
-    QStringList data = line.simplified().split(QRegExp("\\s"));
+    QStringList data = line.simplified().split(' ');
 
     // There must be at least three records.
     if (data.count() < 3)
@@ -1536,7 +1536,7 @@ QString Mol2Substructure::toMol2Record() const
 
 const char *Mol2Substructure::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2Substructure>());
+    return Sire::typeName<Mol2Substructure>();
 }
 
 /** Get the substructure number. */
@@ -1790,7 +1790,7 @@ bool Mol2::operator!=(const Mol2 &other) const
 /** Return the C++ name for this class */
 const char *Mol2::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Mol2>());
+    return Sire::typeName<Mol2>();
 }
 
 /** Return the C++ name for this class */

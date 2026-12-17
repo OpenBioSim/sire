@@ -783,6 +783,7 @@ MoleculeInfoData::MoleculeInfoData(const QString &resname, qint64 resnum,
     uid = QUuid::createUuid();
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 MoleculeInfoData::MoleculeInfoData(const QString &resname, qint64 resnum,
                                    const QStringList &atomnames,
                                    const QList<qint64> &atomnums)
@@ -792,6 +793,7 @@ MoleculeInfoData::MoleculeInfoData(const QString &resname, qint64 resnum,
                                      QVector<QString>(atomnames.constBegin(), atomnames.constEnd()),
                                      QVector<qint64>(atomnums.constBegin(), atomnums.constEnd())));
 }
+#endif
 
 MoleculeInfoData::MoleculeInfoData(const QVector<QString> &resnames,
                                    const QVector<qint64> &resnums,
@@ -803,6 +805,7 @@ MoleculeInfoData::MoleculeInfoData(const QVector<QString> &resnames,
     throw SireError::incomplete_code(QObject::tr("Not implemented yet..."), CODELOC);
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 MoleculeInfoData::MoleculeInfoData(const QStringList &resnames,
                                    const QList<qint64> &resnums,
                                    const QList<QStringList> &atomnames,
@@ -827,6 +830,7 @@ MoleculeInfoData::MoleculeInfoData(const QStringList &resnames,
         QVector<qint64>(resnums.constBegin(), resnums.constEnd()),
         names, nums));
 }
+#endif
 
 /** Construct from the passed StructureEditor */
 MoleculeInfoData::MoleculeInfoData(const StructureEditor &editor) : RefCountData()
@@ -845,7 +849,7 @@ MoleculeInfoData::MoleculeInfoData(const StructureEditor &editor) : RefCountData
     if (nats == 0)
     {
         // this is an empty molecule!
-        uid = 0;
+        uid = QUuid();
         return;
     }
 
@@ -1377,29 +1381,6 @@ AtomNum MoleculeInfoData::number(AtomIdx atomidx) const
     return atoms_by_index[atomidx].number;
 }
 
-#if QT_VERSION < QT_VERSION_CHECK(4, 3, 0)
-/** This function provides the same functionality as the Qt 4.3 QMultiHash::remove(Key, Value) function */
-template <class Key, class T>
-void remove_from_hash(QMultiHash<Key, T> &hash, const Key &key, const T &value)
-{
-    // get all items with this key
-    QList<T> values = hash.values(key);
-
-    // remove all item with this value
-    if (values.removeAll(value) > 0)
-    {
-        // some items were removed
-        hash.remove(key);
-
-        // put them back into the hash in the right order
-        for (int i = values.count() - 1; i >= 0; ++i)
-        {
-            hash.insertMulti(key, values.at(i));
-        }
-    }
-}
-#endif
-
 /** Return the alternate name of the specified atom */
 const AtomName &MoleculeInfoData::alternateName(const AtomID &atomid) const
 {
@@ -1555,21 +1536,13 @@ MoleculeInfoData MoleculeInfoData::rename(AtomIdx atomidx, const AtomName &newna
 
     AtomInfo &atom = newinfo.atoms_by_index[atomidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.atoms_by_name.remove(atom.name, atomidx);
-#else
-    ::remove_from_hash(newinfo.atoms_by_name, QString(atom.name), atomidx);
-#endif
 
     if (not atom.residx.isNull())
     {
         ResInfo &residue = newinfo.res_by_index[atom.residx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
         residue.atoms_by_name.remove(atom.name, atomidx);
-#else
-        ::remove_from_hash(residue.atoms_by_name, QString(atom.name), atomidx);
-#endif
 
         if (not newname.isNull())
             residue.atoms_by_name.insert(newname, atomidx);
@@ -1602,11 +1575,7 @@ MoleculeInfoData MoleculeInfoData::renumber(AtomIdx atomidx, const AtomNum &newn
 
     AtomInfo &atom = newinfo.atoms_by_index[atomidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.atoms_by_num.remove(atom.number, atomidx);
-#else
-    ::remove_from_hash(newinfo.atoms_by_num, atom.number, atomidx);
-#endif
 
     if (not newnum.isNull())
         newinfo.atoms_by_num.insert(newnum, atomidx);
@@ -1712,11 +1681,7 @@ MoleculeInfoData MoleculeInfoData::rename(ResIdx residx, const ResName &newname)
 
     ResInfo &residue = newinfo.res_by_index[residx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.res_by_name.remove(residue.name, residx);
-#else
-    ::remove_from_hash(newinfo.res_by_name, QString(residue.name), residx);
-#endif
 
     if (not newname.isNull())
         newinfo.res_by_name.insert(newname, residx);
@@ -1745,11 +1710,7 @@ MoleculeInfoData MoleculeInfoData::renumber(ResIdx residx, const ResNum &newnum)
 
     ResInfo &residue = newinfo.res_by_index[residx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.res_by_num.remove(residue.number, residx);
-#else
-    ::remove_from_hash(newinfo.res_by_num, residue.number, residx);
-#endif
 
     if (not newnum.isNull())
         newinfo.res_by_num.insert(newnum, residx);
@@ -1777,11 +1738,7 @@ MoleculeInfoData MoleculeInfoData::rename(CGIdx cgidx, const CGName &newname) co
 
     CGInfo &cgroup = newinfo.cg_by_index[cgidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.cg_by_name.remove(cgroup.name, cgidx);
-#else
-    ::remove_from_hash(newinfo.cg_by_name, QString(cgroup.name), cgidx);
-#endif
 
     if (not newname.isNull())
         newinfo.cg_by_name.insert(newname, cgidx);
@@ -1809,11 +1766,7 @@ MoleculeInfoData MoleculeInfoData::rename(ChainIdx chainidx, const ChainName &ne
 
     ChainInfo &chain = newinfo.chains_by_index[chainidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.chains_by_name.remove(chain.name, chainidx);
-#else
-    ::remove_from_hash(newinfo.chains_by_name, QString(chain.name), chainidx);
-#endif
 
     if (not newname.isNull())
         newinfo.chains_by_name.insert(newname, chainidx);
@@ -1841,11 +1794,7 @@ MoleculeInfoData MoleculeInfoData::rename(SegIdx segidx, const SegName &newname)
 
     SegInfo &segment = newinfo.seg_by_index[segidx];
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
     newinfo.seg_by_name.remove(segment.name, segidx);
-#else
-    ::remove_from_hash(newinfo.seg_by_name, QString(segment.name), segidx);
-#endif
 
     if (not newname.isNull())
         newinfo.seg_by_name.insert(newname, segidx);
@@ -2266,7 +2215,7 @@ QList<AtomIdx> MoleculeInfoData::getAtomsIn(ResIdx residx, const AtomName &name)
         throw SireMol::missing_atom(QObject::tr("There is no atom called \"%1\" in the residue at index %2 "
                                                 "in the layout \"%3\".")
                                         .arg(name)
-                                        .arg(residx)
+                                        .arg(residx.value())
                                         .arg(uid.toString()),
                                     CODELOC);
 
@@ -2342,7 +2291,7 @@ QList<AtomIdx> MoleculeInfoData::getAtomsIn(ChainIdx chainidx, const AtomName &n
         throw SireMol::missing_atom(QObject::tr("There are no atoms called \"%1\" in the chain at index "
                                                 "%2 in the layout \"%3\".")
                                         .arg(name)
-                                        .arg(chainidx)
+                                        .arg(chainidx.value())
                                         .arg(uid.toString()),
                                     CODELOC);
 
@@ -2657,7 +2606,7 @@ ChainIdx MoleculeInfoData::parentChain(ResIdx residx) const
 
     if (chainidx.isNull())
         throw SireMol::missing_chain(
-            QObject::tr("The residue at index '%1' has not been added to any chain!").arg(residx), CODELOC);
+            QObject::tr("The residue at index '%1' has not been added to any chain!").arg(residx.value()), CODELOC);
 
     return chainidx;
 }
@@ -2691,7 +2640,7 @@ ResIdx MoleculeInfoData::parentResidue(AtomIdx atomidx) const
 
     if (residx.isNull())
         throw SireMol::missing_residue(
-            QObject::tr("The atom at index %1 has not been added to any residue!").arg(atomidx), CODELOC);
+            QObject::tr("The atom at index %1 has not been added to any residue!").arg(atomidx.value()), CODELOC);
 
     return residx;
 }
@@ -2743,7 +2692,7 @@ SegIdx MoleculeInfoData::parentSegment(AtomIdx atomidx) const
 
     if (segidx.isNull())
         throw SireMol::missing_segment(
-            QObject::tr("The atom at index %1 has not been added to any segment!").arg(atomidx), CODELOC);
+            QObject::tr("The atom at index %1 has not been added to any segment!").arg(atomidx.value()), CODELOC);
 
     return segidx;
 }
@@ -3097,6 +3046,7 @@ int MoleculeInfoData::_pvt_nAtoms(const QVector<ResIdx> &residxs) const
     return nats;
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 int MoleculeInfoData::_pvt_nAtoms(const QList<ResIdx> &residxs) const
 {
     int nats = 0;
@@ -3108,6 +3058,7 @@ int MoleculeInfoData::_pvt_nAtoms(const QList<ResIdx> &residxs) const
 
     return nats;
 }
+#endif
 
 int MoleculeInfoData::_pvt_nAtoms(ChainIdx chainidx) const
 {
@@ -3676,7 +3627,7 @@ QList<ResIdx> MoleculeInfoData::map(ResNum num) const
 
     if (residxs.isEmpty())
         throw SireMol::missing_residue(QObject::tr("There is no residue with the number \"%1\" in the layout \"%2\".")
-                                           .arg(num)
+                                           .arg(num.value())
                                            .arg(uid.toString()),
                                        CODELOC);
 
@@ -3697,7 +3648,7 @@ QList<ResIdx> MoleculeInfoData::map(ResIdx idx) const
 
     if (idxs.isEmpty())
         throw SireError::invalid_index(
-            QObject::tr("There is no residue with the index \"%1\" in the layout \"%2\".").arg(idx).arg(uid.toString()),
+            QObject::tr("There is no residue with the index \"%1\" in the layout \"%2\".").arg(idx.value()).arg(uid.toString()),
             CODELOC);
 
     return idxs;
@@ -3748,7 +3699,7 @@ QList<ChainIdx> MoleculeInfoData::map(ChainIdx idx) const
 
     if (idxs.isEmpty())
         throw SireError::invalid_index(
-            QObject::tr("There is no chain with the index \"%1\" in the layout \"%2\".").arg(idx).arg(uid.toString()),
+            QObject::tr("There is no chain with the index \"%1\" in the layout \"%2\".").arg(idx.value()).arg(uid.toString()),
             CODELOC);
 
     return idxs;
@@ -3795,7 +3746,7 @@ QList<SegIdx> MoleculeInfoData::map(SegIdx idx) const
 
     if (idxs.isEmpty())
         throw SireError::invalid_index(
-            QObject::tr("There is no segment with the index \"%1\" in the layout \"%2\".").arg(idx).arg(uid.toString()),
+            QObject::tr("There is no segment with the index \"%1\" in the layout \"%2\".").arg(idx.value()).arg(uid.toString()),
             CODELOC);
 
     return idxs;
@@ -3842,7 +3793,7 @@ QList<CGIdx> MoleculeInfoData::map(CGIdx idx) const
 
     if (idxs.isEmpty())
         throw SireError::invalid_index(QObject::tr("There is no CutGroup with the index \"%1\" in the layout \"%2\".")
-                                           .arg(idx)
+                                           .arg(idx.value())
                                            .arg(uid.toString()),
                                        CODELOC);
 
@@ -3887,7 +3838,7 @@ QList<AtomIdx> MoleculeInfoData::map(AtomNum num) const
 
     if (atomidxs.isEmpty())
         throw SireMol::missing_atom(
-            QObject::tr("There is no atom with the number \"%1\" in the layout \"%2\".").arg(num).arg(uid.toString()),
+            QObject::tr("There is no atom with the number \"%1\" in the layout \"%2\".").arg(num.value()).arg(uid.toString()),
             CODELOC);
 
     return atomidxs;
@@ -3904,7 +3855,7 @@ QList<AtomIdx> MoleculeInfoData::map(AtomIdx idx) const
 
     if (atomidxs.isEmpty())
         throw SireError::invalid_index(
-            QObject::tr("There is no atom with the index \"%1\" in the layout \"%2\".").arg(idx).arg(uid.toString()),
+            QObject::tr("There is no atom with the index \"%1\" in the layout \"%2\".").arg(idx.value()).arg(uid.toString()),
             CODELOC);
 
     return atomidxs;
@@ -3937,7 +3888,7 @@ void MoleculeInfoData::assertContains(AtomIdx atomidx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no atom at index %1. nAtoms() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(atomidx)
+                                           .arg(atomidx.value())
                                            .arg(nAtoms())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -3958,7 +3909,7 @@ void MoleculeInfoData::assertContains(CGIdx cgidx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no CutGroup at index %1. nCutGroups() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(cgidx)
+                                           .arg(cgidx.value())
                                            .arg(nCutGroups())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -3979,7 +3930,7 @@ void MoleculeInfoData::assertContains(ResIdx residx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no residue at index %1. nResidues() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(residx)
+                                           .arg(residx.value())
                                            .arg(nResidues())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -4000,7 +3951,7 @@ void MoleculeInfoData::assertContains(ChainIdx chainidx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no chain at index %1. nChains() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(chainidx)
+                                           .arg(chainidx.value())
                                            .arg(nChains())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -4021,7 +3972,7 @@ void MoleculeInfoData::assertContains(SegIdx segidx) const
     {
         throw SireError::invalid_index(QObject::tr("There is no atom at index %1. nSegments() == %2 for the "
                                                    "molecule layout with UID %3.")
-                                           .arg(segidx)
+                                           .arg(segidx.value())
                                            .arg(nSegments())
                                            .arg(UID().toString()),
                                        CODELOC);
@@ -4035,5 +3986,5 @@ void MoleculeInfoData::assertCompatibleWith(const AtomSelection &selected_atoms)
 
 const char *MoleculeInfoData::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MoleculeInfoData>());
+    return Sire::typeName<MoleculeInfoData>();
 }

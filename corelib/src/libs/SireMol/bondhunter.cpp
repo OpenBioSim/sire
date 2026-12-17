@@ -148,7 +148,7 @@ NullBondHunter::~NullBondHunter()
 
 const char *NullBondHunter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullBondHunter>());
+    return Sire::typeName<NullBondHunter>();
 }
 
 const char *NullBondHunter::what() const
@@ -553,7 +553,7 @@ Connectivity CovalentBondHunter::operator()(const MoleculeView &molview, const P
 
 const char *CovalentBondHunter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CovalentBondHunter>());
+    return Sire::typeName<CovalentBondHunter>();
 }
 
 /////////
@@ -758,5 +758,5 @@ Connectivity ChemicalBondHunter::operator()(const MoleculeView &molview, const P
 
 const char *ChemicalBondHunter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChemicalBondHunter>());
+    return Sire::typeName<ChemicalBondHunter>();
 }

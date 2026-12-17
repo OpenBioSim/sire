@@ -133,7 +133,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Sphere)
+SIRE_DECLARE_METATYPE(SireMaths::Sphere)
 Q_DECLARE_TYPEINFO(SireMaths::Sphere, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Sphere)

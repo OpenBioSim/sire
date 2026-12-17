@@ -166,7 +166,7 @@ NullDeleter::~NullDeleter()
 
 const char *NullDeleter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullDeleter>());
+    return Sire::typeName<NullDeleter>();
 }
 
 /** Copy operator */
@@ -274,7 +274,7 @@ SystemWideDeleter::~SystemWideDeleter()
 
 const char *SystemWideDeleter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SystemWideDeleter>());
+    return Sire::typeName<SystemWideDeleter>();
 }
 
 /** Copy assignment operator */
@@ -448,7 +448,7 @@ SpecifiedGroupsDeleter::~SpecifiedGroupsDeleter()
 
 const char *SpecifiedGroupsDeleter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SpecifiedGroupsDeleter>());
+    return Sire::typeName<SpecifiedGroupsDeleter>();
 }
 
 /** Copy assignment operator */

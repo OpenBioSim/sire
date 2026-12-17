@@ -141,7 +141,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::ZMatMove)
+SIRE_DECLARE_METATYPE(SireMove::ZMatMove)
 
 SIRE_EXPOSE_CLASS(SireMove::ZMatMove)
 

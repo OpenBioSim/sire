@@ -141,14 +141,14 @@ namespace SireCAS
     };
 
     /** Return a hash for an ExpressionBase */
-    SIRE_ALWAYS_INLINE uint qHash(const ExpressionBase &ex)
+    SIRE_ALWAYS_INLINE size_t qHash(const ExpressionBase &ex)
     {
         return ex.hash();
     }
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::ExpressionBase)
+SIRE_DECLARE_METATYPE(SireCAS::ExpressionBase)
 
 SIRE_EXPOSE_CLASS(SireCAS::ExpressionBase)
 

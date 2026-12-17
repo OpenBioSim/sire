@@ -136,7 +136,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::SDF)
+SIRE_DECLARE_METATYPE(SireIO::SDF)
 
 SIRE_EXPOSE_CLASS(SireIO::SDF)
 

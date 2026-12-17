@@ -1460,5 +1460,5 @@ QVector<Vector> PeriodicBox::makeWhole(const QVector<Vector> &coords) const
 
 const char *PeriodicBox::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PeriodicBox>());
+    return Sire::typeName<PeriodicBox>();
 }

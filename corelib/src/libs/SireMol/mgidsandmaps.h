@@ -120,7 +120,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::MGIDsAndMaps)
+SIRE_DECLARE_METATYPE(SireMol::MGIDsAndMaps)
 
 SIRE_EXPOSE_CLASS(SireMol::MGIDsAndMaps)
 

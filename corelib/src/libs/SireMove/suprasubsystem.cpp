@@ -470,7 +470,7 @@ void SupraSubSystem::setRecordStatistics(bool recording)
 
 const char *SupraSubSystem::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SupraSubSystem>());
+    return Sire::typeName<SupraSubSystem>();
 }
 
 SupraSubSystem *SupraSubSystem::clone() const

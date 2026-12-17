@@ -338,7 +338,7 @@ namespace SireOpenMM
 #endif
 }
 
-Q_DECLARE_METATYPE(SireOpenMM::LambdaLever)
+SIRE_DECLARE_METATYPE(SireOpenMM::LambdaLever)
 
 SIRE_EXPOSE_CLASS(SireOpenMM::LambdaLever)
 

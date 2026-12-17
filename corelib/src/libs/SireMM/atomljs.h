@@ -296,10 +296,10 @@ namespace SireMM
     typedef SireMol::AtomProperty<LJParameter> AtomLJs;
 }
 
-Q_DECLARE_METATYPE(SireMM::AtomLJs);
+SIRE_DECLARE_METATYPE(SireMM::AtomLJs);
 
-Q_DECLARE_METATYPE(SireMM::LJException);
-Q_DECLARE_METATYPE(SireMM::LJExceptionID);
+SIRE_DECLARE_METATYPE(SireMM::LJException);
+SIRE_DECLARE_METATYPE(SireMM::LJExceptionID);
 
 Q_DECLARE_TYPEINFO(SireMM::LJException, Q_MOVABLE_TYPE);
 Q_DECLARE_TYPEINFO(SireMM::LJExceptionID, Q_MOVABLE_TYPE);

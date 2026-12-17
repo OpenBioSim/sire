@@ -95,7 +95,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::SysName);
+SIRE_DECLARE_METATYPE(SireSystem::SysName);
 
 SIRE_EXPOSE_CLASS(SireSystem::SysName)
 

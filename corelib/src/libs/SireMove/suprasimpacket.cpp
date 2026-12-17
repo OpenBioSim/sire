@@ -195,7 +195,7 @@ float SupraSimPacket::chunk()
 
 const char *SupraSimPacket::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SupraSimPacket>());
+    return Sire::typeName<SupraSimPacket>();
 }
 
 SupraSimPacket *SupraSimPacket::clone() const

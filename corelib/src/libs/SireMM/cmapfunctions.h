@@ -28,10 +28,10 @@
 #ifndef SIREMM_CMAPFUNCTIONS_H
 #define SIREMM_CMAPFUNCTIONS_H
 
-#include "SireMol/molviewproperty.h"
 #include "SireMol/atomid.h"
 #include "SireMol/atomidx.h"
 #include "SireMol/cgatomidx.h"
+#include "SireMol/molviewproperty.h"
 
 #include "cmapparameter.h"
 
@@ -155,7 +155,7 @@ namespace SireMM
             quint32 atom4;
         };
 
-        SIRE_ALWAYS_INLINE uint qHash(const IDQuint &idquint)
+        SIRE_ALWAYS_INLINE size_t qHash(const IDQuint &idquint)
         {
             return (idquint.atom0 << 28) | ((idquint.atom1 << 24) & 0x0F000000) |
                    ((idquint.atom2 << 16) & 0x00FF0000) |
@@ -298,8 +298,8 @@ namespace SireMM
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 }
 
-Q_DECLARE_METATYPE(SireMM::CMAPFunction);
-Q_DECLARE_METATYPE(SireMM::CMAPFunctions);
+SIRE_DECLARE_METATYPE(SireMM::CMAPFunction);
+SIRE_DECLARE_METATYPE(SireMM::CMAPFunctions);
 
 SIRE_EXPOSE_CLASS(SireMM::CMAPFunction)
 SIRE_EXPOSE_CLASS(SireMM::CMAPFunctions)

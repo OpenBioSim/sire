@@ -171,7 +171,9 @@ namespace SireBase
 
     public:
         DoubleArrayProperty();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         DoubleArrayProperty(const QList<double> &array);
+#endif
         DoubleArrayProperty(const QVector<double> &array);
         DoubleArrayProperty(const StringArrayProperty &array);
         DoubleArrayProperty(const IntegerArrayProperty &array);
@@ -210,7 +212,9 @@ namespace SireBase
 
     public:
         IntegerArrayProperty();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         IntegerArrayProperty(const QList<qint64> &array);
+#endif
         IntegerArrayProperty(const QVector<qint64> &array);
         IntegerArrayProperty(const StringArrayProperty &array);
         IntegerArrayProperty(const DoubleArrayProperty &array);
@@ -249,7 +253,9 @@ namespace SireBase
 
     public:
         StringArrayProperty();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         StringArrayProperty(const QList<QString> &array);
+#endif
         StringArrayProperty(const QVector<QString> &array);
         StringArrayProperty(const DoubleArrayProperty &array);
         StringArrayProperty(const IntegerArrayProperty &array);
@@ -292,24 +298,26 @@ namespace SireBase
     SIREBASE_EXPORT PropertyPtr wrap(bool value);
 
     SIREBASE_EXPORT PropertyPtr wrap(const QList<PropertyPtr> &value);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     SIREBASE_EXPORT PropertyPtr wrap(const QList<double> &values);
     SIREBASE_EXPORT PropertyPtr wrap(const QList<int> &values);
-    SIREBASE_EXPORT PropertyPtr wrap(const QVector<double> &values);
-    SIREBASE_EXPORT PropertyPtr wrap(const QVector<int> &values);
     SIREBASE_EXPORT PropertyPtr wrap(const QList<QString> &values);
-    SIREBASE_EXPORT PropertyPtr wrap(const QVector<QString> &values);
     SIREBASE_EXPORT PropertyPtr wrap(const QStringList &values);
     SIREBASE_EXPORT PropertyPtr wrap(const QList<QVariant> &values);
+#endif
+    SIREBASE_EXPORT PropertyPtr wrap(const QVector<double> &values);
+    SIREBASE_EXPORT PropertyPtr wrap(const QVector<int> &values);
+    SIREBASE_EXPORT PropertyPtr wrap(const QVector<QString> &values);
     SIREBASE_EXPORT PropertyPtr wrap(const QVector<QVariant> &values);
 
 } // namespace SireBase
 
 SIRE_EXPOSE_FUNCTION(SireBase::wrap)
 
-Q_DECLARE_METATYPE(SireBase::DoubleArrayProperty)
-Q_DECLARE_METATYPE(SireBase::IntegerArrayProperty)
-Q_DECLARE_METATYPE(SireBase::StringArrayProperty)
-Q_DECLARE_METATYPE(SireBase::PropertyList)
+SIRE_DECLARE_METATYPE(SireBase::DoubleArrayProperty)
+SIRE_DECLARE_METATYPE(SireBase::IntegerArrayProperty)
+SIRE_DECLARE_METATYPE(SireBase::StringArrayProperty)
+SIRE_DECLARE_METATYPE(SireBase::PropertyList)
 
 SIRE_EXPOSE_CLASS(SireBase::DoubleArrayProperty)
 SIRE_EXPOSE_CLASS(SireBase::IntegerArrayProperty)

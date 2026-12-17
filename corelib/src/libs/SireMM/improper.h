@@ -159,8 +159,8 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::Improper)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMM::Improper>);
+SIRE_DECLARE_METATYPE(SireMM::Improper)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMM::Improper>);
 
 SIRE_EXPOSE_CLASS(SireMM::Improper)
 SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMM::Improper>, SireMol::Mover_Improper_)

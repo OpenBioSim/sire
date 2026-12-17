@@ -164,7 +164,7 @@ namespace SireMol
     template <class GROUP, class ATOM>
     SIRE_OUTOFLINE_TEMPLATE const char *GroupAtomID<GROUP, ATOM>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<GroupAtomID<GROUP, ATOM>>());
+        return Sire::typeName<GroupAtomID<GROUP, ATOM>>();
     }
 
     template <class GROUP, class ATOM>
@@ -265,10 +265,10 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireMol::GroupA
 }
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
-Q_DECLARE_METATYPE(SireMol::ResAtomID);
-Q_DECLARE_METATYPE(SireMol::ChainAtomID);
-Q_DECLARE_METATYPE(SireMol::SegAtomID);
-Q_DECLARE_METATYPE(SireMol::CGAtomID);
+SIRE_DECLARE_METATYPE(SireMol::ResAtomID);
+SIRE_DECLARE_METATYPE(SireMol::ChainAtomID);
+SIRE_DECLARE_METATYPE(SireMol::SegAtomID);
+SIRE_DECLARE_METATYPE(SireMol::CGAtomID);
 
 SIRE_EXPOSE_CLASS(SireMol::GroupAtomIDBase)
 SIRE_EXPOSE_ALIAS((SireMol::GroupAtomID<SireMol::ResID, SireMol::AtomID>), SireMol::ResAtomID)

@@ -522,7 +522,7 @@ void IntraFF::_pvt_updateName()
 
 const char *IntraFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<IntraFF>());
+    return Sire::typeName<IntraFF>();
 }
 
 const char *IntraFF::what() const

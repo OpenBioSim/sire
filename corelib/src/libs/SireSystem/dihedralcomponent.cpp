@@ -214,7 +214,7 @@ bool DihedralComponent::operator!=(const DihedralComponent &other) const
 
 const char *DihedralComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DihedralComponent>());
+    return Sire::typeName<DihedralComponent>();
 }
 
 QString DihedralComponent::toString() const

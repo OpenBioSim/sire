@@ -126,12 +126,9 @@ void register_QDate_class(){
         }
         { //::QDate::daysTo
 
-            typedef qint64 ( ::QDate::*daysTo_function_type )( ::QDate const & ) const;
-            daysTo_function_type daysTo_function_value( &::QDate::daysTo );
-
             QDate_exposer.def(
                 "daysTo"
-                , daysTo_function_value
+                , +[]( ::QDate const &self, ::QDate const &arg0 ) -> qint64 { return self.daysTo(arg0); }
                 , ( bp::arg("arg0") ) );
 
         }
@@ -148,12 +145,9 @@ void register_QDate_class(){
         }
         { //::QDate::fromString
 
-            typedef ::QDate ( *fromString_function_type )( ::QString const &,::QString const & );
-            fromString_function_type fromString_function_value( &::QDate::fromString );
-
             QDate_exposer.def(
                 "fromString"
-                , fromString_function_value
+                , +[]( ::QString const &s, ::QString const &format ) -> ::QDate { return ::QDate::fromString(s, format); }
                 , ( bp::arg("s"), bp::arg("format") ) );
 
         }
@@ -201,23 +195,17 @@ void register_QDate_class(){
         }
         { //::QDate::longDayName
 
-            typedef ::QString ( *longDayName_function_type )( int, QDate::MonthNameType );
-            longDayName_function_type longDayName_function_value( &::QDate::longDayName );
-
             QDate_exposer.def(
                 "longDayName"
-                , longDayName_function_value
+                , +[]( int weekday ) -> ::QString { return ::QLocale::system().dayName(weekday, ::QLocale::LongFormat); }
                 , ( bp::arg("weekday") ) );
 
         }
         { //::QDate::longMonthName
 
-            typedef ::QString ( *longMonthName_function_type )( int, QDate::MonthNameType );
-            longMonthName_function_type longMonthName_function_value( &::QDate::longMonthName );
-
             QDate_exposer.def(
                 "longMonthName"
-                , longMonthName_function_value
+                , +[]( int month ) -> ::QString { return ::QLocale::system().monthName(month, ::QLocale::LongFormat); }
                 , ( bp::arg("month") ) );
 
         }
@@ -250,23 +238,17 @@ void register_QDate_class(){
         }
         { //::QDate::shortDayName
 
-            typedef ::QString ( *shortDayName_function_type )( int, QDate::MonthNameType );
-            shortDayName_function_type shortDayName_function_value( &::QDate::shortDayName );
-
             QDate_exposer.def(
                 "shortDayName"
-                , shortDayName_function_value
+                , +[]( int weekday ) -> ::QString { return ::QLocale::system().dayName(weekday, ::QLocale::ShortFormat); }
                 , ( bp::arg("weekday") ) );
 
         }
         { //::QDate::shortMonthName
 
-            typedef ::QString ( *shortMonthName_function_type )( int, QDate::MonthNameType );
-            shortMonthName_function_type shortMonthName_function_value( &::QDate::shortMonthName );
-
             QDate_exposer.def(
                 "shortMonthName"
-                , shortMonthName_function_value
+                , +[]( int month ) -> ::QString { return ::QLocale::system().monthName(month, ::QLocale::ShortFormat); }
                 , ( bp::arg("month") ) );
 
         }

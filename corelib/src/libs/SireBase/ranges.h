@@ -88,7 +88,7 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::SimpleRange)
+SIRE_DECLARE_METATYPE(SireBase::SimpleRange)
 
 SIRE_EXPOSE_CLASS(SireBase::SimpleRange)
 

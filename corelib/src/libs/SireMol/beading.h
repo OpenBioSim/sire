@@ -324,10 +324,10 @@ namespace SireMol
 
 } // end of namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::MoleculeBeading)
-Q_DECLARE_METATYPE(SireMol::ResidueBeading)
-Q_DECLARE_METATYPE(SireMol::UserBeading)
-Q_DECLARE_METATYPE(SireMol::NullBeading)
+SIRE_DECLARE_METATYPE(SireMol::MoleculeBeading)
+SIRE_DECLARE_METATYPE(SireMol::ResidueBeading)
+SIRE_DECLARE_METATYPE(SireMol::UserBeading)
+SIRE_DECLARE_METATYPE(SireMol::NullBeading)
 
 SIRE_EXPOSE_CLASS(SireMol::Beading)
 SIRE_EXPOSE_CLASS(SireMol::MoleculeBeading)

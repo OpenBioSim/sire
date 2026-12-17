@@ -113,7 +113,7 @@ namespace SireBase
     };
 }
 
-Q_DECLARE_METATYPE(SireBase::ProgressBar)
+SIRE_DECLARE_METATYPE(SireBase::ProgressBar)
 
 SIRE_EXPOSE_CLASS(SireBase::ProgressBar)
 

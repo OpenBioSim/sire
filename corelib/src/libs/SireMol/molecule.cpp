@@ -131,7 +131,7 @@ bool Molecule::operator!=(const Molecule &other) const
 /** Return a string representation of this molecule */
 QString Molecule::toString() const
 {
-    QString n = QString("%1:%2").arg(this->name()).arg(this->number());
+    QString n = QString("%1:%2").arg(this->name()).arg(this->number().value());
 
     return QObject::tr("Molecule( %1 num_atoms=%2 num_residues=%3 )")
         .arg(n, -7)
@@ -449,7 +449,7 @@ QStringList Molecule::metadataKeys(const PropertyName &key) const
 
 const char *Molecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Molecule>());
+    return Sire::typeName<Molecule>();
 }
 
 namespace SireMol

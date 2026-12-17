@@ -95,7 +95,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::DLMRigidBody)
+SIRE_DECLARE_METATYPE(SireMove::DLMRigidBody)
 
 SIRE_EXPOSE_CLASS(SireMove::DLMRigidBody)
 

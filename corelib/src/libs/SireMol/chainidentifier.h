@@ -99,7 +99,7 @@ namespace SireMol
         std::shared_ptr<ChainID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const ChainIdentifier &chainid)
+    SIRE_ALWAYS_INLINE size_t qHash(const ChainIdentifier &chainid)
     {
         return chainid.hash();
     }
@@ -120,14 +120,14 @@ template class SireID::MatchAll<SireMol::ChainID>;
 template class SireID::InvertMatch<SireMol::ChainID>;
 #endif
 
-Q_DECLARE_METATYPE(SireID::Specify<SireMol::ChainID>);
-Q_DECLARE_METATYPE(SireMol::AtomsIn<SireMol::ChainID>);
-Q_DECLARE_METATYPE(SireMol::ResIn<SireMol::ChainID>);
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireMol::ChainID>);
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireMol::ChainID>);
-Q_DECLARE_METATYPE(SireID::MatchAll<SireMol::ChainID>);
-Q_DECLARE_METATYPE(SireID::InvertMatch<SireMol::ChainID>);
+SIRE_DECLARE_METATYPE(SireID::Specify<SireMol::ChainID>);
+SIRE_DECLARE_METATYPE(SireMol::AtomsIn<SireMol::ChainID>);
+SIRE_DECLARE_METATYPE(SireMol::ResIn<SireMol::ChainID>);
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireMol::ChainID>);
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireMol::ChainID>);
+SIRE_DECLARE_METATYPE(SireID::MatchAll<SireMol::ChainID>);
+SIRE_DECLARE_METATYPE(SireID::InvertMatch<SireMol::ChainID>);
 
-Q_DECLARE_METATYPE(SireMol::ChainIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::ChainIdentifier);
 
 #endif

@@ -130,7 +130,7 @@ void System::rebuildIndex()
         if (mgroups_by_num.contains(mgnum))
             throw SireError::program_bug(QObject::tr("It should not be possible for a System to contain two molecule "
                                                      "groups that both contain the same number... (%1)")
-                                             .arg(mgnum),
+                                             .arg(mgnum.value()),
                                          CODELOC);
 
         mgroups_by_num.insert(mgnum, 1);
@@ -176,7 +176,7 @@ QDataStream &operator<<(QDataStream &ds, const System &system)
     SireMM::LJDBIOLock dblock = SireMM::LJParameterDB::saveParameters(sds);
 
     sds << system.uid << system.sysname << system.molgroups[0] << system.molgroups[1] << system.sysmonitors
-        << system.cons << system.shared_properties << static_cast<const MolGroupsBase &>(system);
+        << system.cons << plainList(system.shared_properties) << static_cast<const MolGroupsBase &>(system);
 
     return ds;
 }
@@ -193,7 +193,7 @@ QDataStream &operator>>(QDataStream &ds, System &system)
         SireMM::LJDBIOLock dblock = SireMM::LJParameterDB::loadParameters(sds);
 
         sds >> system.uid >> system.sysname >> system.molgroups[0] >> system.molgroups[1] >> system.sysmonitors >>
-            system.cons >> system.shared_properties >> static_cast<MolGroupsBase &>(system);
+            system.cons >> plainList(system.shared_properties) >> static_cast<MolGroupsBase &>(system);
 
         system.rebuildIndex();
 
@@ -376,7 +376,7 @@ void System::_pvt_throwMissingGroup(MGNum mgnum) const
 {
     throw SireMol::missing_group(QObject::tr("There is no molecule group with number %1 in this system. "
                                              "Available groups have numbers %2.")
-                                     .arg(mgnum)
+                                     .arg(mgnum.value())
                                      .arg(Sire::toString(this->mgNums())),
                                  CODELOC);
 }
@@ -1963,7 +1963,7 @@ bool System::remove(const MGID &mgid)
                 throw SireError::invalid_arg(QObject::tr("You cannot remove the molecule group with number %1 "
                                                          "(that matches the ID %2) as it is part of the forcefield "
                                                          "%3 in this system.")
-                                                 .arg(mgnum)
+                                                 .arg(mgnum.value())
                                                  .arg(mgid.toString())
                                                  .arg(ff.name()),
                                              CODELOC);
@@ -4224,5 +4224,5 @@ void System::makeWhole(const Vector &center)
 
 const char *System::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<System>());
+    return Sire::typeName<System>();
 }

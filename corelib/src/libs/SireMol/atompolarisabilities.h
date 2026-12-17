@@ -40,7 +40,7 @@ namespace SireMol
 
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomPolarisabilities);
+SIRE_DECLARE_METATYPE(SireMol::AtomPolarisabilities);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireUnits::Dimension::Volume, SireMol::AtomPolarisabilities)
 

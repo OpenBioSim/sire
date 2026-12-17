@@ -21,7 +21,7 @@ void register_QDateTime_class(){
         typedef bp::class_< QDateTime > QDateTime_exposer_t;
         QDateTime_exposer_t QDateTime_exposer = QDateTime_exposer_t( "QDateTime", bp::init< >() );
         bp::scope QDateTime_scope( QDateTime_exposer );
-        QDateTime_exposer.def( bp::init< QDate const & >(( bp::arg("arg0") )) );
+        QDateTime_exposer.def( "__init__", bp::make_constructor( +[]( QDate const &arg0 ) { return new QDateTime(arg0, QTime(0, 0)); }, bp::default_call_policies(), ( bp::arg("arg0") ) ) );
         QDateTime_exposer.def( bp::init< QDate const &, QTime const &, bp::optional< Qt::TimeSpec > >(( bp::arg("arg0"), bp::arg("arg1"), bp::arg("spec")=::Qt::LocalTime )) );
         QDateTime_exposer.def( bp::init< QDateTime const & >(( bp::arg("other") )) );
         { //::QDateTime::addDays
@@ -154,23 +154,17 @@ void register_QDateTime_class(){
         } */
         { //::QDateTime::fromString
 
-            typedef ::QDateTime ( *fromString_function_type )( ::QString const &,::QString const & );
-            fromString_function_type fromString_function_value( &::QDateTime::fromString );
-
             QDateTime_exposer.def(
                 "fromString"
-                , fromString_function_value
+                , +[]( ::QString const &s, ::QString const &format ) -> ::QDateTime { return ::QDateTime::fromString(s, format); }
                 , ( bp::arg("s"), bp::arg("format") ) );
 
         }
         { //::QDateTime::fromTime_t
 
-            typedef ::QDateTime ( *fromTime_t_function_type )( ::uint );
-            fromTime_t_function_type fromTime_t_function_value( &::QDateTime::fromTime_t );
-
             QDateTime_exposer.def(
                 "fromTime_t"
-                , fromTime_t_function_value
+                , +[]( ::uint secsSince1Jan1970UTC ) -> ::QDateTime { return ::QDateTime::fromSecsSinceEpoch(::qint64(secsSince1Jan1970UTC)); }
                 , ( bp::arg("secsSince1Jan1970UTC") ) );
 
         }
@@ -236,12 +230,9 @@ void register_QDateTime_class(){
         }
         { //::QDateTime::setDate
 
-            typedef void ( ::QDateTime::*setDate_function_type )( ::QDate const & ) ;
-            setDate_function_type setDate_function_value( &::QDateTime::setDate );
-
             QDateTime_exposer.def(
                 "setDate"
-                , setDate_function_value
+                , +[]( ::QDateTime &self, ::QDate const &date ) { self.setDate(date); }
                 , ( bp::arg("date") ) );
 
         }
@@ -258,12 +249,9 @@ void register_QDateTime_class(){
         }
         { //::QDateTime::setTime
 
-            typedef void ( ::QDateTime::*setTime_function_type )( ::QTime const & ) ;
-            setTime_function_type setTime_function_value( &::QDateTime::setTime );
-
             QDateTime_exposer.def(
                 "setTime"
-                , setTime_function_value
+                , +[]( ::QDateTime &self, ::QTime const &time ) { self.setTime(time); }
                 , ( bp::arg("time") ) );
 
         }
@@ -280,23 +268,17 @@ void register_QDateTime_class(){
         }
         { //::QDateTime::setTime_t
 
-            typedef void ( ::QDateTime::*setTime_t_function_type )( ::uint ) ;
-            setTime_t_function_type setTime_t_function_value( &::QDateTime::setTime_t );
-
             QDateTime_exposer.def(
                 "setTime_t"
-                , setTime_t_function_value
+                , +[]( ::QDateTime &self, ::uint secsSince1Jan1970UTC ) { self.setSecsSinceEpoch(::qint64(secsSince1Jan1970UTC)); }
                 , ( bp::arg("secsSince1Jan1970UTC") ) );
 
         }
         { //::QDateTime::setUtcOffset
 
-            typedef void ( ::QDateTime::*setUtcOffset_function_type )( int ) ;
-            setUtcOffset_function_type setUtcOffset_function_value( &::QDateTime::setUtcOffset );
-
             QDateTime_exposer.def(
                 "setUtcOffset"
-                , setUtcOffset_function_value
+                , +[]( ::QDateTime &self, int seconds ) { self.setOffsetFromUtc(seconds); }
                 , ( bp::arg("seconds") ) );
 
         }
@@ -386,12 +368,15 @@ void register_QDateTime_class(){
         }
         { //::QDateTime::toTime_t
 
-            typedef ::uint ( ::QDateTime::*toTime_t_function_type )(  ) const;
-            toTime_t_function_type toTime_t_function_value( &::QDateTime::toTime_t );
-
             QDateTime_exposer.def(
                 "toTime_t"
-                , toTime_t_function_value );
+                , +[]( ::QDateTime const &self ) -> ::uint {
+                    if (not self.isValid())
+                        return ::uint(-1);
+                    const ::qint64 secs = self.toMSecsSinceEpoch() / 1000;
+                    if (::quint64(secs) >= Q_UINT64_C(0xFFFFFFFF))
+                        return ::uint(-1);
+                    return ::uint(secs); } );
 
         }
         { //::QDateTime::toUTC
@@ -406,12 +391,9 @@ void register_QDateTime_class(){
         }
         { //::QDateTime::utcOffset
 
-            typedef int ( ::QDateTime::*utcOffset_function_type )(  ) const;
-            utcOffset_function_type utcOffset_function_value( &::QDateTime::utcOffset );
-
             QDateTime_exposer.def(
                 "utcOffset"
-                , utcOffset_function_value );
+                , +[]( ::QDateTime const &self ) -> int { return self.offsetFromUtc(); } );
 
         }
         QDateTime_exposer.staticmethod( "currentDateTime" );

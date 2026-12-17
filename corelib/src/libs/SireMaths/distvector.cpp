@@ -34,7 +34,6 @@
 
 #include "SireError/errors.h"
 
-#include <QRegExp>
 #include <QString>
 
 #include <cmath>
@@ -425,5 +424,5 @@ DistVector DistVector::operator-() const
 
 const char *DistVector::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DistVector>());
+    return Sire::typeName<DistVector>();
 }

@@ -123,7 +123,7 @@ Expression Abs::integ() const
 
 const char *Abs::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Abs>());
+    return Sire::typeName<Abs>();
 }
 
 Abs *Abs::clone() const

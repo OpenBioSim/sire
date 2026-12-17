@@ -128,7 +128,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::LJPerturbation)
+SIRE_DECLARE_METATYPE(SireMM::LJPerturbation)
 
 SIRE_EXPOSE_CLASS(SireMM::LJPerturbation)
 

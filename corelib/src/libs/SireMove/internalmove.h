@@ -135,7 +135,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::InternalMove)
+SIRE_DECLARE_METATYPE(SireMove::InternalMove)
 
 SIRE_EXPOSE_CLASS(SireMove::InternalMove)
 

@@ -572,32 +572,32 @@ Expression Coth::integ() const
 
 const char *Cosh::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Cosh>());
+    return Sire::typeName<Cosh>();
 }
 
 const char *Sinh::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Sinh>());
+    return Sire::typeName<Sinh>();
 }
 
 const char *Tanh::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Tanh>());
+    return Sire::typeName<Tanh>();
 }
 
 const char *Csch::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Csch>());
+    return Sire::typeName<Csch>();
 }
 
 const char *Sech::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Sech>());
+    return Sire::typeName<Sech>();
 }
 
 const char *Coth::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Coth>());
+    return Sire::typeName<Coth>();
 }
 
 Cosh *Cosh::clone() const

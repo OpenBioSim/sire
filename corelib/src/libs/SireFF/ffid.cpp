@@ -192,7 +192,7 @@ bool FFIdx::operator==(const SireID::ID &other) const
 
 const char *FFIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FFIdx>());
+    return Sire::typeName<FFIdx>();
 }
 
 ///////
@@ -286,7 +286,7 @@ bool FFName::operator!=(const FFName &other) const
 
 const char *FFName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FFName>());
+    return Sire::typeName<FFName>();
 }
 
 ///////

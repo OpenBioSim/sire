@@ -305,12 +305,8 @@ Node Nodes::getNode()
             // all of the nodes have been removed
             return Node();
 
-// reserve a node
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
+        // reserve a node
         while (not nodesem->tryAcquire(1, 1000))
-#else
-        while (not nodesem->tryAcquire(1))
-#endif
         {
             lkr.relock();
             nodesem = d->nodesem;
@@ -319,10 +315,6 @@ Node Nodes::getNode()
             if (nodesem.get() == 0)
                 // all of the nodes have been removed
                 return Node();
-
-#if QT_VERSION < QT_VERSION_CHECK(4, 3, 0)
-            sleep(1);
-#endif
         }
 
         lkr.relock();
@@ -375,12 +367,8 @@ QList<Node> Nodes::getNodes(int n)
                 // all of the nodes have been removed!
                 return nodes;
 
-// reserve n nodes
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
+            // reserve n nodes
             while (not nodesem->tryAcquire(n, 2000))
-#else
-            while (not nodesem->tryAcquire(n))
-#endif
             {
                 lkr.relock();
                 nodesem = d->nodesem;
@@ -389,10 +377,6 @@ QList<Node> Nodes::getNodes(int n)
                 if (nodesem.get() == 0)
                     // all of the nodes have been removed!
                     return nodes;
-
-#if QT_VERSION < QT_VERSION_CHECK(4, 3, 0)
-                sleep(2);
-#endif
             }
 
             lkr.relock();
@@ -442,12 +426,8 @@ QList<Node> Nodes::getAllNodes()
             // all of the nodes have been removed!
             return QList<Node>();
 
-// reserve all nodes
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
+        // reserve all nodes
         while (not nodesem->tryAcquire(nodesem->available(), 2000))
-#else
-        while (not nodesem->tryAcquire(nodesem->available()))
-#endif
         {
             lkr.relock();
             nodesem = d->nodesem;
@@ -456,10 +436,6 @@ QList<Node> Nodes::getAllNodes()
             if (nodesem.get() == 0)
                 // all of the nodes have been rmeoved
                 return QList<Node>();
-
-#if QT_VERSION < QT_VERSION_CHECK(4, 3, 0)
-            sleep(2);
-#endif
         }
 
         lkr.relock();
@@ -522,33 +498,10 @@ Node Nodes::getNode(int timeout)
             // we've run out of time
             return Node();
 
-#if QT_VERSION >= QT_VERSION_CHECK(4, 3, 0)
         // try to reserve a node
         if (not nodesem->tryAcquire(1, new_timeout))
             // we ran out of time
             return Node();
-#else
-        if (not nodesem->tryAcquire(1))
-        {
-            bool acquired_node = false;
-
-            while (new_timeout > 0)
-            {
-                if (nodesem->tryAcquire(1))
-                {
-                    acquired_node = true;
-                    break;
-                }
-
-                --new_timeout;
-                sleep(1);
-            }
-
-            if (not acquired_node)
-                // we ran out of time
-                return Node();
-        }
-#endif
 
         lkr.relock();
 

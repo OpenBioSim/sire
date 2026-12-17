@@ -40,7 +40,7 @@ namespace SireMol
 
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomEnergies);
+SIRE_DECLARE_METATYPE(SireMol::AtomEnergies);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireUnits::Dimension::MolarEnergy, SireMol::AtomEnergies)
 

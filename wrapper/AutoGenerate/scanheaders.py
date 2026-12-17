@@ -10,7 +10,6 @@ import sys
 import os
 import re
 import pickle
-import string
 
 from glob import glob
 
@@ -165,7 +164,9 @@ match_cg_property = r"SIRE_EXPOSE_CUTGROUP_PROPERTY\(\s*\n*\s*\(?([<>,\s\w\d:]+)
 match_chain_property = r"SIRE_EXPOSE_CHAIN_PROPERTY\(\s*\n*\s*\(?([<>,\s\w\d:]+)\)?\s*\n*\s*,\s*\n*\s*\(?([<>,\s\w\d:]+)\)?\s*\n*\s*\)"
 match_seg_property = r"SIRE_EXPOSE_SEGMENT_PROPERTY\(\s*\n*\s*\(?([<>,\s\w\d:]+)\)?\s*\n*\s*,\s*\n*\s*\(?([<>,\s\w\d:]+)\)?\s*\n*\s*\)"
 match_bead_property = r"SIRE_EXPOSE_BEAD_PROPERTY\(\s*\n*\s*\(?([<>,\s\w\d:]+)\)?\s*\n*\s*,\s*\n*\s*\(?([<>,\s\w\d:]+)\)?\s*\n*\s*\)"
-match_metatype = r"Q_DECLARE_METATYPE\(\s*\n*\s*\(?([<>.\s\w\d:]+)\)?\s*\n*\s*\)"
+match_metatype = (
+    r"(?:SIRE|Q)_DECLARE_METATYPE\(\s*\n*\s*\(?([<>.\s\w\d:]+)\)?\s*\n*\s*\)"
+)
 
 db = {}
 
@@ -203,15 +204,15 @@ def add_doc(function, docs, db):
 
             i += 1
 
-        if not cls in db:
+        if cls not in db:
             db[cls] = {}
 
-        if not nam in db[cls]:
+        if nam not in db[cls]:
             db[cls][nam] = {}
 
         nargs = len(args)
 
-        if not nargs in db[cls][nam]:
+        if nargs not in db[cls][nam]:
             db[cls][nam][nargs] = []
 
         db[cls][nam][nargs].append((args, docs))

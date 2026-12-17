@@ -94,7 +94,9 @@ namespace SireMaths
 
     public:
         VectorArrayProperty();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         VectorArrayProperty(const QList<Vector> &array);
+#endif
         VectorArrayProperty(const QVector<Vector> &array);
         VectorArrayProperty(const VectorArrayProperty &other);
 
@@ -113,12 +115,14 @@ namespace SireMaths
 
     SIREMATHS_EXPORT SireBase::PropertyPtr wrap(const Vector &vector);
     SIREMATHS_EXPORT SireBase::PropertyPtr wrap(const QVector<Vector> &vector);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     SIREMATHS_EXPORT SireBase::PropertyPtr wrap(const QList<Vector> &vector);
+#endif
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::VectorProperty)
-Q_DECLARE_METATYPE(SireMaths::VectorArrayProperty)
+SIRE_DECLARE_METATYPE(SireMaths::VectorProperty)
+SIRE_DECLARE_METATYPE(SireMaths::VectorArrayProperty)
 
 SIRE_EXPOSE_FUNCTION(SireMaths::wrap)
 

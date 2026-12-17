@@ -223,7 +223,7 @@ MorsePotentialRestraints MorsePotentialRestraint::operator+(const MorsePotential
 
 const char *MorsePotentialRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MorsePotentialRestraint>());
+    return Sire::typeName<MorsePotentialRestraint>();
 }
 
 const char *MorsePotentialRestraint::what() const
@@ -470,7 +470,7 @@ bool MorsePotentialRestraints::operator!=(const MorsePotentialRestraints &other)
 
 const char *MorsePotentialRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MorsePotentialRestraints>());
+    return Sire::typeName<MorsePotentialRestraints>();
 }
 
 const char *MorsePotentialRestraints::what() const

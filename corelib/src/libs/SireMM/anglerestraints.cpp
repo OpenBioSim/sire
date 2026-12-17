@@ -161,7 +161,7 @@ AngleRestraints AngleRestraint::operator+(const AngleRestraints &other) const
 
 const char *AngleRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AngleRestraint>());
+    return Sire::typeName<AngleRestraint>();
 }
 
 const char *AngleRestraint::what() const
@@ -341,7 +341,7 @@ bool AngleRestraints::operator!=(const AngleRestraints &other) const
 
 const char *AngleRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AngleRestraints>());
+    return Sire::typeName<AngleRestraints>();
 }
 
 const char *AngleRestraints::what() const

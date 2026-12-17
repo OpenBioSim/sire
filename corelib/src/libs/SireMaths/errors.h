@@ -128,8 +128,8 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::math_error)
-Q_DECLARE_METATYPE(SireMaths::domain_error)
+SIRE_DECLARE_METATYPE(SireMaths::math_error)
+SIRE_DECLARE_METATYPE(SireMaths::domain_error)
 
 SIRE_END_HEADER
 

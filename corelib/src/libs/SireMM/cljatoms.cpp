@@ -158,7 +158,7 @@ QString CLJAtom::toString() const
 
 const char *CLJAtom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJAtom>());
+    return Sire::typeName<CLJAtom>();
 }
 
 const char *CLJAtom::what() const
@@ -550,6 +550,7 @@ CLJAtoms::CLJAtoms(const CLJAtom *atoms, int natoms)
              << (0.000001*ns) << "ms";*/
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 /** Construct from the passed list of CLJAtom atoms */
 CLJAtoms::CLJAtoms(const QList<CLJAtom> &atoms)
 {
@@ -618,6 +619,7 @@ CLJAtoms::CLJAtoms(const QList<CLJAtom> &atoms)
     qDebug() << "Converting" << (_q.count() * MultiFloat::count()) << "atoms took"
              << (0.000001*ns) << "ms";*/
 }
+#endif
 
 /** Construct from the passed set of coordinates, partial charges and LJ parameters.
     Each atom is assumed to be part of the same molecule, with atom ID 'atomid' */
@@ -1511,7 +1513,7 @@ bool CLJAtoms::operator!=(const CLJAtoms &other) const
 
 const char *CLJAtoms::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJAtoms>());
+    return Sire::typeName<CLJAtoms>();
 }
 
 const char *CLJAtoms::what() const

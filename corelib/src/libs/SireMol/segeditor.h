@@ -320,8 +320,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::SegEditor);
-Q_DECLARE_METATYPE(SireMol::SegStructureEditor);
+SIRE_DECLARE_METATYPE(SireMol::SegEditor);
+SIRE_DECLARE_METATYPE(SireMol::SegStructureEditor);
 
 SIRE_EXPOSE_CLASS(SireMol::SegEditor)
 SIRE_EXPOSE_CLASS(SireMol::SegStructureEditor)

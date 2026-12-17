@@ -97,7 +97,7 @@ namespace SireMol
         std::shared_ptr<ResID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const ResIdentifier &resid)
+    SIRE_ALWAYS_INLINE size_t qHash(const ResIdentifier &resid)
     {
         return resid.hash();
     }
@@ -107,13 +107,13 @@ namespace SireMol
 #include "atomidx.h"
 #include "residx.h"
 
-Q_DECLARE_METATYPE(SireID::Specify<SireMol::ResID>);
-Q_DECLARE_METATYPE(SireMol::AtomsIn<SireMol::ResID>);
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireMol::ResID>);
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireMol::ResID>);
-Q_DECLARE_METATYPE(SireID::MatchAll<SireMol::ResID>);
-Q_DECLARE_METATYPE(SireID::InvertMatch<SireMol::ResID>);
+SIRE_DECLARE_METATYPE(SireID::Specify<SireMol::ResID>);
+SIRE_DECLARE_METATYPE(SireMol::AtomsIn<SireMol::ResID>);
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireMol::ResID>);
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireMol::ResID>);
+SIRE_DECLARE_METATYPE(SireID::MatchAll<SireMol::ResID>);
+SIRE_DECLARE_METATYPE(SireID::InvertMatch<SireMol::ResID>);
 
-Q_DECLARE_METATYPE(SireMol::ResIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::ResIdentifier);
 
 #endif

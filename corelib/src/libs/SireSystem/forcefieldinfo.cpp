@@ -376,7 +376,7 @@ const char *ForceFieldInfo::what() const
 
 const char *ForceFieldInfo::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ForceFieldInfo>());
+    return Sire::typeName<ForceFieldInfo>();
 }
 
 ForceFieldInfo *ForceFieldInfo::clone() const

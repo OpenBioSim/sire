@@ -24,6 +24,7 @@
   *
 \*********************************************/
 
+#include <QIODevice>
 #include <QTextStream>
 
 #include "workpacket.h"
@@ -245,7 +246,7 @@ ErrorPacket &ErrorPacket::operator=(const ErrorPacket &other)
     the packet is being written */
 int ErrorPacket::approximatePacketSize() const
 {
-    return error_data.count() + WorkPacketBase::approximatePacketSize();
+    return error_data.size() + WorkPacketBase::approximatePacketSize();
 }
 
 /** Return whether or not the work has finished */
@@ -739,22 +740,22 @@ float WorkTest::chunk()
 
 const char *WorkPacket::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<WorkPacket>());
+    return Sire::typeName<WorkPacket>();
 }
 
 const char *ErrorPacket::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ErrorPacket>());
+    return Sire::typeName<ErrorPacket>();
 }
 
 const char *AbortPacket::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AbortPacket>());
+    return Sire::typeName<AbortPacket>();
 }
 
 const char *WorkTest::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<WorkTest>());
+    return Sire::typeName<WorkTest>();
 }
 
 WorkTest *WorkTest::clone() const

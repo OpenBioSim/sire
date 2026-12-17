@@ -94,7 +94,7 @@ TimeProperty::~TimeProperty()
 
 const char *TimeProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TimeProperty>());
+    return Sire::typeName<TimeProperty>();
 }
 
 /** Copy assignment operator */

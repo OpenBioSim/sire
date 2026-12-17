@@ -491,5 +491,5 @@ void InternalMove::move(System &system, int nmoves, bool record_stats)
 
 const char *InternalMove::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InternalMove>());
+    return Sire::typeName<InternalMove>();
 }

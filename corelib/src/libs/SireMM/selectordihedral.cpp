@@ -674,7 +674,7 @@ SelectorDihedral::~SelectorDihedral()
 
 const char *SelectorDihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorDihedral>());
+    return Sire::typeName<SelectorDihedral>();
 }
 
 SelectorDihedral &SelectorDihedral::operator=(const SelectorDihedral &other)
@@ -761,8 +761,8 @@ SelectorDihedral SelectorDihedral::add(const Dihedral &dihedral) const
     {
         throw SireError::incompatible_error(QObject::tr("You cannot add Dihedrals from a different molecule (%1) to "
                                                         "a set of Dihedrals from molecule %2.")
-                                                .arg(dihedral.data().number())
-                                                .arg(this->data().number()),
+                                                .arg(dihedral.data().number().value())
+                                                .arg(this->data().number().value()),
                                             CODELOC);
     }
 

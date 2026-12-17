@@ -441,20 +441,20 @@ set (SIRE_PYTHON "${PYTHON_SITE_DIR}")
 # Use the same Qt library as was used to build corelib - this can get
 # unset a lot, hence why we keep checking it and updating
 
-# look for Qt5 in the system - this should be found from conda
-find_package( Qt5Core REQUIRED )
+# look for the same major version of Qt as corelib - this should be found from conda
+set( QT_VERSION_MAJOR ${SIRE_QT_VERSION_MAJOR} )
+find_package( Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core )
 
-get_target_property(QT5_LOCATION Qt5::Core LOCATION)
-get_filename_component(SIRE_QT5CORE_DIR ${QT5_LOCATION} PATH)
+get_target_property(QTCORE_LOCATION Qt${QT_VERSION_MAJOR}::Core LOCATION)
 
-if (QT5_LOCATION MATCHES NOTFOUND)
-    message( STATUS "Looking for Qt5Core in directory ${SIRE_QT5CORE_DIR}" )
-    set( Qt5Core_DIR "${SIRE_QT5CORE_DIR}/cmake/Qt5Core" )
-    find_package( Qt5Core REQUIRED )
+if (QTCORE_LOCATION MATCHES NOTFOUND)
+    message( STATUS "Looking for Qt${QT_VERSION_MAJOR}Core in directory ${SIRE_QTCORE_DIR}" )
+    set( Qt${QT_VERSION_MAJOR}Core_DIR "${SIRE_QTCORE_DIR}/cmake/Qt${QT_VERSION_MAJOR}Core" )
+    find_package( Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core )
 endif()
 
-get_target_property(QT5_LOCATION Qt5::Core LOCATION)
-message( STATUS "Using Qt5Core in ${QT5_LOCATION}" )
+get_target_property(QTCORE_LOCATION Qt${QT_VERSION_MAJOR}::Core LOCATION)
+message( STATUS "Using Qt${QT_VERSION_MAJOR}Core in ${QTCORE_LOCATION}" )
 
 if ( CMAKE_CXX_COMPILER_ID MATCHES "MSVC" )
   message( STATUS "Adding useful MSVC compiler options" )

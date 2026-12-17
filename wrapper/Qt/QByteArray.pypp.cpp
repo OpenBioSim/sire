@@ -23,7 +23,9 @@ void register_QByteArray_class(){
         bp::scope QByteArray_scope( QByteArray_exposer );
         QByteArray_exposer.def( bp::init< int, char >(( bp::arg("size"), bp::arg("c") )) );
         QByteArray_exposer.def( bp::init< int, Qt::Initialization >(( bp::arg("size"), bp::arg("arg1") )) );
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         QByteArray_exposer.def( bp::init< QByteArrayDataPtr >(( bp::arg("dd") )) );
+#endif
         QByteArray_exposer.def( bp::init< >() );
         QByteArray_exposer.def( bp::init< QByteArray const & >(( bp::arg("a") )) );
         { //::QByteArray::append
@@ -52,12 +54,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::append
 
-            typedef ::QByteArray & ( ::QByteArray::*append_function_type )( char const *,int ) ;
-            append_function_type append_function_value( &::QByteArray::append );
-
             QByteArray_exposer.def(
                 "append"
-                , append_function_value
+                , +[]( ::QByteArray &self, char const *s, int len ) -> ::QByteArray & { return self.append(s, len); }
                 , ( bp::arg("s"), bp::arg("len") )
                 , bp::return_self< >() );
 
@@ -76,24 +75,18 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::append
 
-            typedef ::QByteArray & ( ::QByteArray::*append_function_type )( ::QString const & ) ;
-            append_function_type append_function_value( &::QByteArray::append );
-
             QByteArray_exposer.def(
                 "append"
-                , append_function_value
+                , +[]( ::QByteArray &self, ::QString const &s ) -> ::QByteArray & { return self.append(s.toUtf8()); }
                 , ( bp::arg("s") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::at
 
-            typedef char ( ::QByteArray::*at_function_type )( int ) const;
-            at_function_type at_function_value( &::QByteArray::at );
-
             QByteArray_exposer.def(
                 "at"
-                , at_function_value
+                , +[]( ::QByteArray const &self, int i ) -> char { return self.at(i); }
                 , ( bp::arg("i") ) );
 
         }
@@ -109,12 +102,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::capacity
 
-            typedef int ( ::QByteArray::*capacity_function_type )(  ) const;
-            capacity_function_type capacity_function_value( &::QByteArray::capacity );
-
             QByteArray_exposer.def(
                 "capacity"
-                , capacity_function_value );
+                , +[]( ::QByteArray const &self ) -> int { return self.capacity(); } );
 
         }
         { //::QByteArray::cbegin
@@ -139,12 +129,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::chop
 
-            typedef void ( ::QByteArray::*chop_function_type )( int ) ;
-            chop_function_type chop_function_value( &::QByteArray::chop );
-
             QByteArray_exposer.def(
                 "chop"
-                , chop_function_value
+                , +[]( ::QByteArray &self, int n ) { self.chop(n); }
                 , ( bp::arg("n") ) );
 
         }
@@ -201,67 +188,49 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::contains
 
-            typedef bool ( ::QByteArray::*contains_function_type )( char const * ) const;
-            contains_function_type contains_function_value( &::QByteArray::contains );
-
             QByteArray_exposer.def(
                 "contains"
-                , contains_function_value
+                , +[]( ::QByteArray const &self, char const *c ) -> bool { return self.contains(c); }
                 , ( bp::arg("c") ) );
 
         }
         { //::QByteArray::contains
 
-            typedef bool ( ::QByteArray::*contains_function_type )( ::QByteArray const & ) const;
-            contains_function_type contains_function_value( &::QByteArray::contains );
-
             QByteArray_exposer.def(
                 "contains"
-                , contains_function_value
+                , +[]( ::QByteArray const &self, ::QByteArray const &a ) -> bool { return self.contains(a); }
                 , ( bp::arg("a") ) );
 
         }
         { //::QByteArray::count
 
-            typedef int ( ::QByteArray::*count_function_type )( char ) const;
-            count_function_type count_function_value( &::QByteArray::count );
-
             QByteArray_exposer.def(
                 "count"
-                , count_function_value
+                , +[]( ::QByteArray const &self, char c ) -> int { return self.count(c); }
                 , ( bp::arg("c") ) );
 
         }
         { //::QByteArray::count
 
-            typedef int ( ::QByteArray::*count_function_type )( char const * ) const;
-            count_function_type count_function_value( &::QByteArray::count );
-
             QByteArray_exposer.def(
                 "count"
-                , count_function_value
+                , +[]( ::QByteArray const &self, char const *a ) -> int { return self.count(a); }
                 , ( bp::arg("a") ) );
 
         }
         { //::QByteArray::count
 
-            typedef int ( ::QByteArray::*count_function_type )( ::QByteArray const & ) const;
-            count_function_type count_function_value( &::QByteArray::count );
-
             QByteArray_exposer.def(
                 "count"
-                , count_function_value
+                , +[]( ::QByteArray const &self, ::QByteArray const &a ) -> int { return self.count(a); }
                 , ( bp::arg("a") ) );
 
         }
         { //::QByteArray::count
 
-            typedef int ( ::QByteArray::*count_function_type )(  ) const;
-            count_function_type count_function_value( &::QByteArray::count );
-
             QByteArray_exposer.def(
                 "count"
-                , count_function_value );
+                , +[]( ::QByteArray const &self ) -> int { return self.size(); } );
 
         }
         { //::QByteArray::data
@@ -296,12 +265,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::endsWith
 
-            typedef bool ( ::QByteArray::*endsWith_function_type )( ::QByteArray const & ) const;
-            endsWith_function_type endsWith_function_value( &::QByteArray::endsWith );
-
             QByteArray_exposer.def(
                 "endsWith"
-                , endsWith_function_value
+                , +[]( ::QByteArray const &self, ::QByteArray const &a ) -> bool { return self.endsWith(a); }
                 , ( bp::arg("a") ) );
 
         }
@@ -318,35 +284,26 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::endsWith
 
-            typedef bool ( ::QByteArray::*endsWith_function_type )( char const * ) const;
-            endsWith_function_type endsWith_function_value( &::QByteArray::endsWith );
-
             QByteArray_exposer.def(
                 "endsWith"
-                , endsWith_function_value
+                , +[]( ::QByteArray const &self, char const *c ) -> bool { return self.endsWith(c); }
                 , ( bp::arg("c") ) );
 
         }
         { //::QByteArray::fill
 
-            typedef ::QByteArray & ( ::QByteArray::*fill_function_type )( char,int ) ;
-            fill_function_type fill_function_value( &::QByteArray::fill );
-
             QByteArray_exposer.def(
                 "fill"
-                , fill_function_value
+                , +[]( ::QByteArray &self, char c, int size ) -> ::QByteArray & { return self.fill(c, size); }
                 , ( bp::arg("c"), bp::arg("size")=(int)(-0x00000000000000001) )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::fromBase64
 
-            typedef ::QByteArray ( *fromBase64_function_type )( ::QByteArray const & );
-            fromBase64_function_type fromBase64_function_value( &::QByteArray::fromBase64 );
-
             QByteArray_exposer.def(
                 "fromBase64"
-                , fromBase64_function_value
+                , +[]( ::QByteArray const &base64 ) -> ::QByteArray { return ::QByteArray::fromBase64(base64); }
                 , ( bp::arg("base64") ) );
 
         }
@@ -374,115 +331,85 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::fromRawData
 
-            typedef ::QByteArray ( *fromRawData_function_type )( char const *,int );
-            fromRawData_function_type fromRawData_function_value( &::QByteArray::fromRawData );
-
             QByteArray_exposer.def(
                 "fromRawData"
-                , fromRawData_function_value
+                , +[]( char const *arg0, int size ) -> ::QByteArray { return ::QByteArray::fromRawData(arg0, size); }
                 , ( bp::arg("arg0"), bp::arg("size") ) );
 
         }
         { //::QByteArray::indexOf
 
-            typedef int ( ::QByteArray::*indexOf_function_type )( char,int ) const;
-            indexOf_function_type indexOf_function_value( &::QByteArray::indexOf );
-
             QByteArray_exposer.def(
                 "indexOf"
-                , indexOf_function_value
+                , +[]( ::QByteArray const &self, char c, int from ) -> int { return self.indexOf(c, from); }
                 , ( bp::arg("c"), bp::arg("from")=(int)(0) ) );
 
         }
         { //::QByteArray::indexOf
 
-            typedef int ( ::QByteArray::*indexOf_function_type )( char const *,int ) const;
-            indexOf_function_type indexOf_function_value( &::QByteArray::indexOf );
-
             QByteArray_exposer.def(
                 "indexOf"
-                , indexOf_function_value
+                , +[]( ::QByteArray const &self, char const *c, int from ) -> int { return self.indexOf(c, from); }
                 , ( bp::arg("c"), bp::arg("from")=(int)(0) ) );
 
         }
         { //::QByteArray::indexOf
 
-            typedef int ( ::QByteArray::*indexOf_function_type )( ::QByteArray const &,int ) const;
-            indexOf_function_type indexOf_function_value( &::QByteArray::indexOf );
-
             QByteArray_exposer.def(
                 "indexOf"
-                , indexOf_function_value
+                , +[]( ::QByteArray const &self, ::QByteArray const &a, int from ) -> int { return self.indexOf(a, from); }
                 , ( bp::arg("a"), bp::arg("from")=(int)(0) ) );
 
         }
         { //::QByteArray::indexOf
 
-            typedef int ( ::QByteArray::*indexOf_function_type )( ::QString const &,int ) const;
-            indexOf_function_type indexOf_function_value( &::QByteArray::indexOf );
-
             QByteArray_exposer.def(
                 "indexOf"
-                , indexOf_function_value
+                , +[]( ::QByteArray const &self, ::QString const &s, int from ) -> int { return self.indexOf(s.toUtf8(), from); }
                 , ( bp::arg("s"), bp::arg("from")=(int)(0) ) );
 
         }
         { //::QByteArray::insert
 
-            typedef ::QByteArray & ( ::QByteArray::*insert_function_type )( int,char ) ;
-            insert_function_type insert_function_value( &::QByteArray::insert );
-
             QByteArray_exposer.def(
                 "insert"
-                , insert_function_value
+                , +[]( ::QByteArray &self, int i, char c ) -> ::QByteArray & { return self.insert(i, c); }
                 , ( bp::arg("i"), bp::arg("c") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::insert
 
-            typedef ::QByteArray & ( ::QByteArray::*insert_function_type )( int,char const * ) ;
-            insert_function_type insert_function_value( &::QByteArray::insert );
-
             QByteArray_exposer.def(
                 "insert"
-                , insert_function_value
+                , +[]( ::QByteArray &self, int i, char const *s ) -> ::QByteArray & { return self.insert(i, s); }
                 , ( bp::arg("i"), bp::arg("s") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::insert
 
-            typedef ::QByteArray & ( ::QByteArray::*insert_function_type )( int,char const *,int ) ;
-            insert_function_type insert_function_value( &::QByteArray::insert );
-
             QByteArray_exposer.def(
                 "insert"
-                , insert_function_value
+                , +[]( ::QByteArray &self, int i, char const *s, int len ) -> ::QByteArray & { return self.insert(i, s, len); }
                 , ( bp::arg("i"), bp::arg("s"), bp::arg("len") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::insert
 
-            typedef ::QByteArray & ( ::QByteArray::*insert_function_type )( int,::QByteArray const & ) ;
-            insert_function_type insert_function_value( &::QByteArray::insert );
-
             QByteArray_exposer.def(
                 "insert"
-                , insert_function_value
+                , +[]( ::QByteArray &self, int i, ::QByteArray const &a ) -> ::QByteArray & { return self.insert(i, a); }
                 , ( bp::arg("i"), bp::arg("a") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::insert
 
-            typedef ::QByteArray & ( ::QByteArray::*insert_function_type )( int,::QString const & ) ;
-            insert_function_type insert_function_value( &::QByteArray::insert );
-
             QByteArray_exposer.def(
                 "insert"
-                , insert_function_value
+                , +[]( ::QByteArray &self, int i, ::QString const &s ) -> ::QByteArray & { return self.insert(i, s.toUtf8()); }
                 , ( bp::arg("i"), bp::arg("s") )
                 , bp::return_self< >() );
 
@@ -530,88 +457,64 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::lastIndexOf
 
-            typedef int ( ::QByteArray::*lastIndexOf_function_type )( char,int ) const;
-            lastIndexOf_function_type lastIndexOf_function_value( &::QByteArray::lastIndexOf );
-
             QByteArray_exposer.def(
                 "lastIndexOf"
-                , lastIndexOf_function_value
+                , +[]( ::QByteArray const &self, char c, int from ) -> int { return self.lastIndexOf(c, from); }
                 , ( bp::arg("c"), bp::arg("from")=(int)(-0x00000000000000001) ) );
 
         }
         { //::QByteArray::lastIndexOf
 
-            typedef int ( ::QByteArray::*lastIndexOf_function_type )( char const *,int ) const;
-            lastIndexOf_function_type lastIndexOf_function_value( &::QByteArray::lastIndexOf );
-
             QByteArray_exposer.def(
                 "lastIndexOf"
-                , lastIndexOf_function_value
+                , +[]( ::QByteArray const &self, char const *c, int from ) -> int { return self.lastIndexOf(c, from); }
                 , ( bp::arg("c"), bp::arg("from")=(int)(-0x00000000000000001) ) );
 
         }
         { //::QByteArray::lastIndexOf
 
-            typedef int ( ::QByteArray::*lastIndexOf_function_type )( ::QByteArray const &,int ) const;
-            lastIndexOf_function_type lastIndexOf_function_value( &::QByteArray::lastIndexOf );
-
             QByteArray_exposer.def(
                 "lastIndexOf"
-                , lastIndexOf_function_value
+                , +[]( ::QByteArray const &self, ::QByteArray const &a, int from ) -> int { return self.lastIndexOf(a, from); }
                 , ( bp::arg("a"), bp::arg("from")=(int)(-0x00000000000000001) ) );
 
         }
         { //::QByteArray::lastIndexOf
 
-            typedef int ( ::QByteArray::*lastIndexOf_function_type )( ::QString const &,int ) const;
-            lastIndexOf_function_type lastIndexOf_function_value( &::QByteArray::lastIndexOf );
-
             QByteArray_exposer.def(
                 "lastIndexOf"
-                , lastIndexOf_function_value
+                , +[]( ::QByteArray const &self, ::QString const &s, int from ) -> int { return self.lastIndexOf(s.toUtf8(), from); }
                 , ( bp::arg("s"), bp::arg("from")=(int)(-0x00000000000000001) ) );
 
         }
         { //::QByteArray::left
 
-            typedef ::QByteArray ( ::QByteArray::*left_function_type )( int ) const;
-            left_function_type left_function_value( &::QByteArray::left );
-
             QByteArray_exposer.def(
                 "left"
-                , left_function_value
+                , +[]( ::QByteArray const &self, int len ) -> ::QByteArray { return self.left(len); }
                 , ( bp::arg("len") ) );
 
         }
         { //::QByteArray::leftJustified
 
-            typedef ::QByteArray ( ::QByteArray::*leftJustified_function_type )( int,char,bool ) const;
-            leftJustified_function_type leftJustified_function_value( &::QByteArray::leftJustified );
-
             QByteArray_exposer.def(
                 "leftJustified"
-                , leftJustified_function_value
+                , +[]( ::QByteArray const &self, int width, char fill, bool truncate ) -> ::QByteArray { return self.leftJustified(width, fill, truncate); }
                 , ( bp::arg("width"), bp::arg("fill")=(char)(' '), bp::arg("truncate")=(bool)(false) ) );
 
         }
         { //::QByteArray::length
 
-            typedef int ( ::QByteArray::*length_function_type )(  ) const;
-            length_function_type length_function_value( &::QByteArray::length );
-
             QByteArray_exposer.def(
                 "length"
-                , length_function_value );
+                , +[]( ::QByteArray const &self ) -> int { return self.length(); } );
 
         }
         { //::QByteArray::mid
 
-            typedef ::QByteArray ( ::QByteArray::*mid_function_type )( int,int ) const;
-            mid_function_type mid_function_value( &::QByteArray::mid );
-
             QByteArray_exposer.def(
                 "mid"
-                , mid_function_value
+                , +[]( ::QByteArray const &self, int index, int len ) -> ::QByteArray { return self.mid(index, len); }
                 , ( bp::arg("index"), bp::arg("len")=(int)(-0x00000000000000001) ) );
 
         }
@@ -702,26 +605,21 @@ void register_QByteArray_class(){
         QByteArray_exposer.def( bp::self >= bp::other< QString >() );
         { //::QByteArray::operator[]
 
-            typedef char ( ::QByteArray::*__getitem___function_type )( int ) const;
-            __getitem___function_type __getitem___function_value( &::QByteArray::operator[] );
-
             QByteArray_exposer.def(
                 "__getitem__"
-                , __getitem___function_value
+                , +[]( ::QByteArray const &self, int i ) -> char { return self[i]; }
                 , ( bp::arg("i") ) );
 
         }
         { //::QByteArray::operator[]
 
-            typedef char ( ::QByteArray::*__getitem___function_type )( ::uint ) const;
-            __getitem___function_type __getitem___function_value( &::QByteArray::operator[] );
-
             QByteArray_exposer.def(
                 "__getitem__"
-                , __getitem___function_value
+                , +[]( ::QByteArray const &self, ::uint i ) -> char { return self[i]; }
                 , ( bp::arg("i") ) );
 
         }
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         { //::QByteArray::operator[]
 
             typedef ::QByteRef ( ::QByteArray::*__getitem___function_type )( int ) ;
@@ -744,6 +642,7 @@ void register_QByteArray_class(){
                 , ( bp::arg("i") ) );
 
         }
+#endif
         { //::QByteArray::prepend
 
             typedef ::QByteArray & ( ::QByteArray::*prepend_function_type )( char ) ;
@@ -770,12 +669,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::prepend
 
-            typedef ::QByteArray & ( ::QByteArray::*prepend_function_type )( char const *,int ) ;
-            prepend_function_type prepend_function_value( &::QByteArray::prepend );
-
             QByteArray_exposer.def(
                 "prepend"
-                , prepend_function_value
+                , +[]( ::QByteArray &self, char const *s, int len ) -> ::QByteArray & { return self.prepend(s, len); }
                 , ( bp::arg("s"), bp::arg("len") )
                 , bp::return_self< >() );
 
@@ -860,143 +756,107 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::remove
 
-            typedef ::QByteArray & ( ::QByteArray::*remove_function_type )( int,int ) ;
-            remove_function_type remove_function_value( &::QByteArray::remove );
-
             QByteArray_exposer.def(
                 "remove"
-                , remove_function_value
+                , +[]( ::QByteArray &self, int index, int len ) -> ::QByteArray & { return self.remove(index, len); }
                 , ( bp::arg("index"), bp::arg("len") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::repeated
 
-            typedef ::QByteArray ( ::QByteArray::*repeated_function_type )( int ) const;
-            repeated_function_type repeated_function_value( &::QByteArray::repeated );
-
             QByteArray_exposer.def(
                 "repeated"
-                , repeated_function_value
+                , +[]( ::QByteArray const &self, int times ) -> ::QByteArray { return self.repeated(times); }
                 , ( bp::arg("times") ) );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( int,int,char const * ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, int index, int len, char const *s ) -> ::QByteArray & { return self.replace(index, len, s); }
                 , ( bp::arg("index"), bp::arg("len"), bp::arg("s") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( int,int,char const *,int ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, int index, int len, char const *s, int alen ) -> ::QByteArray & { return self.replace(index, len, ::QByteArray(s, alen)); }
                 , ( bp::arg("index"), bp::arg("len"), bp::arg("s"), bp::arg("alen") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( int,int,::QByteArray const & ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, int index, int len, ::QByteArray const &s ) -> ::QByteArray & { return self.replace(index, len, s); }
                 , ( bp::arg("index"), bp::arg("len"), bp::arg("s") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( char,char const * ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, char before, char const *c ) -> ::QByteArray & { return self.replace(before, c); }
                 , ( bp::arg("before"), bp::arg("c") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( char,::QByteArray const & ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, char before, ::QByteArray const &after ) -> ::QByteArray & { return self.replace(before, after); }
                 , ( bp::arg("before"), bp::arg("after") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( char const *,char const * ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, char const *before, char const *after ) -> ::QByteArray & { return self.replace(before, after); }
                 , ( bp::arg("before"), bp::arg("after") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( char const *,int,char const *,int ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, char const *before, int bsize, char const *after, int asize ) -> ::QByteArray & { return self.replace(before, bsize, after, asize); }
                 , ( bp::arg("before"), bp::arg("bsize"), bp::arg("after"), bp::arg("asize") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( ::QByteArray const &,::QByteArray const & ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, ::QByteArray const &before, ::QByteArray const &after ) -> ::QByteArray & { return self.replace(before, after); }
                 , ( bp::arg("before"), bp::arg("after") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( ::QByteArray const &,char const * ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, ::QByteArray const &before, char const *c ) -> ::QByteArray & { return self.replace(before, c); }
                 , ( bp::arg("before"), bp::arg("c") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( char const *,::QByteArray const & ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, char const *before, ::QByteArray const &after ) -> ::QByteArray & { return self.replace(before, after); }
                 , ( bp::arg("before"), bp::arg("after") )
                 , bp::return_self< >() );
 
@@ -1015,81 +875,60 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( ::QString const &,char const * ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, ::QString const &before, char const *after ) -> ::QByteArray & { return self.replace(before.toUtf8(), after); }
                 , ( bp::arg("before"), bp::arg("after") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( char,::QString const & ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, char c, ::QString const &after ) -> ::QByteArray & { return self.replace(c, after.toUtf8()); }
                 , ( bp::arg("c"), bp::arg("after") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::replace
 
-            typedef ::QByteArray & ( ::QByteArray::*replace_function_type )( ::QString const &,::QByteArray const & ) ;
-            replace_function_type replace_function_value( &::QByteArray::replace );
-
             QByteArray_exposer.def(
                 "replace"
-                , replace_function_value
+                , +[]( ::QByteArray &self, ::QString const &before, ::QByteArray const &after ) -> ::QByteArray & { return self.replace(before.toUtf8(), after); }
                 , ( bp::arg("before"), bp::arg("after") )
                 , bp::return_self< >() );
 
         }
         { //::QByteArray::reserve
 
-            typedef void ( ::QByteArray::*reserve_function_type )( int ) ;
-            reserve_function_type reserve_function_value( &::QByteArray::reserve );
-
             QByteArray_exposer.def(
                 "reserve"
-                , reserve_function_value
+                , +[]( ::QByteArray &self, int asize ) { self.reserve(asize); }
                 , ( bp::arg("asize") ) );
 
         }
         { //::QByteArray::resize
 
-            typedef void ( ::QByteArray::*resize_function_type )( int ) ;
-            resize_function_type resize_function_value( &::QByteArray::resize );
-
             QByteArray_exposer.def(
                 "resize"
-                , resize_function_value
+                , +[]( ::QByteArray &self, int size ) { self.resize(size); }
                 , ( bp::arg("size") ) );
 
         }
         { //::QByteArray::right
 
-            typedef ::QByteArray ( ::QByteArray::*right_function_type )( int ) const;
-            right_function_type right_function_value( &::QByteArray::right );
-
             QByteArray_exposer.def(
                 "right"
-                , right_function_value
+                , +[]( ::QByteArray const &self, int len ) -> ::QByteArray { return self.right(len); }
                 , ( bp::arg("len") ) );
 
         }
         { //::QByteArray::rightJustified
 
-            typedef ::QByteArray ( ::QByteArray::*rightJustified_function_type )( int,char,bool ) const;
-            rightJustified_function_type rightJustified_function_value( &::QByteArray::rightJustified );
-
             QByteArray_exposer.def(
                 "rightJustified"
-                , rightJustified_function_value
+                , +[]( ::QByteArray const &self, int width, char fill, bool truncate ) -> ::QByteArray { return self.rightJustified(width, fill, truncate); }
                 , ( bp::arg("width"), bp::arg("fill")=(char)(' '), bp::arg("truncate")=(bool)(false) ) );
 
         }
@@ -1191,12 +1030,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::size
 
-            typedef int ( ::QByteArray::*size_function_type )(  ) const;
-            size_function_type size_function_value( &::QByteArray::size );
-
             QByteArray_exposer.def(
                 "size"
-                , size_function_value );
+                , +[]( ::QByteArray const &self ) -> int { return self.size(); } );
 
         }
         { //::QByteArray::split
@@ -1222,12 +1058,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::startsWith
 
-            typedef bool ( ::QByteArray::*startsWith_function_type )( ::QByteArray const & ) const;
-            startsWith_function_type startsWith_function_value( &::QByteArray::startsWith );
-
             QByteArray_exposer.def(
                 "startsWith"
-                , startsWith_function_value
+                , +[]( ::QByteArray const &self, ::QByteArray const &a ) -> bool { return self.startsWith(a); }
                 , ( bp::arg("a") ) );
 
         }
@@ -1244,12 +1077,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::startsWith
 
-            typedef bool ( ::QByteArray::*startsWith_function_type )( char const * ) const;
-            startsWith_function_type startsWith_function_value( &::QByteArray::startsWith );
-
             QByteArray_exposer.def(
                 "startsWith"
-                , startsWith_function_value
+                , +[]( ::QByteArray const &self, char const *c ) -> bool { return self.startsWith(c); }
                 , ( bp::arg("c") ) );
 
         }
@@ -1266,12 +1096,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::toBase64
 
-            typedef ::QByteArray ( ::QByteArray::*toBase64_function_type )(  ) const;
-            toBase64_function_type toBase64_function_value( &::QByteArray::toBase64 );
-
             QByteArray_exposer.def(
                 "toBase64"
-                , toBase64_function_value );
+                , +[]( ::QByteArray const &self ) -> ::QByteArray { return self.toBase64(); } );
 
         }
         { //::QByteArray::toDouble
@@ -1298,12 +1125,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::toHex
 
-            typedef ::QByteArray ( ::QByteArray::*toHex_function_type )(  ) const;
-            toHex_function_type toHex_function_value( &::QByteArray::toHex );
-
             QByteArray_exposer.def(
                 "toHex"
-                , toHex_function_value );
+                , +[]( ::QByteArray const &self ) -> ::QByteArray { return self.toHex(); } );
 
         }
         { //::QByteArray::toInt
@@ -1407,12 +1231,9 @@ void register_QByteArray_class(){
         }
         { //::QByteArray::truncate
 
-            typedef void ( ::QByteArray::*truncate_function_type )( int ) ;
-            truncate_function_type truncate_function_value( &::QByteArray::truncate );
-
             QByteArray_exposer.def(
                 "truncate"
-                , truncate_function_value
+                , +[]( ::QByteArray &self, int pos ) { self.truncate(pos); }
                 , ( bp::arg("pos") ) );
 
         }

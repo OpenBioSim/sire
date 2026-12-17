@@ -71,7 +71,7 @@ namespace SireBase
     {
 
         friend SIREBASE_EXPORT QDataStream & ::operator<< <>(QDataStream &, const ChunkedVector<T, N> &);
-        friend SIREBASE_EXPORT QDataStream & ::operator>><>(QDataStream &, ChunkedVector<T, N> &);
+        friend SIREBASE_EXPORT QDataStream & ::operator>> <>(QDataStream &, ChunkedVector<T, N> &);
 
         friend const void *SireBase::detail::get_shared_container_pointer<>(const ChunkedVector<T, N> &);
 
@@ -863,7 +863,8 @@ namespace SireBase
     template <class T, int N>
     SIRE_OUTOFLINE_TEMPLATE std::vector<T> ChunkedVector<T, N>::toStdVector() const
     {
-        return this->toVector().toStdVector();
+        const QVector<T> vector = this->toVector();
+        return std::vector<T>(vector.constBegin(), vector.constEnd());
     }
 
     /** Return a chunked vector that has been constructed from a QVector */
@@ -897,7 +898,7 @@ namespace SireBase
     template <class T, int N>
     SIRE_OUTOFLINE_TEMPLATE ChunkedVector<T, N> ChunkedVector<T, N>::fromStdVector(const std::vector<T> &vector)
     {
-        return ChunkedVector<T, N>::fromVector(QVector<T>::fromStdVector(vector));
+        return ChunkedVector<T, N>::fromVector(QVector<T>(vector.begin(), vector.end()));
     }
 
     namespace detail

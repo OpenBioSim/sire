@@ -102,7 +102,7 @@ NullQMEngine::~NullQMEngine()
 /** Return the type name */
 const char *NullQMEngine::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullQMEngine>());
+    return Sire::typeName<NullQMEngine>();
 }
 
 /** Return the type name */

@@ -87,7 +87,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::RestraintComponent)
+SIRE_DECLARE_METATYPE(SireMM::RestraintComponent)
 
 SIRE_EXPOSE_CLASS(SireMM::RestraintComponent)
 

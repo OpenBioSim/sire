@@ -556,14 +556,14 @@ void MolForceTable::add(const MolForceTable &other)
     if (molnum != other.molnum)
         throw SireError::incompatible_error(QObject::tr("You cannot combine the force table for molecule %1 with the "
                                                         "force table for molecule %2. The molecules must be the same.")
-                                                .arg(molnum)
-                                                .arg(other.molnum),
+                                                .arg(molnum.value())
+                                                .arg(other.molnum.value()),
                                             CODELOC);
 
     if (moluid != other.moluid)
         throw SireError::incompatible_error(QObject::tr("You cannot combine together the tables for molecule %1 as the "
                                                         "layout UIDs are different (%2 vs. %3). They must be the same.")
-                                                .arg(molnum)
+                                                .arg(molnum.value())
                                                 .arg(moluid.toString(), other.moluid.toString()),
                                             CODELOC);
 
@@ -843,7 +843,7 @@ QVector<Vector> MolForceTable::toVector(const AtomSelection &selection) const
             if (i == -1)
                 throw SireMol::missing_atom(QObject::tr("Cannot return the forces as while atoms in CutGroup %1 "
                                                         "are selected, this CutGroup is not present in the forcetable.")
-                                                .arg(cgidx),
+                                                .arg(cgidx.value()),
                                             CODELOC);
 
             const Vector *groupforces = PackedArray2D<Vector>::constData(i);
@@ -874,7 +874,7 @@ QVector<Vector> MolForceTable::toVector(const AtomSelection &selection) const
 
 const char *MolForceTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolForceTable>());
+    return Sire::typeName<MolForceTable>();
 }
 
 ////////
@@ -1202,7 +1202,7 @@ int ForceTable::indexOf(MolNum molnum) const
 
     if (it == molnum_to_idx.constEnd())
         throw SireMol::missing_molecule(
-            QObject::tr("There is no molecule with number %1 in this forcetable.").arg(molnum), CODELOC);
+            QObject::tr("There is no molecule with number %1 in this forcetable.").arg(molnum.value()), CODELOC);
 
     return it.value();
 }
@@ -1225,13 +1225,13 @@ void ForceTable::assertContainsTableFor(MolNum molnum) const
     if (not this->containsTable(molnum))
         throw SireMol::missing_molecule(QObject::tr("This force table does not contain a table for the "
                                                     "molecule with number %1.")
-                                            .arg(molnum),
+                                            .arg(molnum.value()),
                                         CODELOC);
 }
 
 const char *ForceTable::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ForceTable>());
+    return Sire::typeName<ForceTable>();
 }
 
 void ForceTable::setTable(MolNum molnum, MolForceTable &table)

@@ -97,5 +97,5 @@ QString Triangle::toString() const
 
 const char *Triangle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Triangle>());
+    return Sire::typeName<Triangle>();
 }

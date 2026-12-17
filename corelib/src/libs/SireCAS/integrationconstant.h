@@ -80,7 +80,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::IntegrationConstant)
+SIRE_DECLARE_METATYPE(SireCAS::IntegrationConstant)
 
 SIRE_EXPOSE_CLASS(SireCAS::IntegrationConstant)
 

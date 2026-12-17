@@ -242,7 +242,7 @@ QList<FFIdx> FFIdentifier::map(const ForceFields &ffields) const
 
 const char *FFIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FFIdentifier>());
+    return Sire::typeName<FFIdentifier>();
 }
 
 FFIdentifier *FFIdentifier::clone() const

@@ -262,7 +262,7 @@ const AtomID &CMAPID::atom4() const
 
 const char *CMAPID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CMAPID>());
+    return Sire::typeName<CMAPID>();
 }
 
 CMAPID *CMAPID::clone() const

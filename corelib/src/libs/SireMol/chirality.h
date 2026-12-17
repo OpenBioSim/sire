@@ -96,8 +96,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Chirality)
-Q_DECLARE_METATYPE(SireMol::AtomChiralities);
+SIRE_DECLARE_METATYPE(SireMol::Chirality)
+SIRE_DECLARE_METATYPE(SireMol::AtomChiralities);
 
 SIRE_EXPOSE_CLASS(SireMol::Chirality)
 

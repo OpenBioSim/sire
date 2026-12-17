@@ -185,7 +185,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::NullIntegrator)
+SIRE_DECLARE_METATYPE(SireMove::NullIntegrator)
 
 SIRE_EXPOSE_CLASS(SireMove::Integrator)
 SIRE_EXPOSE_CLASS(SireMove::NullIntegrator)

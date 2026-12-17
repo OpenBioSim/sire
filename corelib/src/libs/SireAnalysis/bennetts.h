@@ -204,8 +204,8 @@ namespace SireAnalysis
 
 } // namespace SireAnalysis
 
-Q_DECLARE_METATYPE(SireAnalysis::BennettsRatios)
-Q_DECLARE_METATYPE(SireAnalysis::Bennetts)
+SIRE_DECLARE_METATYPE(SireAnalysis::BennettsRatios)
+SIRE_DECLARE_METATYPE(SireAnalysis::Bennetts)
 
 SIRE_EXPOSE_CLASS(SireAnalysis::BennettsRatios)
 SIRE_EXPOSE_CLASS(SireAnalysis::Bennetts)

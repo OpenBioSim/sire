@@ -313,7 +313,7 @@ Residue ResEditor::commit() const
 
 const char *ResEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResEditor>());
+    return Sire::typeName<ResEditor>();
 }
 
 //////////
@@ -401,7 +401,7 @@ ResStructureEditor &ResStructureEditor::operator=(const ResStructureEditor &othe
 /** Return a string representation of this editor */
 QString ResStructureEditor::toString() const
 {
-    return QObject::tr("StructureEditor{ Residue( %1 : %2 ) }").arg(this->name()).arg(this->number());
+    return QObject::tr("StructureEditor{ Residue( %1 : %2 ) }").arg(this->name()).arg(this->number().value());
 }
 
 /** Is this editor editing the entire molecule? */
@@ -677,7 +677,7 @@ ResStructureEditor::operator Residue() const
 
 const char *ResStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResStructureEditor>());
+    return Sire::typeName<ResStructureEditor>();
 }
 
 ResStructureEditor *ResStructureEditor::clone() const

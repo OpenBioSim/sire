@@ -1154,7 +1154,7 @@ QList<Factor> Product::expand(const Symbol &symbol) const
 
 const char *Product::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Product>());
+    return Sire::typeName<Product>();
 }
 
 Product *Product::clone() const

@@ -51,7 +51,7 @@ class QDataStream;
 SIREMATHS_EXPORT QDataStream &operator<<(QDataStream &, const SireMaths::Vector &);
 SIREMATHS_EXPORT QDataStream &operator>>(QDataStream &, SireMaths::Vector &);
 
-uint qHash(const SireMaths::Vector &);
+size_t qHash(const SireMaths::Vector &);
 
 namespace SireMaths
 {
@@ -425,7 +425,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Vector)
+SIRE_DECLARE_METATYPE(SireMaths::Vector)
 Q_DECLARE_TYPEINFO(SireMaths::Vector, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Vector)

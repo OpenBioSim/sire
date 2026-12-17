@@ -273,7 +273,7 @@ QHash<AtomIdx, AtomIdx> AtomCoordMatcher::pvt_match(const MoleculeView &mol0, co
 
 const char *AtomCoordMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomCoordMatcher>());
+    return Sire::typeName<AtomCoordMatcher>();
 }
 
 /////////
@@ -416,7 +416,7 @@ bool AtomIdxMatcher::pvt_changesOrder(const MoleculeInfoData &molinfo0, const Mo
 
 const char *AtomIdxMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomIdxMatcher>());
+    return Sire::typeName<AtomIdxMatcher>();
 }
 
 /////////
@@ -598,7 +598,7 @@ QHash<AtomIdx, AtomIdx> AtomNameMatcher::pvt_match(const MoleculeInfoData &mol0,
 
 const char *AtomNameMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomNameMatcher>());
+    return Sire::typeName<AtomNameMatcher>();
 }
 
 /////////
@@ -780,7 +780,7 @@ QHash<AtomIdx, AtomIdx> AtomNumMatcher::pvt_match(const MoleculeInfoData &mol0, 
 
 const char *AtomNumMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomNumMatcher>());
+    return Sire::typeName<AtomNumMatcher>();
 }
 
 /////////
@@ -962,7 +962,7 @@ QString AtomMCSMatcher::toString() const
 
 const char *AtomMCSMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomMCSMatcher>());
+    return Sire::typeName<AtomMCSMatcher>();
 }
 
 /** Return the prematcher (if any) that is used to pre-match atoms
@@ -1376,7 +1376,7 @@ QHash<AtomIdx, AtomIdx> AtomIDMatcher::pvt_match(const MoleculeInfoData &mol0, c
 
 const char *AtomIDMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomIDMatcher>());
+    return Sire::typeName<AtomIDMatcher>();
 }
 
 /////////
@@ -1596,7 +1596,7 @@ QHash<AtomIdx, AtomIdx> AtomMultiMatcher::pvt_match(const MoleculeInfoData &mol0
 
 const char *AtomMultiMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomMultiMatcher>());
+    return Sire::typeName<AtomMultiMatcher>();
 }
 
 /////////
@@ -1747,7 +1747,7 @@ QHash<AtomIdx, AtomIdx> ResIdxAtomNameMatcher::pvt_match(const MoleculeInfoData 
 
 const char *ResIdxAtomNameMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResIdxAtomNameMatcher>());
+    return Sire::typeName<ResIdxAtomNameMatcher>();
 }
 
 /////////
@@ -1901,7 +1901,7 @@ QHash<AtomIdx, AtomIdx> ResNumAtomNameMatcher::pvt_match(const MoleculeInfoData 
 
 const char *ResNumAtomNameMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResNumAtomNameMatcher>());
+    return Sire::typeName<ResNumAtomNameMatcher>();
 }
 
 /////////
@@ -2163,7 +2163,7 @@ QHash<AtomIdx, AtomIdx> ResIdxAtomMCSMatcher::pvt_match(const MoleculeView &mol0
 
 const char *ResIdxAtomMCSMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResIdxAtomNameMatcher>());
+    return Sire::typeName<ResIdxAtomNameMatcher>();
 }
 
 /////////
@@ -2379,5 +2379,5 @@ QHash<AtomIdx, AtomIdx> ResIdxAtomCoordMatcher::pvt_match(const MoleculeView &mo
 
 const char *ResIdxAtomCoordMatcher::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResIdxAtomCoordMatcher>());
+    return Sire::typeName<ResIdxAtomCoordMatcher>();
 }

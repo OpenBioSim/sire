@@ -102,7 +102,7 @@ Expression IntegrationConstant::integrate(const Symbol &) const
 
 const char *IntegrationConstant::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<IntegrationConstant>());
+    return Sire::typeName<IntegrationConstant>();
 }
 
 IntegrationConstant *IntegrationConstant::clone() const

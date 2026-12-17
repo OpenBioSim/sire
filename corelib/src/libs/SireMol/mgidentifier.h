@@ -99,7 +99,7 @@ namespace SireMol
         std::shared_ptr<MGID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const MGIdentifier &mgid)
+    SIRE_ALWAYS_INLINE size_t qHash(const MGIdentifier &mgid)
     {
         return mgid.hash();
     }
@@ -108,10 +108,10 @@ namespace SireMol
 
 #include "mgnum.h"
 
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireMol::MGID>)
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireMol::MGID>)
-Q_DECLARE_METATYPE(SireID::Specify<SireMol::MGID>)
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireMol::MGID>)
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireMol::MGID>)
+SIRE_DECLARE_METATYPE(SireID::Specify<SireMol::MGID>)
 
-Q_DECLARE_METATYPE(SireMol::MGIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::MGIdentifier);
 
 #endif

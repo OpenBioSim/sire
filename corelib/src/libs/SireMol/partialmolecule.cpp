@@ -146,7 +146,7 @@ QString PartialMolecule::toString() const
 {
     return QObject::tr("PartialMolecule( %1 : %2 : nAtoms() == %3 )")
         .arg(this->name())
-        .arg(this->number())
+        .arg(this->number().value())
         .arg(selected_atoms.nSelected());
 }
 
@@ -324,7 +324,7 @@ const Property &PartialMolecule::metadata(const PropertyName &key, const Propert
 
 const char *PartialMolecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PartialMolecule>());
+    return Sire::typeName<PartialMolecule>();
 }
 
 MolViewPtr PartialMolecule::toSelector() const

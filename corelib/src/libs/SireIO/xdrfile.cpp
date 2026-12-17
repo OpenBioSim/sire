@@ -30,23 +30,24 @@
 #include "SireMol/trajectory.h"
 
 #include <QDebug>
-#include <QMutexLocker>
 #include <QFileInfo>
+#include <QIODevice>
+#include <QMutexLocker>
 
 #include "SireVol/cartesian.h"
-#include "SireVol/triclinicbox.h"
 #include "SireVol/periodicbox.h"
+#include "SireVol/triclinicbox.h"
 
-#include "SireIO/errors.h"
 #include "SireError/errors.h"
+#include "SireIO/errors.h"
 
 #include "SireUnits/units.h"
 
+#include "SireBase/numberproperty.h"
 #include "SireBase/parallel.h"
-#include "SireBase/releasegil.h"
 #include "SireBase/progressbar.h"
 #include "SireBase/properties.h"
-#include "SireBase/numberproperty.h"
+#include "SireBase/releasegil.h"
 
 #include "third_party/xdrfile.h"
 #include "third_party/xdrfile_trr.h"

@@ -205,7 +205,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::CLJGrid)
+SIRE_DECLARE_METATYPE(SireMM::CLJGrid)
 
 SIRE_EXPOSE_CLASS(SireMM::CLJGrid)
 

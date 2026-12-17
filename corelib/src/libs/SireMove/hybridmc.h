@@ -222,8 +222,8 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::HybridMC)
-Q_DECLARE_METATYPE(SireMove::HMCGenerator)
+SIRE_DECLARE_METATYPE(SireMove::HybridMC)
+SIRE_DECLARE_METATYPE(SireMove::HMCGenerator)
 
 SIRE_EXPOSE_CLASS(SireMove::HybridMC)
 SIRE_EXPOSE_CLASS(SireMove::HMCVelGen)

@@ -385,5 +385,5 @@ QByteArray NullIO::writeMols(const Molecules &, const PropertyMap &) const
 
 const char *NullIO::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullIO>());
+    return Sire::typeName<NullIO>();
 }

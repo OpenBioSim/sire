@@ -63,9 +63,9 @@ namespace SireMol
 #include "tostring.h"
 
 #include "SireBase/incremint.h"
+#include "SireBase/lazyevaluator.h"
 #include "SireBase/majorminorversion.h"
 #include "SireBase/refcountdata.h"
-#include "SireBase/lazyevaluator.h"
 
 #include "SireError/errors.h"
 #include "SireMol/errors.h"
@@ -516,7 +516,7 @@ MoleculeGroup &MoleculeGroup::operator-=(const Molecules &molecules)
 /** Return a string representation of this MoleculeGroup */
 QString MoleculeGroup::toString() const
 {
-    return QString("MoleculeGroup(%1, %2)").arg(this->name()).arg(this->number());
+    return QString("MoleculeGroup(%1, %2)").arg(this->name()).arg(this->number().value());
 }
 
 /** Return the version number of the molecule with number 'molnum'
@@ -2477,7 +2477,7 @@ void MoleculeGroup::accept()
 
 const char *MoleculeGroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MoleculeGroup>());
+    return Sire::typeName<MoleculeGroup>();
 }
 
 MoleculeGroup *MoleculeGroup::clone() const

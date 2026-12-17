@@ -43,10 +43,10 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomPropertyList);
-Q_DECLARE_METATYPE(SireMol::AtomDoubleArrayProperty);
-Q_DECLARE_METATYPE(SireMol::AtomIntegerArrayProperty);
-Q_DECLARE_METATYPE(SireMol::AtomStringArrayProperty);
+SIRE_DECLARE_METATYPE(SireMol::AtomPropertyList);
+SIRE_DECLARE_METATYPE(SireMol::AtomDoubleArrayProperty);
+SIRE_DECLARE_METATYPE(SireMol::AtomIntegerArrayProperty);
+SIRE_DECLARE_METATYPE(SireMol::AtomStringArrayProperty);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireBase::PropertyList, SireMol::AtomPropertyList)
 SIRE_EXPOSE_ATOM_PROPERTY(SireBase::DoubleArrayProperty, SireMol::AtomDoubleArrayProperty)

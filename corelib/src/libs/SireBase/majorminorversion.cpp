@@ -75,7 +75,7 @@ Version::~Version()
 
 const char *Version::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Version>());
+    return Sire::typeName<Version>();
 }
 
 /** Return a string representation of this version number */
@@ -116,7 +116,7 @@ MajorMinorVersion::~MajorMinorVersion()
 
 const char *MajorMinorVersion::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MajorMinorVersion>());
+    return Sire::typeName<MajorMinorVersion>();
 }
 
 /** Increment the major version number - this resets the

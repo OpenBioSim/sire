@@ -7,9 +7,13 @@ import pytest
 import sire as sr
 
 try:
+    import openmm
     import torch
 
     has_cuda = torch.cuda.is_available()
+
+    # torch bundles its own CUDA runtime, so also check OpenMM can load CUDA.
+    openmm.Platform.getPlatformByName("CUDA")
 except Exception:
     has_cuda = False
 

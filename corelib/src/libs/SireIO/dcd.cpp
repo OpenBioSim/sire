@@ -772,7 +772,7 @@ QDataStream &operator<<(QDataStream &ds, const DCD &dcd)
 
     SharedDataStream sds(ds);
 
-    sds << dcd.current_frame << dcd.parse_warnings
+    sds << dcd.current_frame << plainList(dcd.parse_warnings)
         << dcd.nframes << dcd.frame_idx
         << static_cast<const MoleculeParser &>(dcd);
 
@@ -787,7 +787,7 @@ QDataStream &operator>>(QDataStream &ds, DCD &dcd)
     {
         SharedDataStream sds(ds);
 
-        sds >> dcd.current_frame >> dcd.parse_warnings >> dcd.nframes >> dcd.frame_idx >> static_cast<MoleculeParser &>(dcd);
+        sds >> dcd.current_frame >> plainList(dcd.parse_warnings) >> dcd.nframes >> dcd.frame_idx >> static_cast<MoleculeParser &>(dcd);
     }
     else
         throw version_error(v, "1", r_dcd, CODELOC);
@@ -937,7 +937,7 @@ bool DCD::operator!=(const DCD &other) const
 
 const char *DCD::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DCD>());
+    return Sire::typeName<DCD>();
 }
 
 const char *DCD::what() const

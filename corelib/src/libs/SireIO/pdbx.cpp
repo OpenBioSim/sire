@@ -198,7 +198,7 @@ bool PDBx::operator!=(const PDBx &other) const
 /** Return the C++ name for this class */
 const char *PDBx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PDBx>());
+    return Sire::typeName<PDBx>();
 }
 
 /** Return the C++ name for this class */

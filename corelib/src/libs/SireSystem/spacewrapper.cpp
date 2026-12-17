@@ -141,7 +141,7 @@ bool SpaceWrapper::operator!=(const SpaceWrapper &other) const
 
 const char *SpaceWrapper::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SpaceWrapper>());
+    return Sire::typeName<SpaceWrapper>();
 }
 
 /** Return the point that defines the center of the periodic box

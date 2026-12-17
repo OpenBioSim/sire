@@ -85,7 +85,7 @@ namespace Squire
 
 } // namespace Squire
 
-Q_DECLARE_METATYPE(Squire::PointDipole)
+SIRE_DECLARE_METATYPE(Squire::PointDipole)
 
 SIRE_EXPOSE_CLASS(Squire::PointDipole)
 

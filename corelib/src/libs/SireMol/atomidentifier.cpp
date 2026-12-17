@@ -213,7 +213,7 @@ QList<AtomIdx> AtomIdentifier::map(const MolInfo &molinfo) const
 
 const char *AtomIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomIdentifier>());
+    return Sire::typeName<AtomIdentifier>();
 }
 
 AtomIdentifier *AtomIdentifier::clone() const

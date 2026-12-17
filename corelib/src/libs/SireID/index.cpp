@@ -182,5 +182,5 @@ QString Index::toString() const
 
 const char *Index::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Index>());
+    return Sire::typeName<Index>();
 }

@@ -323,7 +323,7 @@ AtomProperty<QVariant> AtomProperty<Vector>::toVariant() const
 
             for (int j = 0; j < nats; ++j)
             {
-                converted_vals_array[j].setValue<Vector>(cgroup_array[j]);
+                converted_vals_array[j].setValue(cgroup_array[j]);
             }
 
             converted_coords_array[i] = converted_vals;
@@ -1024,7 +1024,7 @@ QList<Vector> AtomProperty<Vector>::toList(const AtomSelection &selected_atoms) 
 
 const char *AtomCoords::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomCoords>());
+    return Sire::typeName<AtomCoords>();
 }
 
 AtomProperty<Vector> *AtomCoords::clone() const

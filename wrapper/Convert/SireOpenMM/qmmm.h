@@ -158,7 +158,7 @@ namespace SireOpenMM
     };
 }
 
-Q_DECLARE_METATYPE(SireOpenMM::NullQMEngine)
+SIRE_DECLARE_METATYPE(SireOpenMM::NullQMEngine)
 
 SIRE_EXPOSE_CLASS(SireOpenMM::QMForce)
 SIRE_EXPOSE_CLASS(SireOpenMM::QMEngine)

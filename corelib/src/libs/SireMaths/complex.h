@@ -260,7 +260,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Complex)
+SIRE_DECLARE_METATYPE(SireMaths::Complex)
 Q_DECLARE_TYPEINFO(SireMaths::Complex, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Complex)

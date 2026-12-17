@@ -103,7 +103,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::Torsion)
+SIRE_DECLARE_METATYPE(SireMaths::Torsion)
 Q_DECLARE_TYPEINFO(SireMaths::Torsion, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::Torsion)

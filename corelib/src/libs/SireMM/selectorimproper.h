@@ -203,8 +203,8 @@ namespace SireMM
 
 } // end of namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::SelectorImproper)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMM::SelectorImproper>)
+SIRE_DECLARE_METATYPE(SireMM::SelectorImproper)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMM::SelectorImproper>)
 
 SIRE_EXPOSE_CLASS(SireMM::SelectorImproper)
 

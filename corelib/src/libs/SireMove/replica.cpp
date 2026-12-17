@@ -785,7 +785,7 @@ static T convert(const QVariant &value)
         throw SireError::invalid_cast(QObject::tr("Cannot apply a deferred command as the argument of type %1 "
                                                   "cannot be cast to a value of type %2.")
                                           .arg(typeid(T).name())
-                                          .arg(QVariant::typeToName(value.type())),
+                                          .arg(value.typeName()),
                                       CODELOC);
 
     return value.value<T>();
@@ -871,5 +871,5 @@ void Replica::_post_unpack()
 
 const char *Replica::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Replica>());
+    return Sire::typeName<Replica>();
 }

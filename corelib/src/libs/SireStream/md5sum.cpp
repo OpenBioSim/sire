@@ -29,7 +29,6 @@
 #include <QByteArray>
 #include <QDataStream>
 #include <QFile>
-#include <QRegExp>
 #include <QString>
 
 #include "ThirdParty/md5.h" // CONDITIONAL_INCLUDE

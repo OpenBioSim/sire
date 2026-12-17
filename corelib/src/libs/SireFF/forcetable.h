@@ -464,8 +464,8 @@ SireFF::ForceTable operator+(const SireMaths::Vector &force, const SireFF::Force
 
 SireFF::ForceTable operator*(double value, const SireFF::ForceTable &table);
 
-Q_DECLARE_METATYPE(SireFF::ForceTable);
-Q_DECLARE_METATYPE(SireFF::MolForceTable);
+SIRE_DECLARE_METATYPE(SireFF::ForceTable);
+SIRE_DECLARE_METATYPE(SireFF::MolForceTable);
 
 SIRE_EXPOSE_CLASS(SireFF::ForceTable)
 SIRE_EXPOSE_CLASS(SireFF::MolForceTable)

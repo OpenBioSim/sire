@@ -387,7 +387,7 @@ bool TwoAtomPerturbation::operator!=(const TwoAtomPerturbation &other) const
 
 const char *TwoAtomPerturbation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TwoAtomPerturbation>());
+    return Sire::typeName<TwoAtomPerturbation>();
 }
 
 /** Return the first of the two atoms whose potential is being changed */
@@ -624,7 +624,7 @@ bool ThreeAtomPerturbation::operator!=(const ThreeAtomPerturbation &other) const
 
 const char *ThreeAtomPerturbation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ThreeAtomPerturbation>());
+    return Sire::typeName<ThreeAtomPerturbation>();
 }
 
 /** Return the first of the three atoms whose potential is being changed */
@@ -873,7 +873,7 @@ bool FourAtomPerturbation::operator!=(const FourAtomPerturbation &other) const
 
 const char *FourAtomPerturbation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FourAtomPerturbation>());
+    return Sire::typeName<FourAtomPerturbation>();
 }
 
 /** Return the first of the four atoms whose potential is being changed */

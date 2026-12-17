@@ -220,7 +220,7 @@ InverseBondRestraints InverseBondRestraint::operator+(const InverseBondRestraint
 
 const char *InverseBondRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InverseBondRestraint>());
+    return Sire::typeName<InverseBondRestraint>();
 }
 
 const char *InverseBondRestraint::what() const
@@ -458,7 +458,7 @@ bool InverseBondRestraints::operator!=(const InverseBondRestraints &other) const
 
 const char *InverseBondRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InverseBondRestraints>());
+    return Sire::typeName<InverseBondRestraints>();
 }
 
 const char *InverseBondRestraints::what() const

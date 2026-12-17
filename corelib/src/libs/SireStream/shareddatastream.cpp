@@ -36,6 +36,7 @@
 
 #include <QtEndian>
 
+#include <QIODevice>
 #include <QMutex>
 
 #include <memory>

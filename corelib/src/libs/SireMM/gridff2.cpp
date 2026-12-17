@@ -215,7 +215,7 @@ GridFF2::~GridFF2()
 
 const char *GridFF2::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GridFF2>());
+    return Sire::typeName<GridFF2>();
 }
 
 const char *GridFF2::what() const

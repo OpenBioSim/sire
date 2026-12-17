@@ -903,5 +903,5 @@ bool PrefSampler::isBiased() const
 
 const char *PrefSampler::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PrefSampler>());
+    return Sire::typeName<PrefSampler>();
 }

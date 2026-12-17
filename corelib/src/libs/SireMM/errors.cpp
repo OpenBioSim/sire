@@ -30,17 +30,17 @@ using namespace SireMM;
 
 const char *missing_bond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_bond>());
+    return Sire::typeName<missing_bond>();
 }
 
 const char *missing_angle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_angle>());
+    return Sire::typeName<missing_angle>();
 }
 
 const char *missing_dihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_dihedral>());
+    return Sire::typeName<missing_dihedral>();
 }
 
 static const RegisterMetaType<missing_bond> r_mbond;

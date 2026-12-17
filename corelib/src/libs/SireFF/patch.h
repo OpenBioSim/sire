@@ -40,8 +40,8 @@ namespace SireFF
     class Patch;
 }
 
-QDataStream &operator<<(QDataStream &, const SireFF::Patch &);
-QDataStream &operator>>(QDataStream &, SireFF::Patch &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::Patch &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::Patch &);
 
 namespace SireFF
 {
@@ -155,7 +155,7 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::Patch)
+SIRE_DECLARE_METATYPE(SireFF::Patch)
 
 SIRE_END_HEADER
 

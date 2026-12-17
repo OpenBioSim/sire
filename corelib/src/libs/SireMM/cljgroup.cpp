@@ -173,7 +173,7 @@ bool CLJGroup::operator!=(const CLJGroup &other) const
 
 const char *CLJGroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJGroup>());
+    return Sire::typeName<CLJGroup>();
 }
 
 const char *CLJGroup::what() const

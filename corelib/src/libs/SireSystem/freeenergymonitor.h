@@ -232,8 +232,8 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::FreeEnergyMonitor)
-Q_DECLARE_METATYPE(SireSystem::AssignerGroup)
+SIRE_DECLARE_METATYPE(SireSystem::FreeEnergyMonitor)
+SIRE_DECLARE_METATYPE(SireSystem::AssignerGroup)
 
 SIRE_EXPOSE_CLASS(SireSystem::FreeEnergyMonitor)
 SIRE_EXPOSE_CLASS(SireSystem::AssignerGroup)

@@ -140,7 +140,7 @@ void FFMolGroupPvt::assertNotNull() const
         throw SireError::program_bug(QObject::tr("There is a problem - the parent forcefield of %1 (%2) "
                                                  "is null!")
                                          .arg(this->name())
-                                         .arg(this->number()),
+                                         .arg(this->number().value()),
                                      CODELOC);
 }
 
@@ -776,7 +776,7 @@ bool FFMolGroup::setContents(const MoleculeGroup &molgroup)
 
 const char *FFMolGroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FFMolGroup>());
+    return Sire::typeName<FFMolGroup>();
 }
 
 bool FFMolGroup::needsAccepting() const

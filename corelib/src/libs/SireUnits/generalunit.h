@@ -285,7 +285,7 @@ namespace SireUnits
 
 } // namespace SireUnits
 
-Q_DECLARE_METATYPE(SireUnits::Dimension::GeneralUnit);
+SIRE_DECLARE_METATYPE(SireUnits::Dimension::GeneralUnit);
 
 SIRE_EXPOSE_CLASS(SireUnits::Dimension::GeneralUnit)
 

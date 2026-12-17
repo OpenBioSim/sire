@@ -262,8 +262,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::MolEditor);
-Q_DECLARE_METATYPE(SireMol::MolStructureEditor);
+SIRE_DECLARE_METATYPE(SireMol::MolEditor);
+SIRE_DECLARE_METATYPE(SireMol::MolStructureEditor);
 
 SIRE_EXPOSE_CLASS(SireMol::MolEditor)
 SIRE_EXPOSE_CLASS(SireMol::MolStructureEditor)

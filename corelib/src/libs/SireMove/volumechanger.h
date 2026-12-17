@@ -218,8 +218,8 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::NullVolumeChanger)
-Q_DECLARE_METATYPE(SireMove::ScaleVolumeFromCenter)
+SIRE_DECLARE_METATYPE(SireMove::NullVolumeChanger)
+SIRE_DECLARE_METATYPE(SireMove::ScaleVolumeFromCenter)
 
 SIRE_EXPOSE_CLASS(SireMove::VolumeChanger)
 SIRE_EXPOSE_CLASS(SireMove::NullVolumeChanger)

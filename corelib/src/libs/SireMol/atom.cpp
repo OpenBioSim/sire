@@ -163,7 +163,7 @@ QString Atom::toString() const
     {
         try
         {
-            QString name = QString("%1:%2").arg(this->name()).arg(this->number());
+            QString name = QString("%1:%2").arg(this->name()).arg(this->number().value());
 
             Vector c = this->property<Vector>("coordinates");
             return QObject::tr("Atom( %1 [%2, %3, %4] )")
@@ -177,7 +177,7 @@ QString Atom::toString() const
         }
     }
 
-    return QObject::tr("Atom( %1:%2 )").arg(this->name()).arg(this->number());
+    return QObject::tr("Atom( %1:%2 )").arg(this->name()).arg(this->number().value());
 }
 
 MolViewPtr Atom::toSelector() const
@@ -390,7 +390,7 @@ void Atom::assertContains(AtomIdx atom) const
 {
     if (atomidx != atom.map(d->info().nAtoms()))
         throw SireMol::missing_atom(
-            QObject::tr("This atom (index %1) is not the atom at index %2.").arg(atomidx).arg(atom), CODELOC);
+            QObject::tr("This atom (index %1) is not the atom at index %2.").arg(atomidx.value()).arg(atom.value()), CODELOC);
 }
 
 /** Assert that this atom has an AtomProperty at key 'key'
@@ -464,7 +464,7 @@ SelectorM<Atom> Atom::operator-(const Atom &other) const
 
 const char *Atom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Atom>());
+    return Sire::typeName<Atom>();
 }
 
 namespace SireMol

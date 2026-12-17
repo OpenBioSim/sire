@@ -145,9 +145,9 @@ uint SpecifyMol::hash() const
 QString SpecifyMol::toString() const
 {
     if (strt == end)
-        return QString("(%1)[%2]").arg(molid.toString()).arg(strt);
+        return QString("(%1)[%2]").arg(molid.toString()).arg(strt.value());
     else
-        return QString("(%1)[%2:%3]").arg(molid.toString()).arg(strt).arg(end);
+        return QString("(%1)[%2:%3]").arg(molid.toString()).arg(strt.value()).arg(end.value());
 }
 
 /** Return whether or not this ID is null */
@@ -205,7 +205,7 @@ QList<MolNum> SpecifyMol::map(const MolGroupsBase &molgroups) const
 
 const char *SpecifyMol::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SpecifyMol>());
+    return Sire::typeName<SpecifyMol>();
 }
 
 SpecifyMol *SpecifyMol::clone() const

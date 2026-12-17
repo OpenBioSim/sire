@@ -230,7 +230,7 @@ QString FreeEnergyAverage::toString() const
 
 const char *FreeEnergyAverage::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FreeEnergyAverage>());
+    return Sire::typeName<FreeEnergyAverage>();
 }
 
 /** Clear all data from the accumulator */
@@ -509,7 +509,7 @@ BennettsFreeEnergyAverage BennettsFreeEnergyAverage::operator+(const BennettsFre
 
 const char *BennettsFreeEnergyAverage::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BennettsFreeEnergyAverage>());
+    return Sire::typeName<BennettsFreeEnergyAverage>();
 }
 
 QString BennettsFreeEnergyAverage::toString() const

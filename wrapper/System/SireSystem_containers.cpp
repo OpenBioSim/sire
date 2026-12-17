@@ -27,21 +27,21 @@
 #include <Python.h>
 #include <boost/python.hpp>
 
-#include <QVector>
 #include <QSet>
+#include <QVector>
 
 #include <boost/tuple/tuple.hpp>
 
-#include "Helpers/convertlist.hpp"
+#include "Base/convertpackedarray.hpp"
 #include "Helpers/convertdict.hpp"
+#include "Helpers/convertlist.hpp"
 #include "Helpers/convertset.hpp"
 #include "Helpers/tuples.hpp"
-#include "Base/convertpackedarray.hpp"
 
-#include "SireSystem/systemmonitor.h"
 #include "SireSystem/constraint.h"
-#include "SireSystem/monitorname.h"
 #include "SireSystem/freeenergymonitor.h"
+#include "SireSystem/monitorname.h"
+#include "SireSystem/systemmonitor.h"
 
 using namespace SireSystem;
 
@@ -49,10 +49,12 @@ using boost::python::register_tuple;
 
 void register_SireSystem_containers()
 {
-    register_list< QList<SysMonPtr> >();
-    register_list< QList<MonitorName> >();
-    register_list< QList<ConstraintPtr> >();
-    register_list< QVector<ConstraintPtr> >();
+    register_list<QList<SysMonPtr>>();
+    register_list<QList<MonitorName>>();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    register_list<QList<ConstraintPtr>>();
+#endif
+    register_list<QVector<ConstraintPtr>>();
 
-    register_dict< QMap<double,FreeEnergyMonitor> >();
+    register_dict<QMap<double, FreeEnergyMonitor>>();
 }

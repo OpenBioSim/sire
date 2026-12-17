@@ -214,7 +214,7 @@ namespace SireMM
 
 SIRE_EXPOSE_CLASS(SireMM::SoftCLJComponent)
 
-Q_DECLARE_METATYPE(SireMM::SoftCLJComponent)
+SIRE_DECLARE_METATYPE(SireMM::SoftCLJComponent)
 
 SIRE_END_HEADER
 

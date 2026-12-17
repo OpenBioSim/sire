@@ -175,7 +175,7 @@ QList<ResIdx> ResWithAtoms::map(const MolInfo &molinfo) const
 
 const char *ResWithAtoms::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ResWithAtoms>());
+    return Sire::typeName<ResWithAtoms>();
 }
 
 ResWithAtoms *ResWithAtoms::clone() const
@@ -323,7 +323,7 @@ QList<CGIdx> CGsWithAtoms::map(const MolInfo &molinfo) const
 
 const char *CGsWithAtoms::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CGsWithAtoms>());
+    return Sire::typeName<CGsWithAtoms>();
 }
 
 CGsWithAtoms *CGsWithAtoms::clone() const
@@ -471,7 +471,7 @@ QList<ChainIdx> ChainsWithAtoms::map(const MolInfo &molinfo) const
 
 const char *ChainsWithAtoms::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ChainsWithAtoms>());
+    return Sire::typeName<ChainsWithAtoms>();
 }
 
 ChainsWithAtoms *ChainsWithAtoms::clone() const
@@ -619,7 +619,7 @@ QList<SegIdx> SegsWithAtoms::map(const MolInfo &molinfo) const
 
 const char *SegsWithAtoms::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SegsWithAtoms>());
+    return Sire::typeName<SegsWithAtoms>();
 }
 
 SegsWithAtoms *SegsWithAtoms::clone() const

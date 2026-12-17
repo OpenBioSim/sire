@@ -57,7 +57,7 @@ set_target_properties (SireError PROPERTIES
                       )
 
 target_link_libraries (SireError
-                       Qt5::Core
+                       Qt${QT_VERSION_MAJOR}::Core
                       )
 
 # installation

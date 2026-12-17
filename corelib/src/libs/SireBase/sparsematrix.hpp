@@ -107,7 +107,7 @@ namespace SireBase
             quint32 j;
         };
 
-        inline uint qHash(const Index &idx)
+        inline size_t qHash(const Index &idx)
         {
             return ::qHash((quint64(idx.i) << 32) | idx.j);
         }

@@ -211,7 +211,7 @@ namespace SireCAS
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
     /** Return a hash for an expression */
-    SIRE_ALWAYS_INLINE uint qHash(const Expression &ex)
+    SIRE_ALWAYS_INLINE size_t qHash(const Expression &ex)
     {
         return ex.hash();
     }
@@ -388,7 +388,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Expression)
+SIRE_DECLARE_METATYPE(SireCAS::Expression)
 
 SIRE_EXPOSE_CLASS(SireCAS::Expression)
 SIRE_EXPOSE_FUNCTION(SireCAS::pow)

@@ -144,7 +144,7 @@ namespace SireMol
 
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
-    SIRE_ALWAYS_INLINE uint qHash(const Element &element)
+    SIRE_ALWAYS_INLINE size_t qHash(const Element &element)
     {
         return element.nProtons();
     }
@@ -165,7 +165,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Element);
+SIRE_DECLARE_METATYPE(SireMol::Element);
 Q_DECLARE_TYPEINFO(SireMol::Element, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMol::Element)

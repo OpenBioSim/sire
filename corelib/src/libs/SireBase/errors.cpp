@@ -30,12 +30,12 @@ using namespace SireBase;
 
 const char *duplicate_property::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_property>());
+    return Sire::typeName<duplicate_property>();
 }
 
 const char *missing_property::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_property>());
+    return Sire::typeName<missing_property>();
 }
 
 static const RegisterMetaType<duplicate_property> r_dprop;

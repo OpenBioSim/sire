@@ -257,5 +257,5 @@ int SameSupraMoves::nMoves() const
 
 const char *SameSupraMoves::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SameSupraMoves>());
+    return Sire::typeName<SameSupraMoves>();
 }

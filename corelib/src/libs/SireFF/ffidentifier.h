@@ -99,7 +99,7 @@ namespace SireFF
         std::shared_ptr<FFID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const FFIdentifier &ffid)
+    SIRE_ALWAYS_INLINE size_t qHash(const FFIdentifier &ffid)
     {
         return ffid.hash();
     }
@@ -108,10 +108,10 @@ namespace SireFF
 
 #include "ffidx.h"
 
-Q_DECLARE_METATYPE(SireID::Specify<SireFF::FFID>)
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireFF::FFID>)
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireFF::FFID>)
+SIRE_DECLARE_METATYPE(SireID::Specify<SireFF::FFID>)
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireFF::FFID>)
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireFF::FFID>)
 
-Q_DECLARE_METATYPE(SireFF::FFIdentifier);
+SIRE_DECLARE_METATYPE(SireFF::FFIdentifier);
 
 #endif

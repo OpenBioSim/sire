@@ -119,7 +119,7 @@ QMChargeConstraint::~QMChargeConstraint()
 
 const char *QMChargeConstraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<QMChargeConstraint>());
+    return Sire::typeName<QMChargeConstraint>();
 }
 
 /** Copy assignment operator */

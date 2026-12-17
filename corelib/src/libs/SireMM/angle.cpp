@@ -146,7 +146,7 @@ Angle::~Angle()
 
 const char *Angle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Angle>());
+    return Sire::typeName<Angle>();
 }
 
 Angle &Angle::operator=(const Angle &other)
@@ -186,11 +186,11 @@ QString Angle::toString() const
 
     return QObject::tr("Angle( %1:%2 <= %3:%4 => %5:%6 )")
         .arg(a0.name())
-        .arg(a0.number())
+        .arg(a0.number().value())
         .arg(a1.name())
-        .arg(a1.number())
+        .arg(a1.number().value())
         .arg(a2.name())
-        .arg(a2.number());
+        .arg(a2.number().value());
 }
 
 Atom Angle::atom0() const

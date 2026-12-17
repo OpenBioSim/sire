@@ -269,7 +269,7 @@ ExcludedPairs::~ExcludedPairs()
 
 const char *ExcludedPairs::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ExcludedPairs>());
+    return Sire::typeName<ExcludedPairs>();
 }
 
 const char *ExcludedPairs::what() const

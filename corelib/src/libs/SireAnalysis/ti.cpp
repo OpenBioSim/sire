@@ -595,7 +595,7 @@ const char *TIPMF::what() const
 
 const char *TIPMF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TIPMF>());
+    return Sire::typeName<TIPMF>();
 }
 
 /** Return the free energy calculated using integration of the
@@ -898,7 +898,7 @@ QString Gradients::toString() const
 
 const char *Gradients::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Gradients>());
+    return Sire::typeName<Gradients>();
 }
 
 const char *Gradients::what() const
@@ -1570,7 +1570,7 @@ bool TI::operator!=(const TI &other) const
 
 const char *TI::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TI>());
+    return Sire::typeName<TI>();
 }
 
 const char *TI::what() const

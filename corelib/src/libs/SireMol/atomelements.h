@@ -39,7 +39,7 @@ namespace SireMol
 
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomElements);
+SIRE_DECLARE_METATYPE(SireMol::AtomElements);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireMol::Element, SireMol::AtomElements)
 

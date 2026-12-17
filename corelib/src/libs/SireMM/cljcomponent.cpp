@@ -107,7 +107,7 @@ void CoulombComponent::changeEnergy(FF &ff, const CoulombEnergy &delta) const
 
 const char *CoulombComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CoulombComponent>());
+    return Sire::typeName<CoulombComponent>();
 }
 
 //////
@@ -184,7 +184,7 @@ void LJComponent::changeEnergy(FF &ff, const LJEnergy &delta) const
 
 const char *LJComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJComponent>());
+    return Sire::typeName<LJComponent>();
 }
 
 //////
@@ -280,5 +280,5 @@ Symbols CLJComponent::symbols() const
 
 const char *CLJComponent::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJComponent>());
+    return Sire::typeName<CLJComponent>();
 }

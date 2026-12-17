@@ -46,6 +46,8 @@
 #include "SireStream/datastream.h"
 #include "SireStream/shareddatastream.h"
 
+#include <QIODevice>
+
 using namespace Squire;
 using namespace SireMol;
 using namespace SireIO;
@@ -102,7 +104,7 @@ AM1BCC::~AM1BCC()
 
 const char *AM1BCC::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AM1BCC>());
+    return Sire::typeName<AM1BCC>();
 }
 
 /** Comparison operator */

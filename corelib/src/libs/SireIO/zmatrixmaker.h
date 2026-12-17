@@ -171,7 +171,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::ZmatrixMaker)
+SIRE_DECLARE_METATYPE(SireIO::ZmatrixMaker)
 
 SIRE_EXPOSE_CLASS(SireIO::ZmatrixMaker)
 

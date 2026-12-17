@@ -52,6 +52,7 @@
 #include "SireVol/triclinicbox.h"
 
 #include <QFile>
+#include <QRegularExpression>
 #include <QtMath>
 
 using namespace SireBase;
@@ -103,7 +104,7 @@ QDataStream &operator<<(QDataStream &ds, const PDB2 &pdb2)
 
     SharedDataStream sds(ds);
 
-    sds << pdb2.atoms << pdb2.residues << pdb2.chains << pdb2.parse_warnings
+    sds << pdb2.atoms << pdb2.residues << pdb2.chains << plainList(pdb2.parse_warnings)
         << static_cast<const MoleculeParser &>(pdb2);
 
     return ds;
@@ -117,7 +118,7 @@ QDataStream &operator>>(QDataStream &ds, PDB2 &pdb2)
     {
         SharedDataStream sds(ds);
 
-        sds >> pdb2.atoms >> pdb2.residues >> pdb2.chains >> pdb2.parse_warnings >> static_cast<MoleculeParser &>(pdb2);
+        sds >> pdb2.atoms >> pdb2.residues >> pdb2.chains >> plainList(pdb2.parse_warnings) >> static_cast<MoleculeParser &>(pdb2);
     }
     else
         throw version_error(v, "1", r_pdb2, CODELOC);
@@ -150,12 +151,12 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     }
 
     // Flag that this is a HETATM record.
-    if (line.leftRef(6) == "HETATM")
+    if (line.startsWith("HETATM"))
         is_het = true;
 
     // Extract the atom serial number.
     bool ok;
-    serial = line.midRef(6, 5).toInt(&ok);
+    serial = QStringView(line).mid(6, 5).toInt(&ok);
 
     if (not ok)
     {
@@ -181,7 +182,7 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     chain_id = line[21];
 
     // Extract the residue sequence number.
-    res_num = line.midRef(22, 4).toInt(&ok);
+    res_num = QStringView(line).mid(22, 4).toInt(&ok);
 
     if (not ok)
     {
@@ -198,9 +199,9 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
 
     // Now try to extract the coordinate data.
     bool ok_x, ok_y, ok_z;
-    double x = line.midRef(30, 8).toDouble(&ok_x);
-    double y = line.midRef(38, 8).toDouble(&ok_y);
-    double z = line.midRef(46, 8).toDouble(&ok_z);
+    double x = QStringView(line).mid(30, 8).toDouble(&ok_x);
+    double y = QStringView(line).mid(38, 8).toDouble(&ok_y);
+    double z = QStringView(line).mid(46, 8).toDouble(&ok_z);
 
     if (not(ok_x and ok_y and ok_z))
     {
@@ -220,7 +221,7 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     // match the format from the PDB standard (don't bail out).
 
     // Extract occupancy data.
-    double tmp_dbl = line.midRef(54, 6).toDouble(&ok);
+    double tmp_dbl = QStringView(line).mid(54, 6).toDouble(&ok);
 
     if (not ok)
     {
@@ -245,7 +246,7 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     }
 
     // Extract temperature data.
-    tmp_dbl = line.midRef(60, 6).toDouble(&ok);
+    tmp_dbl = QStringView(line).mid(60, 6).toDouble(&ok);
 
     if (not ok)
     {
@@ -282,7 +283,8 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
         auto nam = name;
 
         // We'll strip all numeric digits and use a maximum of two characters.
-        auto _ret = nam.remove(QRegExp("[0-9]")).mid(0, 2);
+        static const QRegularExpression digits("[0-9]");
+        auto _ret = nam.remove(digits).mid(0, 2);
         element = Element::biologicalElement(nam).symbol();
     }
 
@@ -301,6 +303,12 @@ PDBAtom::PDBAtom(const QString &line, QStringList &errors)
     // Something went wrong - ignore the charge.
     if (not ok)
         charge = 0;
+}
+
+/** Return the first character of 's', or a null QChar if 's' is empty */
+static QChar firstChar(const QString &s)
+{
+    return s.isEmpty() ? QChar() : s.at(0);
 }
 
 /** Constructor.
@@ -342,8 +350,8 @@ PDBAtom::PDBAtom(const SireMol::Atom &atom, bool is_ter, const PropertyMap &map,
         res_num = atom.residue().number().value();
 
         // Optional insertion code property.
-        if (atom.residue().hasProperty("insert_code"))
-            insert_code = atom.residue().property<QString>(map["insert_code"])[0];
+        if (atom.residue().hasProperty(map["insert_code"]))
+            insert_code = firstChar(atom.residue().property<QString>(map["insert_code"]));
     }
 
     // The atom is within a chain.
@@ -351,7 +359,7 @@ PDBAtom::PDBAtom(const SireMol::Atom &atom, bool is_ter, const PropertyMap &map,
     {
         // TODO: Make sure we can handle situations where the
         // chain ID is a string.
-        chain_id = atom.chain().name().value().at(0);
+        chain_id = firstChar(atom.chain().name().value());
     }
 
     // Extract the occupancy.
@@ -402,7 +410,7 @@ PDBAtom::PDBAtom(const SireMol::Atom &atom, bool is_ter, const PropertyMap &map,
     // Set the alternate location code.
     if (atom.hasProperty(map["alt_loc"]))
     {
-        alt_loc = atom.property<QString>(map["alt_loc"])[0];
+        alt_loc = firstChar(atom.property<QString>(map["alt_loc"]));
     }
 }
 
@@ -431,25 +439,25 @@ QString PDBAtom::toPDBName() const
      */
 
     // Truncate the name to 4 characters.
-    if (pdb_name.count() > 4)
+    if (pdb_name.size() > 4)
         pdb_name = pdb_name.left(4);
 
     // Apply formatting rules.
-    else if (pdb_name.count() < 4)
+    else if (pdb_name.size() < 4)
     {
-        if (pdb_name.count() == 3)
+        if (pdb_name.size() == 3)
         {
             if (pdb_name[0].isDigit())
                 pdb_name.append(" ");
             else
                 pdb_name.prepend(" ");
         }
-        else if (pdb_name.count() == 2)
+        else if (pdb_name.size() == 2)
         {
             pdb_name.prepend(" ");
             pdb_name.append(" ");
         }
-        else if (pdb_name.count() == 1)
+        else if (pdb_name.size() == 1)
         {
             pdb_name.prepend(" ");
             pdb_name.append("  ");
@@ -596,7 +604,7 @@ qint64 PDBAtom::getCharge() const
 /** Return the C++ name for this class */
 const char *PDBAtom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PDBAtom>());
+    return Sire::typeName<PDBAtom>();
 }
 
 /** Return a PDB record line for this atom. */
@@ -674,7 +682,7 @@ QString PDBAtom::toPDBRecord() const
 
     // Append the element (right-justified).
     auto el = element.left(2);
-    if (el.count() == 1)
+    if (el.size() == 1)
         el = QString(" %1").arg(el);
     line.append(QString("          %1").arg(el));
 
@@ -783,7 +791,6 @@ PDB2::PDB2(const SireSystem::System &system, const PropertyMap &map) : ConcreteP
                          .arg(QString::number(90.0, 'f', 2), 7)
                          .arg(QString::number(90.0, 'f', 2), 7)
                          .arg(QString::number(90.0, 'f', 2), 7));
-
     }
     else if (space.read().isA<TriclinicBox>())
     {
@@ -886,18 +893,18 @@ PDB2::PDB2(const SireSystem::System &system, const PropertyMap &map) : ConcreteP
 /** Copy constructor */
 PDB2::PDB2(const PDB2 &other)
     : ConcreteProperty<PDB2, MoleculeParser>(other),
-        atoms(other.atoms),
-        chains(other.chains),
-        residues(other.residues),
-        velocities(other.velocities),
-        has_cryst1(other.has_cryst1),
-        cell_x(other.cell_x),
-        cell_y(other.cell_y),
-        cell_z(other.cell_z),
-        cell_alpha(other.cell_alpha),
-        cell_beta(other.cell_beta),
-        cell_gamma(other.cell_gamma),
-        parse_warnings(other.parse_warnings)
+      atoms(other.atoms),
+      chains(other.chains),
+      residues(other.residues),
+      velocities(other.velocities),
+      has_cryst1(other.has_cryst1),
+      cell_x(other.cell_x),
+      cell_y(other.cell_y),
+      cell_z(other.cell_z),
+      cell_alpha(other.cell_alpha),
+      cell_beta(other.cell_beta),
+      cell_gamma(other.cell_gamma),
+      parse_warnings(other.parse_warnings)
 {
 }
 
@@ -945,7 +952,7 @@ bool PDB2::operator!=(const PDB2 &other) const
 /** Return the C++ name for this class */
 const char *PDB2::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PDB2>());
+    return Sire::typeName<PDB2>();
 }
 
 /** Return the C++ name for this class */
@@ -1304,7 +1311,7 @@ void PDB2::parseLines(const PropertyMap &map)
         {
             // Check whether this is a "real" TER record.
             // Standalone TER records are used to end molecules, e.g. a Tip4P molecule.
-            if ((lines()[iline + 1].leftRef(6) == "TER   ") and (lines()[iline + 1].simplified() != "TER"))
+            if ((lines()[iline + 1].startsWith("TER   ")) and (lines()[iline + 1].simplified() != "TER"))
             {
                 atom.setTerminal(true);
             }
@@ -1336,11 +1343,11 @@ void PDB2::parseLines(const PropertyMap &map)
             // This should be 4 characters starting at column 11, but we'll assume
             // that it could be the entirety of the rest of the line.
             bool ok;
-            int nmod = line.rightRef(line.count() - 6).toInt(&ok);
+            int nmod = QStringView(line).mid(6).toInt(&ok);
 
             // If this failed, try just extracting columns 11-14, as in the PDB standard.
             if (not ok)
-                nmod = line.midRef(10, 4).toInt(&ok);
+                nmod = QStringView(line).mid(10, 4).toInt(&ok);
 
             // Check that the model entry number is correct.
             // These must be in ascending order, starting at 1.
@@ -1388,9 +1395,9 @@ void PDB2::parseLines(const PropertyMap &map)
 
             // Extract the unit cell dimensions.
             bool ok_x, ok_y, ok_z;
-            this->cell_x = line.midRef(6, 9).toDouble(&ok_x);
-            this->cell_y = line.midRef(15, 9).toDouble(&ok_y);
-            this->cell_z = line.midRef(24, 9).toDouble(&ok_z);
+            this->cell_x = QStringView(line).mid(6, 9).toDouble(&ok_x);
+            this->cell_y = QStringView(line).mid(15, 9).toDouble(&ok_y);
+            this->cell_z = QStringView(line).mid(24, 9).toDouble(&ok_z);
 
             if (not ok_x or not ok_y or not ok_z)
             {
@@ -1400,9 +1407,9 @@ void PDB2::parseLines(const PropertyMap &map)
             }
 
             // Extract the angles.
-            this->cell_alpha= line.midRef(33, 7).toDouble(&ok_x);
-            this->cell_beta = line.midRef(40, 7).toDouble(&ok_y);
-            this->cell_gamma = line.midRef(47, 7).toDouble(&ok_z);
+            this->cell_alpha = QStringView(line).mid(33, 7).toDouble(&ok_x);
+            this->cell_beta = QStringView(line).mid(40, 7).toDouble(&ok_y);
+            this->cell_gamma = QStringView(line).mid(47, 7).toDouble(&ok_z);
 
             if (not ok_z or not ok_y or not ok_z)
             {
@@ -1987,7 +1994,7 @@ System PDB2::startSystem(const PropertyMap &map) const
         {
             // Create a triclinic box with the unit cell dimensions and angles.
             TriclinicBox box(this->cell_x, this->cell_y, this->cell_z,
-                             this->cell_alpha*degree, this->cell_beta*degree, this->cell_gamma*degree);
+                             this->cell_alpha * degree, this->cell_beta * degree, this->cell_gamma * degree);
             system.setProperty("space", box);
         }
     }
@@ -2034,7 +2041,7 @@ void PDB2::addToSystem(System &system, const PropertyMap &map) const
         {
             // Create a triclinic box with the unit cell dimensions and angles.
             TriclinicBox box(this->cell_x, this->cell_y, this->cell_z,
-                             this->cell_alpha*degree, this->cell_beta*degree, this->cell_gamma*degree);
+                             this->cell_alpha * degree, this->cell_beta * degree, this->cell_gamma * degree);
             system.setProperty(map["space"].source(), box);
         }
     }

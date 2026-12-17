@@ -325,8 +325,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::CGEditor);
-Q_DECLARE_METATYPE(SireMol::CGStructureEditor);
+SIRE_DECLARE_METATYPE(SireMol::CGEditor);
+SIRE_DECLARE_METATYPE(SireMol::CGStructureEditor);
 
 SIRE_EXPOSE_ALIAS((SireMol::Editor<SireMol::CGEditor, SireMol::CutGroup>), SireMol::CGEditorBase)
 

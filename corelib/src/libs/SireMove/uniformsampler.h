@@ -78,7 +78,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::UniformSampler)
+SIRE_DECLARE_METATYPE(SireMove::UniformSampler)
 
 SIRE_EXPOSE_CLASS(SireMove::UniformSampler)
 

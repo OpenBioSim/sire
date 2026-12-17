@@ -123,5 +123,5 @@ double PointCharge::charge() const
 
 const char *PointCharge::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PointCharge>());
+    return Sire::typeName<PointCharge>();
 }

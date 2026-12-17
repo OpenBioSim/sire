@@ -10,11 +10,11 @@
 #include "mover.hpp"
 #include "selector.hpp"
 
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::Atom>>)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::Chain>>)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::CutGroup>>)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::Residue>>)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::Segment>>)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::Atom>>)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::Chain>>)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::CutGroup>>)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::Residue>>)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMol::Selector<SireMol::Segment>>)
 
 SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMol::Selector<SireMol::Segment>>, SireMol::Mover_Selector_Segment_)
 

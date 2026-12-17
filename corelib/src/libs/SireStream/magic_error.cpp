@@ -69,7 +69,7 @@ QDataStream &operator>>(QDataStream &ds, exception &e)
 
 const char *magic_error::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<magic_error>());
+    return Sire::typeName<magic_error>();
 }
 
 static const RegisterMetaType<SireError::program_bug> r_program_bug;

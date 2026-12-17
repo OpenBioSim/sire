@@ -364,7 +364,7 @@ namespace SireMM
 
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
-Q_DECLARE_METATYPE(SireMM::SelectorMDihedral)
+SIRE_DECLARE_METATYPE(SireMM::SelectorMDihedral)
 
 SIRE_EXPOSE_CLASS(SireMM::SelectorMDihedral)
 

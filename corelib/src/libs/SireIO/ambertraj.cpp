@@ -257,10 +257,10 @@ public:
             if (newline_length == -1)
             {
                 // how many bytes for a newline (\n or \r\n?)
-                newline_length = ts->pos() - start_frame_pos - line.count();
+                newline_length = ts->pos() - start_frame_pos - line.size();
             }
 
-            const auto length = line.count() + newline_length;
+            const auto length = line.size() + newline_length;
             nread_bytes += length;
 
             lines_per_frame += 1;
@@ -279,7 +279,7 @@ public:
                 }
                 else
                 {
-                    line.midRef(pos, 8).toDouble(&ok);
+                    (void)QStringView(line).mid(pos, 8).toDouble(&ok);
                 }
 
                 if (not ok)
@@ -484,7 +484,7 @@ public:
 
         for (const auto &line : lines)
         {
-            const auto length = line.count();
+            const auto length = line.size();
 
             bool line_ok = false;
 
@@ -497,7 +497,7 @@ public:
                     break;
 
                 bool ok = false;
-                double val = line.midRef(pos, 8).toDouble(&ok);
+                double val = QStringView(line).mid(pos, 8).toDouble(&ok);
 
                 if (not ok)
                     // assume the rest of the line is corrupted
@@ -918,7 +918,7 @@ bool AmberTraj::operator!=(const AmberTraj &other) const
 
 const char *AmberTraj::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberTraj>());
+    return Sire::typeName<AmberTraj>();
 }
 
 const char *AmberTraj::what() const

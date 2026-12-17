@@ -343,8 +343,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomEditor);
-Q_DECLARE_METATYPE(SireMol::AtomStructureEditor);
+SIRE_DECLARE_METATYPE(SireMol::AtomEditor);
+SIRE_DECLARE_METATYPE(SireMol::AtomStructureEditor);
 
 SIRE_EXPOSE_ALIAS((SireMol::Editor<SireMol::AtomEditor, SireMol::Atom>), SireMol::AtomEditorBase)
 

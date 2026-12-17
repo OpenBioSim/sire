@@ -139,7 +139,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::DCD)
+SIRE_DECLARE_METATYPE(SireIO::DCD)
 
 SIRE_EXPOSE_CLASS(SireIO::DCD)
 

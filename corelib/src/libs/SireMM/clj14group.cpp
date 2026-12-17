@@ -265,7 +265,7 @@ bool CLJ14Group::operator!=(const CLJ14Group &other) const
 
 const char *CLJ14Group::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJ14Group>());
+    return Sire::typeName<CLJ14Group>();
 }
 
 const char *CLJ14Group::what() const

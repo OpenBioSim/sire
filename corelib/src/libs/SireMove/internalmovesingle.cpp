@@ -536,5 +536,5 @@ void InternalMoveSingle::move(System &system, int nmoves, bool record_stats)
 
 const char *InternalMoveSingle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InternalMoveSingle>());
+    return Sire::typeName<InternalMoveSingle>();
 }

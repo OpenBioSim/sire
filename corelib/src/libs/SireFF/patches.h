@@ -40,14 +40,14 @@ namespace SireFF
     class FFBeadChange;
 } // namespace SireFF
 
-QDataStream &operator<<(QDataStream &, const SireFF::Patches &);
-QDataStream &operator>>(QDataStream &, SireFF::Patches &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::Patches &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::Patches &);
 
-QDataStream &operator<<(QDataStream &, const SireFF::FFBead &);
-QDataStream &operator>>(QDataStream &, SireFF::FFBead &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::FFBead &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::FFBead &);
 
-QDataStream &operator<<(QDataStream &, const SireFF::FFBeadChange &);
-QDataStream &operator>>(QDataStream &, SireFF::FFBeadChange &);
+SIREFF_EXPORT QDataStream &operator<<(QDataStream &, const SireFF::FFBeadChange &);
+SIREFF_EXPORT QDataStream &operator>>(QDataStream &, SireFF::FFBeadChange &);
 
 namespace SireFF
 {
@@ -272,9 +272,9 @@ namespace SireFF
 
 } // namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::FFBead)
-Q_DECLARE_METATYPE(SireFF::FFBeadChange)
-Q_DECLARE_METATYPE(SireFF::Patches)
+SIRE_DECLARE_METATYPE(SireFF::FFBead)
+SIRE_DECLARE_METATYPE(SireFF::FFBeadChange)
+SIRE_DECLARE_METATYPE(SireFF::Patches)
 
 SIRE_END_HEADER
 

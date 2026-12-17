@@ -84,23 +84,23 @@ namespace SireMaths
 
         public:
             /** Construct a generator with a random seed */
-            RanGeneratorPvt() : mutex(QMutex::NonRecursive)
+            RanGeneratorPvt() : mutex()
             {
             }
 
             /** Construct a generator with a specified seed */
-            RanGeneratorPvt(quint32 seed) : mutex(QMutex::NonRecursive), mersenne_generator(seed)
+            RanGeneratorPvt(quint32 seed) : mutex(), mersenne_generator(seed)
             {
             }
 
             /** Construct a generator with a specified seed */
-            RanGeneratorPvt(const QVector<quint32> &s) : mutex(QMutex::NonRecursive)
+            RanGeneratorPvt(const QVector<quint32> &s) : mutex()
             {
                 this->seed(s);
             }
 
             /** Copy constructor */
-            RanGeneratorPvt(const RanGeneratorPvt &other) : mutex(QMutex::NonRecursive)
+            RanGeneratorPvt(const RanGeneratorPvt &other) : mutex()
             {
                 QMutexLocker lkr(const_cast<QMutex *>(&(other.mutex)));
 
@@ -939,5 +939,5 @@ void RanGenerator::seedGlobal(const RanGenerator &rangen)
 
 const char *RanGenerator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RanGenerator>());
+    return Sire::typeName<RanGenerator>();
 }

@@ -285,7 +285,7 @@ bool ThreeAtomFunctions::operator!=(const ThreeAtomFunctions &other) const
 
 inline QString _id_string(const MoleculeInfoData &info, int atom)
 {
-    return QString("%1:%2").arg(info.name(AtomIdx(atom))).arg(info.number(AtomIdx(atom)));
+    return QString("%1:%2").arg(info.name(AtomIdx(atom))).arg(info.number(AtomIdx(atom)).value());
 }
 
 inline QString _pretty_string(const MoleculeInfoData &info, const IDTriple &triple, const Expression &func)
@@ -871,7 +871,7 @@ PropertyPtr ThreeAtomFunctions::_pvt_makeCompatibleWith(const MoleculeInfoData &
 
 const char *ThreeAtomFunctions::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ThreeAtomFunctions>());
+    return Sire::typeName<ThreeAtomFunctions>();
 }
 
 /** Merge this property with another property */

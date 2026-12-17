@@ -1882,7 +1882,7 @@ CoordGroupEditor CoordGroup::edit() const
 
 const char *CoordGroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CoordGroup>());
+    return Sire::typeName<CoordGroup>();
 }
 
 ////////
@@ -2238,7 +2238,7 @@ CoordGroup CoordGroupEditor::commit()
 
 const char *CoordGroupEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CoordGroupEditor>());
+    return Sire::typeName<CoordGroupEditor>();
 }
 
 ////////
@@ -3147,7 +3147,7 @@ void CoordGroupArray::changeFrame(quint32 i, const AxisSet &from_frame, const Ax
 
 const char *CoordGroupArray::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CoordGroupArray>());
+    return Sire::typeName<CoordGroupArray>();
 }
 
 ////////
@@ -4283,5 +4283,5 @@ void CoordGroupArrayArray::changeFrame(quint32 i, quint32 j, const AxisSet &from
 
 const char *CoordGroupArrayArray::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CoordGroupArrayArray>());
+    return Sire::typeName<CoordGroupArrayArray>();
 }

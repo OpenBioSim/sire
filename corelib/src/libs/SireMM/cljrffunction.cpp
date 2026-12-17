@@ -172,7 +172,7 @@ bool CLJRFFunction::operator!=(const CLJRFFunction &other) const
 
 const char *CLJRFFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJRFFunction>());
+    return Sire::typeName<CLJRFFunction>();
 }
 
 const char *CLJRFFunction::what() const
@@ -2158,7 +2158,7 @@ bool CLJSoftRFFunction::operator!=(const CLJSoftRFFunction &other) const
 
 const char *CLJSoftRFFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJSoftRFFunction>());
+    return Sire::typeName<CLJSoftRFFunction>();
 }
 
 const char *CLJSoftRFFunction::what() const
@@ -4138,7 +4138,7 @@ bool CLJIntraRFFunction::operator!=(const CLJIntraRFFunction &other) const
 
 const char *CLJIntraRFFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJIntraRFFunction>());
+    return Sire::typeName<CLJIntraRFFunction>();
 }
 
 const char *CLJIntraRFFunction::what() const
@@ -5698,7 +5698,7 @@ bool CLJSoftIntraRFFunction::operator!=(const CLJSoftIntraRFFunction &other) con
 
 const char *CLJSoftIntraRFFunction::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CLJSoftIntraRFFunction>());
+    return Sire::typeName<CLJSoftIntraRFFunction>();
 }
 
 const char *CLJSoftIntraRFFunction::what() const

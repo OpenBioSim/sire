@@ -134,7 +134,7 @@ LJExceptionID::~LJExceptionID()
 
 const char *LJExceptionID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJExceptionID>());
+    return Sire::typeName<LJExceptionID>();
 }
 
 const char *LJExceptionID::what() const
@@ -264,7 +264,7 @@ const char *LJException::what() const
 
 const char *LJException::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJException>());
+    return Sire::typeName<LJException>();
 }
 
 bool LJException::pairsWith(const LJException &other) const
@@ -373,7 +373,7 @@ void AtomProperty<LJParameter>::assertCanConvert(const QVariant &value) const
         throw SireError::invalid_cast(QObject::tr("It is not possible to convert the value of type %1 to "
                                                   "type %2, as is required for storing in the AtomProperty %3.")
                                           .arg(value.typeName())
-                                          .arg(QMetaType::typeName(qMetaTypeId<LJParameter>()))
+                                          .arg(Sire::typeName<LJParameter>())
                                           .arg(this->what()),
                                       CODELOC);
     }
@@ -516,7 +516,7 @@ AtomProperty<LJParameter> *AtomProperty<LJParameter>::clone() const
 
 const char *AtomProperty<LJParameter>::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomProperty<LJParameter>>());
+    return Sire::typeName<AtomProperty<LJParameter>>();
 }
 
 /** Return the array of properties for the atoms in the CutGroup

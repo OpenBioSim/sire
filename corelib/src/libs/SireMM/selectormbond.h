@@ -357,7 +357,7 @@ namespace SireMM
 
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
-Q_DECLARE_METATYPE(SireMM::SelectorMBond)
+SIRE_DECLARE_METATYPE(SireMM::SelectorMBond)
 
 SIRE_EXPOSE_CLASS(SireMM::SelectorMBond)
 

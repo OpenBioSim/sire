@@ -444,7 +444,7 @@ bool CloseMols::operator!=(const CloseMols &other) const
 
 const char *CloseMols::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CloseMols>());
+    return Sire::typeName<CloseMols>();
 }
 
 const char *CloseMols::what() const

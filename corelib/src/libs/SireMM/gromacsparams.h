@@ -447,10 +447,10 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::GromacsAtomType)
-Q_DECLARE_METATYPE(SireMM::GromacsBond)
-Q_DECLARE_METATYPE(SireMM::GromacsAngle)
-Q_DECLARE_METATYPE(SireMM::GromacsDihedral)
+SIRE_DECLARE_METATYPE(SireMM::GromacsAtomType)
+SIRE_DECLARE_METATYPE(SireMM::GromacsBond)
+SIRE_DECLARE_METATYPE(SireMM::GromacsAngle)
+SIRE_DECLARE_METATYPE(SireMM::GromacsDihedral)
 
 SIRE_EXPOSE_CLASS(SireMM::GromacsAtomType)
 SIRE_EXPOSE_CLASS(SireMM::GromacsBond)

@@ -730,5 +730,5 @@ double Sphere::combinedVolumeMC(const QVector<Sphere> &spheres, qint64 nsamples)
 
 const char *Sphere::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Sphere>());
+    return Sire::typeName<Sphere>();
 }

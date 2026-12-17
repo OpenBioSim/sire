@@ -76,8 +76,10 @@ namespace SireMol
 
         Molecules(const SelectResult &result);
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         template <class T>
         explicit Molecules(const QList<T> &molecules);
+#endif
 
         template <class T>
         explicit Molecules(const QVector<T> &molecules);
@@ -248,6 +250,7 @@ namespace SireMol
         return mols;
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     /** Converting constructor used to convert from general
         containers of molecules to this container */
     template <class T>
@@ -256,6 +259,7 @@ namespace SireMol
     {
         *this = Molecules::from(molecules);
     }
+#endif
 
     /** Converting constructor used to convert from general
         containers of molecules to this container */
@@ -270,7 +274,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Molecules);
+SIRE_DECLARE_METATYPE(SireMol::Molecules);
 
 SIRE_EXPOSE_CLASS(SireMol::Molecules)
 

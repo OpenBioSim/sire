@@ -49,7 +49,6 @@
 
 #include <QDebug>
 #include <QElapsedTimer>
-#include <QRegExp>
 
 using namespace SireMM;
 using namespace SireMol;
@@ -328,7 +327,7 @@ void InterFF::_pvt_updateName()
 
 const char *InterFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InterFF>());
+    return Sire::typeName<InterFF>();
 }
 
 const char *InterFF::what() const

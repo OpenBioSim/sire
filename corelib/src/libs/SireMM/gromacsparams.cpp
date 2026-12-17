@@ -184,7 +184,7 @@ bool GromacsAtomType::operator!=(const GromacsAtomType &other) const
 
 const char *GromacsAtomType::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GromacsAtomType>());
+    return Sire::typeName<GromacsAtomType>();
 }
 
 const char *GromacsAtomType::what() const
@@ -597,7 +597,7 @@ bool GromacsBond::operator>=(const GromacsBond &other) const
 
 const char *GromacsBond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GromacsBond>());
+    return Sire::typeName<GromacsBond>();
 }
 
 const char *GromacsBond::what() const
@@ -1251,7 +1251,7 @@ bool GromacsAngle::operator>=(const GromacsAngle &other) const
 
 const char *GromacsAngle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GromacsAngle>());
+    return Sire::typeName<GromacsAngle>();
 }
 
 const char *GromacsAngle::what() const
@@ -2132,7 +2132,7 @@ bool GromacsDihedral::operator>=(const GromacsDihedral &other) const
 
 const char *GromacsDihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GromacsDihedral>());
+    return Sire::typeName<GromacsDihedral>();
 }
 
 const char *GromacsDihedral::what() const

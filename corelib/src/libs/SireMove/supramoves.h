@@ -141,7 +141,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::SameSupraMoves)
+SIRE_DECLARE_METATYPE(SireMove::SameSupraMoves)
 
 SIRE_EXPOSE_CLASS(SireMove::SupraMoves)
 SIRE_EXPOSE_CLASS(SireMove::SameSupraMoves)

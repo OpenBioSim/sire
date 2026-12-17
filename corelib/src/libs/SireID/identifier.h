@@ -92,14 +92,14 @@ namespace SireID
         std::shared_ptr<ID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const Identifier &id)
+    SIRE_ALWAYS_INLINE size_t qHash(const Identifier &id)
     {
         return id.hash();
     }
 
 } // namespace SireID
 
-Q_DECLARE_METATYPE(SireID::Identifier)
+SIRE_DECLARE_METATYPE(SireID::Identifier)
 
 SIRE_END_HEADER
 

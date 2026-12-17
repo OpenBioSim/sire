@@ -155,5 +155,5 @@ QString AxisSet::toString() const
 
 const char *AxisSet::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AxisSet>());
+    return Sire::typeName<AxisSet>();
 }

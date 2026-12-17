@@ -203,7 +203,7 @@ GeneralUnit::~GeneralUnit()
 
 const char *GeneralUnit::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GeneralUnit>());
+    return Sire::typeName<GeneralUnit>();
 }
 
 const char *GeneralUnit::what() const

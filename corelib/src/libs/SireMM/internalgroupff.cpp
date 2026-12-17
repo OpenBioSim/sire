@@ -784,7 +784,7 @@ bool InternalGroupFF::_pvt_wouldChangeProperties(quint32 group_id, MolNum molnum
 
 const char *InternalGroupFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<InternalGroupFF>());
+    return Sire::typeName<InternalGroupFF>();
 }
 
 InternalGroupFF *InternalGroupFF::clone() const

@@ -316,7 +316,7 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::Properties);
+SIRE_DECLARE_METATYPE(SireBase::Properties);
 
 SIRE_EXPOSE_CLASS(SireBase::Properties)
 

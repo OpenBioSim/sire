@@ -45,10 +45,12 @@ namespace SireMaths
         return PropertyPtr(VectorArrayProperty(vector));
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     PropertyPtr wrap(const QList<Vector> &vector)
     {
         return PropertyPtr(VectorArrayProperty(vector));
     }
+#endif
 } // namespace SireMaths
 
 //////////
@@ -88,10 +90,12 @@ VectorArrayProperty::VectorArrayProperty() : ConcreteProperty<VectorArrayPropert
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 VectorArrayProperty::VectorArrayProperty(const QList<Vector> &array)
     : ConcreteProperty<VectorArrayProperty, ArrayProperty<Vector>>(array)
 {
 }
+#endif
 
 VectorArrayProperty::VectorArrayProperty(const QVector<Vector> &array)
     : ConcreteProperty<VectorArrayProperty, ArrayProperty<Vector>>(array)
@@ -109,7 +113,7 @@ VectorArrayProperty::~VectorArrayProperty()
 
 const char *VectorArrayProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VectorArrayProperty>());
+    return Sire::typeName<VectorArrayProperty>();
 }
 
 VectorArrayProperty &VectorArrayProperty::operator=(const VectorArrayProperty &other)
@@ -191,7 +195,7 @@ VectorProperty::~VectorProperty()
 
 const char *VectorProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VectorProperty>());
+    return Sire::typeName<VectorProperty>();
 }
 
 const char *VectorProperty::what() const

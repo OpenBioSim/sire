@@ -305,7 +305,7 @@ bool NullGrid::operator!=(const NullGrid &other) const
 
 const char *NullGrid::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullGrid>());
+    return Sire::typeName<NullGrid>();
 }
 
 /** Return a copy of this grid that has been translated by 'delta' */

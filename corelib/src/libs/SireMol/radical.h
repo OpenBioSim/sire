@@ -92,7 +92,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Radical)
+SIRE_DECLARE_METATYPE(SireMol::Radical)
 
 SIRE_EXPOSE_CLASS(SireMol::Radical)
 

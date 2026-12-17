@@ -285,6 +285,7 @@ def test_rdkit_console_warning_without_gil():
     without the GIL, doesn't hang or abort the interpreter. The conversion
     runs in a separate process, since the failure is a deadlock.
     """
+    import os
     import subprocess
     import sys
     import textwrap
@@ -304,6 +305,10 @@ def test_rdkit_console_warning_without_gil():
     )
 
     result = subprocess.run(
-        [sys.executable, "-c", script], capture_output=True, text=True, timeout=300
+        [sys.executable, "-c", script],
+        capture_output=True,
+        encoding="utf-8",
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        timeout=300,
     )
     assert result.returncode == 0, result.stderr

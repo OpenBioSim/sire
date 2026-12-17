@@ -188,7 +188,7 @@ NullQMChargeCalculator::~NullQMChargeCalculator()
 
 const char *NullQMChargeCalculator::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullQMChargeCalculator>());
+    return Sire::typeName<NullQMChargeCalculator>();
 }
 
 /** Copy assignment operator */

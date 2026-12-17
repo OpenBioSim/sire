@@ -203,5 +203,5 @@ LJParameter LJParameter::fromRMinAndEpsilon(Length rmin, MolarEnergy epsilon)
 
 const char *LJParameter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJParameter>());
+    return Sire::typeName<LJParameter>();
 }

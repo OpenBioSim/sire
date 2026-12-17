@@ -111,7 +111,7 @@ namespace SireMol
             quint32 atom1;
         };
 
-        SIRE_ALWAYS_INLINE uint qHash(const IDPair &idpair)
+        SIRE_ALWAYS_INLINE size_t qHash(const IDPair &idpair)
         {
             return (idpair.atom0 << 16) | (idpair.atom1 & 0x0000FFFF);
         }
@@ -537,8 +537,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Connectivity);
-Q_DECLARE_METATYPE(SireMol::ConnectivityEditor);
+SIRE_DECLARE_METATYPE(SireMol::Connectivity);
+SIRE_DECLARE_METATYPE(SireMol::ConnectivityEditor);
 
 SIRE_EXPOSE_CLASS(SireMol::ConnectivityBase)
 SIRE_EXPOSE_CLASS(SireMol::Connectivity)

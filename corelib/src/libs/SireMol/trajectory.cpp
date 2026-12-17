@@ -51,6 +51,8 @@
 #include "SireStream/magic_error.h"
 #include "SireStream/shareddatastream.h"
 
+#include <QIODevice>
+
 using namespace SireMol;
 using namespace SireVol;
 using namespace SireBase;
@@ -359,7 +361,7 @@ const char *MolTrajectoryData::what() const
 
 const char *MolTrajectoryData::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolTrajectoryData>());
+    return Sire::typeName<MolTrajectoryData>();
 }
 
 MolTrajectoryData *MolTrajectoryData::clone() const
@@ -703,7 +705,7 @@ bool Trajectory::operator!=(const Trajectory &other) const
 
 const char *Trajectory::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Trajectory>());
+    return Sire::typeName<Trajectory>();
 }
 
 const char *Trajectory::what() const
@@ -1581,7 +1583,7 @@ Frame Frame::fromByteArray(const QByteArray &data)
 
 const char *Frame::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Frame>());
+    return Sire::typeName<Frame>();
 }
 
 const char *Frame::what() const

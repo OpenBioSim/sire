@@ -2156,5 +2156,5 @@ IntegratorWorkspacePtr OpenMMMDIntegrator::createWorkspace(const MoleculeGroup &
 const char *OpenMMMDIntegrator::typeName()
 {
 
-    return QMetaType::typeName(qMetaTypeId<OpenMMMDIntegrator>());
+    return Sire::typeName<OpenMMMDIntegrator>();
 }

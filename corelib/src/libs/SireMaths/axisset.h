@@ -125,7 +125,7 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::AxisSet);
+SIRE_DECLARE_METATYPE(SireMaths::AxisSet);
 Q_DECLARE_TYPEINFO(SireMaths::AxisSet, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireMaths::AxisSet)

@@ -361,7 +361,7 @@ const AtomID &ImproperID::atom3() const
 
 const char *ImproperID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ImproperID>());
+    return Sire::typeName<ImproperID>();
 }
 
 ImproperID *ImproperID::clone() const

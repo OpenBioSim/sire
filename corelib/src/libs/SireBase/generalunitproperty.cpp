@@ -23,10 +23,12 @@ namespace SireBase
         return PropertyPtr(GeneralUnitArrayProperty(units));
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     PropertyPtr SIREBASE_EXPORT wrap(const QList<GeneralUnit> &units)
     {
         return PropertyPtr(GeneralUnitArrayProperty(units));
     }
+#endif
 } // namespace SireBase
 
 static const RegisterMetaType<GeneralUnitProperty> r_genprop;
@@ -99,7 +101,7 @@ GeneralUnitProperty::~GeneralUnitProperty()
 
 const char *GeneralUnitProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GeneralUnitProperty>());
+    return Sire::typeName<GeneralUnitProperty>();
 }
 
 const char *GeneralUnitProperty::what() const
@@ -198,10 +200,12 @@ GeneralUnitArrayProperty::GeneralUnitArrayProperty(const QVector<SireUnits::Dime
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 GeneralUnitArrayProperty::GeneralUnitArrayProperty(const QList<SireUnits::Dimension::GeneralUnit> &units)
     : ConcreteProperty<GeneralUnitArrayProperty, ArrayProperty<GeneralUnit>>(units)
 {
 }
+#endif
 
 GeneralUnitArrayProperty::GeneralUnitArrayProperty(const GeneralUnitArrayProperty &other)
     : ConcreteProperty<GeneralUnitArrayProperty, ArrayProperty<GeneralUnit>>(other)
@@ -214,7 +218,7 @@ GeneralUnitArrayProperty::~GeneralUnitArrayProperty()
 
 const char *GeneralUnitArrayProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GeneralUnitArrayProperty>());
+    return Sire::typeName<GeneralUnitArrayProperty>();
 }
 
 const char *GeneralUnitArrayProperty::what() const

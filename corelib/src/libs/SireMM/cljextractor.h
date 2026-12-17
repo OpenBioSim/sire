@@ -176,7 +176,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::CLJExtractor)
+SIRE_DECLARE_METATYPE(SireMM::CLJExtractor)
 
 SIRE_EXPOSE_CLASS(SireMM::CLJExtractor)
 

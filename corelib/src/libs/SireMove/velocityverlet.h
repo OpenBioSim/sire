@@ -87,7 +87,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::VelocityVerlet)
+SIRE_DECLARE_METATYPE(SireMove::VelocityVerlet)
 
 SIRE_EXPOSE_CLASS(SireMove::VelocityVerlet)
 

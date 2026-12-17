@@ -119,5 +119,5 @@ CheckPoint::operator System() const
 
 const char *CheckPoint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CheckPoint>());
+    return Sire::typeName<CheckPoint>();
 }

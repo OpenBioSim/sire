@@ -91,7 +91,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::Tinker)
+SIRE_DECLARE_METATYPE(SireIO::Tinker)
 
 SIRE_EXPOSE_CLASS(SireIO::TinkerParameters)
 SIRE_EXPOSE_CLASS(SireIO::Tinker)

@@ -40,7 +40,7 @@ SIREMM_EXPORT QDataStream &operator>>(QDataStream &, SireMM::CMAPParameter &);
 
 namespace SireMM
 {
-    SIREMM_EXPORT uint qHash(const CMAPParameter &param);
+    SIREMM_EXPORT size_t qHash(const CMAPParameter &param);
 
     class SIREMM_EXPORT CMAPParameter
     {
@@ -48,7 +48,7 @@ namespace SireMM
         friend QDataStream & ::operator<<(QDataStream &, const CMAPParameter &);
         friend QDataStream & ::operator>>(QDataStream &, CMAPParameter &);
 
-        friend uint qHash(const CMAPParameter &param);
+        friend size_t qHash(const CMAPParameter &param);
 
     public:
         CMAPParameter();
@@ -89,7 +89,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::CMAPParameter);
+SIRE_DECLARE_METATYPE(SireMM::CMAPParameter);
 
 SIRE_EXPOSE_CLASS(SireMM::CMAPParameter)
 

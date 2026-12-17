@@ -160,7 +160,7 @@ bool PropertyName::operator!=(const PropertyName &other) const
 
 const char *PropertyName::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PropertyName>());
+    return Sire::typeName<PropertyName>();
 }
 
 /** Return a PropertyName that says that this property is not set */
@@ -370,7 +370,7 @@ PropertyName PropertyMap::operator[](const PropertyName &propname) const
 
 const char *PropertyMap::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PropertyMap>());
+    return Sire::typeName<PropertyMap>();
 }
 
 /** Return whether or not this map is default - if it is,

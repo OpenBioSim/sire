@@ -185,7 +185,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::RBWorkspaceJM)
+SIRE_DECLARE_METATYPE(SireMove::RBWorkspaceJM)
 
 SIRE_EXPOSE_CLASS(SireMove::RBWorkspaceJM)
 

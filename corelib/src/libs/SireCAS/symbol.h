@@ -206,14 +206,14 @@ namespace SireCAS
         Expression f, p;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const Symbol &symbol)
+    SIRE_ALWAYS_INLINE size_t qHash(const Symbol &symbol)
     {
         return symbol.hash();
     }
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Symbol)
+SIRE_DECLARE_METATYPE(SireCAS::Symbol)
 
 SIRE_EXPOSE_CLASS(SireCAS::Symbol)
 SIRE_EXPOSE_CLASS(SireCAS::Factor)

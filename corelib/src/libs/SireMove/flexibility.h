@@ -31,9 +31,9 @@
 #include "SireBase/shareddatapointer.hpp"
 
 #include "SireMol/atomidx.h"
+#include "SireMol/atomidxmapping.h"
 #include "SireMol/molviewproperty.h"
 #include "SireMol/mover.hpp"
-#include "SireMol/atomidxmapping.h"
 
 #include "SireUnits/units.h"
 
@@ -252,7 +252,7 @@ namespace SireMove
         return AtomIdx(idx3);
     }
 
-    SIRE_ALWAYS_INLINE uint qHash(const DofID &dofid)
+    SIRE_ALWAYS_INLINE size_t qHash(const DofID &dofid)
     {
         return (dofid.atom0().value() << 24) | ((dofid.atom1().value() << 16) & 0x00FF0000) |
                ((dofid.atom2().value() << 8) & 0x0000FF00) | (dofid.atom3().value() & 0x000000FF);
@@ -262,8 +262,8 @@ namespace SireMove
 
 } // end of namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::DofID)
-Q_DECLARE_METATYPE(SireMove::Flexibility)
+SIRE_DECLARE_METATYPE(SireMove::DofID)
+SIRE_DECLARE_METATYPE(SireMove::Flexibility)
 
 SIRE_EXPOSE_CLASS(SireMove::DofID)
 SIRE_EXPOSE_CLASS(SireMove::Flexibility)

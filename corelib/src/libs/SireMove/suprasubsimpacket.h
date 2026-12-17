@@ -116,7 +116,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::SupraSubSimPacket)
+SIRE_DECLARE_METATYPE(SireMove::SupraSubSimPacket)
 
 SIRE_EXPOSE_CLASS(SireMove::SupraSubSimPacket)
 

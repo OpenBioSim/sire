@@ -229,8 +229,8 @@ namespace SireMM
 
 }
 
-Q_DECLARE_METATYPE(SireMM::BoreschRestraint)
-Q_DECLARE_METATYPE(SireMM::BoreschRestraints)
+SIRE_DECLARE_METATYPE(SireMM::BoreschRestraint)
+SIRE_DECLARE_METATYPE(SireMM::BoreschRestraints)
 
 SIRE_EXPOSE_CLASS(SireMM::BoreschRestraint)
 SIRE_EXPOSE_CLASS(SireMM::BoreschRestraints)

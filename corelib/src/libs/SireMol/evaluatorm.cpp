@@ -118,7 +118,7 @@ EvaluatorM::~EvaluatorM()
 
 const char *EvaluatorM::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<EvaluatorM>());
+    return Sire::typeName<EvaluatorM>();
 }
 
 EvaluatorM &EvaluatorM::operator=(const EvaluatorM &other)

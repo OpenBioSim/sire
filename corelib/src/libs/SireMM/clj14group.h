@@ -157,7 +157,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::CLJ14Group)
+SIRE_DECLARE_METATYPE(SireMM::CLJ14Group)
 
 SIRE_EXPOSE_CLASS(SireMM::CLJ14Group)
 

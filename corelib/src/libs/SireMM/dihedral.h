@@ -153,8 +153,8 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::Dihedral)
-Q_DECLARE_METATYPE(SireMol::Mover<SireMM::Dihedral>);
+SIRE_DECLARE_METATYPE(SireMM::Dihedral)
+SIRE_DECLARE_METATYPE(SireMol::Mover<SireMM::Dihedral>);
 
 SIRE_EXPOSE_CLASS(SireMM::Dihedral)
 SIRE_EXPOSE_ALIAS(SireMol::Mover<SireMM::Dihedral>, SireMol::Mover_Dihedral_)

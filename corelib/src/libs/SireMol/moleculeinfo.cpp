@@ -83,12 +83,14 @@ MoleculeInfo::MoleculeInfo(const QString &resname, qint64 resnum,
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 MoleculeInfo::MoleculeInfo(const QString &resname, qint64 resnum,
                            const QStringList &atomnames,
                            const QList<qint64> &atomnums)
     : d(new MoleculeInfoData(resname, resnum, atomnames, atomnums))
 {
 }
+#endif
 
 MoleculeInfo::MoleculeInfo(const QVector<QString> &resnames,
                            const QVector<qint64> &resnums,
@@ -98,6 +100,7 @@ MoleculeInfo::MoleculeInfo(const QVector<QString> &resnames,
 {
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 MoleculeInfo::MoleculeInfo(const QStringList &resnames,
                            const QList<qint64> &resnums,
                            const QList<QStringList> &atomnames,
@@ -105,6 +108,7 @@ MoleculeInfo::MoleculeInfo(const QStringList &resnames,
     : d(new MoleculeInfoData(resnames, resnums, atomnames, atomnums))
 {
 }
+#endif
 
 /** Copy constructor */
 MoleculeInfo::MoleculeInfo(const MoleculeInfo &other) : d(other.d)
@@ -118,7 +122,7 @@ MoleculeInfo::~MoleculeInfo()
 
 const char *MoleculeInfo::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MoleculeInfo>());
+    return Sire::typeName<MoleculeInfo>();
 }
 
 const char *MoleculeInfo::what() const

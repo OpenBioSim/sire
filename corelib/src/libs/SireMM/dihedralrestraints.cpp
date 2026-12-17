@@ -159,7 +159,7 @@ DihedralRestraints DihedralRestraint::operator+(const DihedralRestraints &other)
 
 const char *DihedralRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DihedralRestraint>());
+    return Sire::typeName<DihedralRestraint>();
 }
 
 const char *DihedralRestraint::what() const
@@ -340,7 +340,7 @@ bool DihedralRestraints::operator!=(const DihedralRestraints &other) const
 
 const char *DihedralRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DihedralRestraints>());
+    return Sire::typeName<DihedralRestraints>();
 }
 
 const char *DihedralRestraints::what() const

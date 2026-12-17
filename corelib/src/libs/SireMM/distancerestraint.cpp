@@ -226,7 +226,7 @@ bool DistanceRestraint::operator!=(const DistanceRestraint &other) const
 
 const char *DistanceRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DistanceRestraint>());
+    return Sire::typeName<DistanceRestraint>();
 }
 
 /** This restraint involves two points */
@@ -812,7 +812,7 @@ bool DoubleDistanceRestraint::operator!=(const DoubleDistanceRestraint &other) c
 
 const char *DoubleDistanceRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DoubleDistanceRestraint>());
+    return Sire::typeName<DoubleDistanceRestraint>();
 }
 
 /** This restraint involves four points */
@@ -1338,7 +1338,7 @@ bool TripleDistanceRestraint::operator!=(const TripleDistanceRestraint &other) c
 
 const char *TripleDistanceRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TripleDistanceRestraint>());
+    return Sire::typeName<TripleDistanceRestraint>();
 }
 
 /** This restraint involves six points */

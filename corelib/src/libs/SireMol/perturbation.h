@@ -245,8 +245,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::NullPerturbation)
-Q_DECLARE_METATYPE(SireMol::Perturbations)
+SIRE_DECLARE_METATYPE(SireMol::NullPerturbation)
+SIRE_DECLARE_METATYPE(SireMol::Perturbations)
 
 SIRE_EXPOSE_CLASS(SireMol::Perturbation)
 SIRE_EXPOSE_CLASS(SireMol::NullPerturbation)

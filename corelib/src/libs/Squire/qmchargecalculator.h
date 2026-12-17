@@ -143,7 +143,7 @@ namespace Squire
 
 } // namespace Squire
 
-Q_DECLARE_METATYPE(Squire::NullQMChargeCalculator)
+SIRE_DECLARE_METATYPE(Squire::NullQMChargeCalculator)
 
 SIRE_EXPOSE_CLASS(Squire::QMChargeCalculator)
 SIRE_EXPOSE_CLASS(Squire::NullQMChargeCalculator)

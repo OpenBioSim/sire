@@ -165,5 +165,5 @@ const NullMonitor &SystemMonitor::null()
 
 const char *NullMonitor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullMonitor>());
+    return Sire::typeName<NullMonitor>();
 }

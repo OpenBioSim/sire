@@ -113,5 +113,5 @@ const Vector &PointDipole::dipole() const
 
 const char *PointDipole::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PointDipole>());
+    return Sire::typeName<PointDipole>();
 }

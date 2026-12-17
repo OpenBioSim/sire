@@ -172,7 +172,7 @@ Transform *Transform::clone() const
 
 const char *Transform::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Transform>());
+    return Sire::typeName<Transform>();
 }
 
 const char *Transform::what() const

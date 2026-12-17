@@ -461,5 +461,5 @@ void QMFF::potential(PotentialTable &potentialtable, const Symbol &component, do
 
 const char *QMFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<QMFF>());
+    return Sire::typeName<QMFF>();
 }

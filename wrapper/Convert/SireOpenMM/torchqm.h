@@ -575,8 +575,8 @@ namespace SireOpenMM
     };
 }
 
-Q_DECLARE_METATYPE(SireOpenMM::TorchQMForce)
-Q_DECLARE_METATYPE(SireOpenMM::TorchQMEngine)
+SIRE_DECLARE_METATYPE(SireOpenMM::TorchQMForce)
+SIRE_DECLARE_METATYPE(SireOpenMM::TorchQMEngine)
 
 SIRE_EXPOSE_CLASS(SireOpenMM::TorchQMForce)
 SIRE_EXPOSE_CLASS(SireOpenMM::TorchQMEngine)

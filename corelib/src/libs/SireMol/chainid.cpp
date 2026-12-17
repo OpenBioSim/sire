@@ -490,7 +490,7 @@ Chain ChainID::selectFrom(const Molecules &molecules, const PropertyMap &map) co
         throw SireMol::duplicate_chain(QObject::tr("While only one molecule (MolNum == %1) "
                                                    "contains an chain that matches this ID (%2), it contains "
                                                    "more than one chain that matches.")
-                                           .arg(chains.data().number())
+                                           .arg(chains.data().number().value())
                                            .arg(this->toString()),
                                        CODELOC);
 

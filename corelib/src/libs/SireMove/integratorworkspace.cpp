@@ -527,7 +527,7 @@ MolarEnergy NullIntegratorWorkspace::kineticEnergy(const MoleculeView &molview) 
 
 const char *NullIntegratorWorkspace::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullIntegratorWorkspace>());
+    return Sire::typeName<NullIntegratorWorkspace>();
 }
 
 //////////
@@ -877,7 +877,7 @@ bool AtomicVelocityWorkspace::operator!=(const AtomicVelocityWorkspace &other) c
 
 const char *AtomicVelocityWorkspace::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomicVelocityWorkspace>());
+    return Sire::typeName<AtomicVelocityWorkspace>();
 }
 
 /** This is called whenever a property is changed */

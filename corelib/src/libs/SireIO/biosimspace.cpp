@@ -31,6 +31,8 @@
 
 #include <functional>
 
+#include <QRegularExpression>
+
 #include "SireBase/getinstalldir.h"
 
 #include "SireError/errors.h"
@@ -114,7 +116,8 @@ namespace SireIO
                 auto name = atom.name().value();
 
                 // Remove all non letter characters.
-                name = name.remove(QRegExp("[^a-zA-Z]"));
+                static const QRegularExpression non_letters("[^a-zA-Z]");
+                name = name.remove(non_letters);
 
                 // Try to infer the element from the atom name.
                 const auto element = Element::biologicalElement(name);
@@ -1414,7 +1417,7 @@ namespace SireIO
                 catch (...)
                 {
                     throw SireError::incompatible_error(
-                        QObject::tr("Couldn't update coordinates for molecule index '%1'").arg(molIdx0), CODELOC);
+                        QObject::tr("Couldn't update coordinates for molecule index '%1'").arg(molIdx0.value()), CODELOC);
                 }
 
                 // Try to update the velocity property. This isn't always present,
@@ -1428,7 +1431,7 @@ namespace SireIO
                     catch (...)
                     {
                         throw SireError::incompatible_error(
-                            QObject::tr("Couldn't update velocities for molecule index '%1'").arg(molIdx0), CODELOC);
+                            QObject::tr("Couldn't update velocities for molecule index '%1'").arg(molIdx0.value()), CODELOC);
                     }
                 }
 
@@ -1613,7 +1616,7 @@ namespace SireIO
                 catch (...)
                 {
                     throw SireError::incompatible_error(
-                        QObject::tr("Couldn't update coordinates for molecule index '%1'").arg(molIdx0), CODELOC);
+                        QObject::tr("Couldn't update coordinates for molecule index '%1'").arg(molIdx0.value()), CODELOC);
                 }
 
                 // Try to update the velocity property. This isn't always present,
@@ -1627,7 +1630,7 @@ namespace SireIO
                     catch (...)
                     {
                         throw SireError::incompatible_error(
-                            QObject::tr("Couldn't update velocities for molecule index '%1'").arg(molIdx0), CODELOC);
+                            QObject::tr("Couldn't update velocities for molecule index '%1'").arg(molIdx0.value()), CODELOC);
                     }
                 }
 

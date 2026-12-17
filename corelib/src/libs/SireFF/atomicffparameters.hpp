@@ -219,7 +219,7 @@ namespace SireFF
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *AtomicFFParameters<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<AtomicFFParameters<T>>());
+        return Sire::typeName<AtomicFFParameters<T>>();
     }
 
     /** Copy assignment operator */
@@ -336,7 +336,7 @@ namespace SireFF
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *AtomicFFParametersArray<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<AtomicFFParametersArray<T>>());
+        return Sire::typeName<AtomicFFParametersArray<T>>();
     }
 
     /** Copy assignment operator */

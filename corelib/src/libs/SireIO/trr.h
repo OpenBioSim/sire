@@ -128,7 +128,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::TRR)
+SIRE_DECLARE_METATYPE(SireIO::TRR)
 
 SIRE_EXPOSE_CLASS(SireIO::TRR)
 

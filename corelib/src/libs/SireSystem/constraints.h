@@ -73,7 +73,9 @@ namespace SireSystem
         Constraints(const Constraint &constraint);
 
         Constraints(const QVector<ConstraintPtr> &constraints);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         Constraints(const QList<ConstraintPtr> &constraints);
+#endif
 
         Constraints(const Constraints &other);
 
@@ -136,7 +138,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::Constraints)
+SIRE_DECLARE_METATYPE(SireSystem::Constraints)
 
 SIRE_EXPOSE_CLASS(SireSystem::Constraints)
 

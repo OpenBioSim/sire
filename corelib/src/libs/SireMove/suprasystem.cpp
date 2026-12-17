@@ -1209,7 +1209,7 @@ void SupraSystem::setRecordAllStatistics(bool record_stats)
 
 const char *SupraSystem::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SupraSystem>());
+    return Sire::typeName<SupraSystem>();
 }
 
 SupraSystem *SupraSystem::clone() const

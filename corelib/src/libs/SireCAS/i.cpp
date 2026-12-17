@@ -121,7 +121,7 @@ bool I::isComplex() const
 
 const char *I::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<I>());
+    return Sire::typeName<I>();
 }
 
 I *I::clone() const

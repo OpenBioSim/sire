@@ -454,9 +454,9 @@ def test_glycam(tmpdir):
     # of its 1-4 pairs must be funct=2. The original topology has exactly one
     # funct=1 pair (atoms 8-14), which is preserved as funct=1.
     assert carb_funct2_count > 0, "No funct=2 pairs found for CARB glycan"
-    assert (
-        carb_funct2_count > carb_funct1_count
-    ), "CARB glycan has more funct=1 pairs than funct=2; GLYCAM scaling not applied"
+    assert carb_funct2_count > carb_funct1_count, (
+        "CARB glycan has more funct=1 pairs than funct=2; GLYCAM scaling not applied"
+    )
 
     # Protein pairs must use funct=1 (standard AMBER scaling).
     assert proa_funct1_count > 0, "No funct=1 pairs found for PROA protein"
@@ -482,3 +482,26 @@ def test_glycam(tmpdir):
     # (a separate Windows-specific bug). Skip the energy check on that platform.
     if sys.platform != "win32":
         assert mols2.energy().value() == pytest.approx(mols.energy().value(), rel=1e-3)
+
+
+def test_grotop_pairs_sorted(tmpdir, ala_mols):
+    """
+    Test that the [ pairs ] section is written in atom order.
+    """
+    f = sr.save(ala_mols[0], str(tmpdir.join("ala")), format=["GroTop"])[0]
+
+    pairs = []
+    in_pairs = False
+
+    with open(f) as fh:
+        for line in fh:
+            line = line.strip()
+
+            if line.startswith("["):
+                in_pairs = line == "[ pairs ]"
+            elif in_pairs and line and not line.startswith(";"):
+                words = line.split()
+                pairs.append((int(words[0]), int(words[1])))
+
+    assert len(pairs) > 0
+    assert pairs == sorted(pairs)

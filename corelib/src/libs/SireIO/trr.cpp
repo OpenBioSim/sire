@@ -60,6 +60,7 @@
 #include "tostring.h"
 
 #include <QDebug>
+#include <QIODevice>
 
 using namespace SireIO;
 using namespace SireIO::detail;
@@ -81,7 +82,7 @@ QDataStream &operator<<(QDataStream &ds, const TRR &traj)
 
     SharedDataStream sds(ds);
 
-    sds << traj.current_frame << traj.parse_warnings
+    sds << traj.current_frame << plainList(traj.parse_warnings)
         << traj.nframes << traj.frame_idx
         << static_cast<const MoleculeParser &>(traj);
 
@@ -96,7 +97,7 @@ QDataStream &operator>>(QDataStream &ds, TRR &traj)
     {
         SharedDataStream sds(ds);
 
-        sds >> traj.current_frame >> traj.parse_warnings >> traj.nframes >> traj.frame_idx >> static_cast<MoleculeParser &>(traj);
+        sds >> traj.current_frame >> plainList(traj.parse_warnings) >> traj.nframes >> traj.frame_idx >> static_cast<MoleculeParser &>(traj);
     }
     else
         throw version_error(v, "1", r_traj, CODELOC);
@@ -234,7 +235,7 @@ bool TRR::operator!=(const TRR &other) const
 
 const char *TRR::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TRR>());
+    return Sire::typeName<TRR>();
 }
 
 const char *TRR::what() const

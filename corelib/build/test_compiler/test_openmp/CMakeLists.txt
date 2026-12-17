@@ -10,6 +10,6 @@ include_directories(${CMAKE_SOURCE_DIR}/src/libs)
 add_executable ( test_openmp main.cpp)
 
 target_link_libraries (test_openmp
-                       Qt5::Core
+                       Qt${QT_VERSION_MAJOR}::Core
                       )
 

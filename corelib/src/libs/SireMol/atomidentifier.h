@@ -106,19 +106,19 @@ namespace SireMol
         std::shared_ptr<AtomID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const AtomIdentifier &atomid)
+    SIRE_ALWAYS_INLINE size_t qHash(const AtomIdentifier &atomid)
     {
         return atomid.hash();
     }
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::AtomIdentifier);
 
-Q_DECLARE_METATYPE(SireID::Specify<SireMol::AtomID>);
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireMol::AtomID>);
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireMol::AtomID>);
-Q_DECLARE_METATYPE(SireID::InvertMatch<SireMol::AtomID>);
-Q_DECLARE_METATYPE(SireID::MatchAll<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::Specify<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::InvertMatch<SireMol::AtomID>);
+SIRE_DECLARE_METATYPE(SireID::MatchAll<SireMol::AtomID>);
 
 #endif

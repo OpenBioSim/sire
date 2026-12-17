@@ -356,7 +356,7 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::TriclinicBox)
+SIRE_DECLARE_METATYPE(SireVol::TriclinicBox)
 
 SIRE_EXPOSE_CLASS(SireVol::TriclinicBox)
 

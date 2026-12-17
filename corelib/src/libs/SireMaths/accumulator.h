@@ -100,7 +100,9 @@ namespace SireMaths
         virtual void accumulate(double value);
 
         virtual void accumulate(const QVector<double> &values);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         virtual void accumulate(const QList<double> &values);
+#endif
 
         virtual void clear();
 
@@ -410,12 +412,12 @@ namespace SireMaths
 
 } // namespace SireMaths
 
-Q_DECLARE_METATYPE(SireMaths::NullAccumulator)
-Q_DECLARE_METATYPE(SireMaths::Average)
-Q_DECLARE_METATYPE(SireMaths::AverageAndStddev)
-Q_DECLARE_METATYPE(SireMaths::ExpAverage)
-Q_DECLARE_METATYPE(SireMaths::Median)
-Q_DECLARE_METATYPE(SireMaths::RecordValues)
+SIRE_DECLARE_METATYPE(SireMaths::NullAccumulator)
+SIRE_DECLARE_METATYPE(SireMaths::Average)
+SIRE_DECLARE_METATYPE(SireMaths::AverageAndStddev)
+SIRE_DECLARE_METATYPE(SireMaths::ExpAverage)
+SIRE_DECLARE_METATYPE(SireMaths::Median)
+SIRE_DECLARE_METATYPE(SireMaths::RecordValues)
 
 SIRE_EXPOSE_CLASS(SireMaths::Accumulator)
 SIRE_EXPOSE_CLASS(SireMaths::NullAccumulator)

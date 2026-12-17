@@ -301,7 +301,7 @@ QHash<MolNum, Selector<Atom>> MolAtomID::selectAllFrom(const MolGroupsBase &molg
 
 const char *MolAtomID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolAtomID>());
+    return Sire::typeName<MolAtomID>();
 }
 
 MolAtomID *MolAtomID::clone() const

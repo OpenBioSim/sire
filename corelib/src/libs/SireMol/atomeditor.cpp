@@ -310,7 +310,7 @@ AtomStructureEditor AtomEditor::reparent(const SegID &segid) const
 
 const char *AtomEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomEditor>());
+    return Sire::typeName<AtomEditor>();
 }
 
 /////////
@@ -396,7 +396,7 @@ AtomStructureEditor &AtomStructureEditor::operator=(const AtomStructureEditor &o
 /** Return a string representation of this editor */
 QString AtomStructureEditor::toString() const
 {
-    return QObject::tr("StructureEditor{ Atom( %1 : %2 ) }").arg(this->name()).arg(this->number());
+    return QObject::tr("StructureEditor{ Atom( %1 : %2 ) }").arg(this->name()).arg(this->number().value());
 }
 
 /** Return whether or not this contains the whole molecule */
@@ -602,7 +602,7 @@ AtomStructureEditor::operator Atom() const
 
 const char *AtomStructureEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomStructureEditor>());
+    return Sire::typeName<AtomStructureEditor>();
 }
 
 AtomStructureEditor *AtomStructureEditor::clone() const

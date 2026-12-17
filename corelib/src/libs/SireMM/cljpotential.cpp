@@ -2411,7 +2411,7 @@ void InterCLJPotential::_pvt_calculateForce(const InterCLJPotential::Molecule &m
             } // end of loop over jgroup CutGroups
 
         } // end of loop over igroup CutGroups
-    }     // end of else
+    } // end of else
 }
 
 /** Add to the forces in 'forces0' the forces acting on 'mol0' caused
@@ -3396,7 +3396,7 @@ void InterCLJPotential::_pvt_calculateLJPotential(const InterCLJPotential::Molec
             grid_pot_array[j] += MolarEnergy(scale_potential * total_potential);
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Add to the potentials in 'pots0' the coulomb potential on the passed
@@ -3508,7 +3508,7 @@ void InterCLJPotential::_pvt_calculateCoulombPotential(const InterCLJPotential::
             grid_pot_array[j] += MolarEnergy(scale_potential * total_potential);
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Add to the potentials in 'pots0' the potential on the passed
@@ -3662,7 +3662,7 @@ void InterCLJPotential::_pvt_calculatePotential(const InterCLJPotential::Molecul
             grid_pot_array[j] += MolarEnergy(scale_potential * total_potential);
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Add to the fields in 'fields0' the fields acting on 'mol0' caused
@@ -4064,7 +4064,7 @@ void InterCLJPotential::_pvt_calculateLJField(const InterCLJPotential::Molecule 
             grid_field_array[j] += scale_field * total_field;
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Calculate the coulomb field caused by the molecule 'mol' on the grid points in
@@ -4187,7 +4187,7 @@ void InterCLJPotential::_pvt_calculateCoulombField(const InterCLJPotential::Mole
             grid_field_array[j] += scale_field * total_field;
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Calculate the field caused by the molecule 'mol' on the grid points in
@@ -4360,7 +4360,7 @@ void InterCLJPotential::_pvt_calculateField(const InterCLJPotential::Molecule &m
             grid_field_array[j] += scale_field * total_field;
 
         } // end of loop over grid points
-    }     // end of loop over CutGroups
+    } // end of loop over CutGroups
 }
 
 /** Add to the fields in 'fields0' the fields acting on the passed probe
@@ -4785,9 +4785,9 @@ void IntraCLJPotential::assertCompatible(const IntraCLJPotential::Molecule &mol,
                                                         "in the same molecule as %3 (%4), or the molecule layout "
                                                         "IDs may be different!")
                                                 .arg(mol.molecule().name())
-                                                .arg(mol.number())
+                                                .arg(mol.number().value())
                                                 .arg(rest_of_mol.molecule().name())
-                                                .arg(rest_of_mol.number()),
+                                                .arg(rest_of_mol.number().value()),
                                             CODELOC);
     }
     else if (mol.parameters().intraScaleFactors() != rest_of_mol.parameters().intraScaleFactors())
@@ -4796,7 +4796,7 @@ void IntraCLJPotential::assertCompatible(const IntraCLJPotential::Molecule &mol,
                                                         "are different to the ones for the rest of the molecule. "
                                                         "This is probably caused by a program bug...")
                                                 .arg(mol.molecule().name())
-                                                .arg(mol.number()),
+                                                .arg(mol.number().value()),
                                             CODELOC);
     }
 }
@@ -7454,8 +7454,8 @@ void IntraCLJPotential::calculateCoulombForce(const CLJNBPairs::CGPairs &group_p
                 group_forces0_array[i] += scale_force * total_force;
 
             } // end of loop over i atoms
-        }     // end of whether there are intra scale factors
-    }         // end of whether within feather region
+        } // end of whether there are intra scale factors
+    } // end of whether within feather region
 }
 
 void IntraCLJPotential::calculateCoulombForce(const CLJNBPairs::CGPairs &group_pairs, const QSet<Index> &atoms0,
@@ -7634,8 +7634,8 @@ void IntraCLJPotential::calculateCoulombForce(const CLJNBPairs::CGPairs &group_p
                 group_forces0_array[i] += scale_force * total_force;
 
             } // end of loop over i atoms
-        }     // end of whether there are intra scale factors
-    }         // end of whether within feather region
+        } // end of whether there are intra scale factors
+    } // end of whether within feather region
 }
 
 /** Calculate the coulomb forces between the atoms in the molecule 'mol'

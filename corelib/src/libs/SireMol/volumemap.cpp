@@ -285,7 +285,7 @@ bool VolumeMap::operator!=(const VolumeMap &other) const
 
 const char *VolumeMap::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VolumeMap>());
+    return Sire::typeName<VolumeMap>();
 }
 
 const char *VolumeMap::what() const

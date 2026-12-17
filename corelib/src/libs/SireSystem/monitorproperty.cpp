@@ -219,7 +219,7 @@ MonitorProperty &MonitorProperty::operator=(const MonitorProperty &other)
 
 const char *MonitorProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MonitorProperty>());
+    return Sire::typeName<MonitorProperty>();
 }
 
 /** Comparison operator */
@@ -404,7 +404,7 @@ void MonitorProperty::writeToDisk(const QString &filename)
         for (QHash<MolNum, ChunkedVector<PropertyPtr, 2048>>::const_iterator it = molprops.constBegin();
              it != molprops.constEnd(); ++it)
         {
-            ts << QObject::tr("\n ---- Molecule %1 ----\n").arg(it.key());
+            ts << QObject::tr("\n ---- Molecule %1 ----\n").arg(it.key().value());
 
             const ChunkedVector<PropertyPtr, 2048> &p = *it;
 

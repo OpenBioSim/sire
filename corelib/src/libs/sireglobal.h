@@ -11,11 +11,11 @@
 
 #ifdef __cplusplus
 
-#include <qmetatype.h>
-#include <QString>
 #include <QList>
 #include <QSet>
+#include <QString>
 #include <QVector>
+#include <qmetatype.h>
 
 #if __cplusplus >= 201703L
 // Need to define this with C++17 so that
@@ -27,47 +27,13 @@
 #endif
 #endif
 
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-// Newer Qt moves QString::SkipEmptyParts to the Qt namespace,
-// and deprecates the functions that use the QString value.
-// However, Qt < 5.14 doesn't have SkipEmptyParts defined in
-// the Qt namespace, so we need to do this here
-namespace Qt
-{
-    const auto SkipEmptyParts = QString::SkipEmptyParts;
-}
-
-// Older Qt also uses a now deprecated way to initialise QSets
-template <class T>
-inline QSet<T> convert_to_qset(const QList<T> &l)
-{
-    return l.toSet();
-}
-
-template <class T>
-inline QSet<T> convert_to_qset(const QVector<T> &v)
-{
-    return v.toList().toSet();
-}
-
-template <class T>
-inline QList<T> convert_to_qlist(const QVector<T> &v)
-{
-    return v.toList();
-}
-
-template <class T>
-inline QList<T> convert_to_qlist(const QSet<T> &s)
-{
-    return s.toList();
-}
-#else
-// Newer Qt also has a different way of initialising QSet!
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 template <class T>
 inline QSet<T> convert_to_qset(const QList<T> &l)
 {
     return QSet<T>(l.begin(), l.end());
 }
+#endif
 
 template <class T>
 inline QSet<T> convert_to_qset(const QVector<T> &v)
@@ -86,7 +52,6 @@ inline QList<T> convert_to_qlist(const QSet<T> &s)
 {
     return QList<T>(s.begin(), s.end());
 }
-#endif
 
 #include <boost/current_function.hpp>
 // macro used to return the current file and line as a QString
@@ -96,13 +61,8 @@ inline QList<T> convert_to_qlist(const QSet<T> &s)
 
 #define CODELOC QString("FILE: %1, LINE: %2, FUNCTION: %3").arg(__FILE__).arg(__LINE__).arg(BOOST_CURRENT_FUNCTION)
 
-// copy the QT_BEGIN_HEADER and QT_END_HEADER
-// to SIRE_BEGIN_HEADER and SIRE_END_HEADER. This
-// will allow me to change their definition at some
-// future point in time without having to mess with
-// Qt
-#define SIRE_BEGIN_HEADER QT_BEGIN_HEADER
-#define SIRE_END_HEADER QT_END_HEADER
+#define SIRE_BEGIN_HEADER
+#define SIRE_END_HEADER
 
 // create keywords that control whether classes or functions are
 // exposed to a scripting language
@@ -506,8 +466,75 @@ SIRE_ALWAYS_INLINE quint64 toUInt64(const void *ptr)
 // created dynamically)
 #include <QMetaType>
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+
+#include <QByteArray>
+#include <QMetaObject>
+
 namespace Sire
 {
+    namespace detail
+    {
+        /** Qt6 reports the compiler's spelling of a type, so return the
+            name that Qt5 registered for the declared name 'name' */
+        inline QByteArray qt5TypeName(const char *name)
+        {
+            QByteArray n = QMetaObject::normalizedType(name);
+
+            while (n.contains(">>"))
+                n.replace(">>", "> >");
+
+            return n;
+        }
+
+        /** Return a pointer to the single, process-wide copy of 'name', so
+            that type names compare equal by pointer across libraries */
+        SIRESTREAM_EXPORT const char *internTypeName(const QByteArray &name);
+    } // namespace detail
+} // namespace Sire
+
+template <class T>
+struct SireMetaTypeName
+{
+    static const char *name()
+    {
+        static const char *n = Sire::detail::internTypeName(QMetaType::fromType<T>().name());
+        return n;
+    }
+};
+
+#define SIRE_DECLARE_METATYPE(TYPE)                                                                \
+    Q_DECLARE_METATYPE(TYPE)                                                                       \
+    template <>                                                                                    \
+    struct SireMetaTypeName<TYPE>                                                                  \
+    {                                                                                              \
+        static const char *name()                                                                  \
+        {                                                                                          \
+            static const char *n = Sire::detail::internTypeName(Sire::detail::qt5TypeName(#TYPE)); \
+            return n;                                                                              \
+        }                                                                                          \
+    };
+
+#else
+
+#define SIRE_DECLARE_METATYPE(TYPE) Q_DECLARE_METATYPE(TYPE)
+
+#endif
+
+namespace Sire
+{
+    /** Return the registered name of type 'T', which is used to
+        identify it in streams */
+    template <class T>
+    inline const char *typeName()
+    {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+        return SireMetaTypeName<T>::name();
+#else
+        return QMetaType::typeName(qMetaTypeId<T>());
+#endif
+    }
+
     typedef quint32 MagicID;
 
     SIRESTREAM_EXPORT MagicID getMagic(const char *type_name);
@@ -587,23 +614,25 @@ namespace Sire
     public:
         /** Use this constructor to register a concrete class */
         RegisterMetaType()
-            : RegisterMetaTypeBase(getMagic(QMetaType::typeName(qMetaTypeId<T>())),
-                                   QMetaType::typeName(qMetaTypeId<T>()),
+            : RegisterMetaTypeBase(getMagic(Sire::typeName<T>()), Sire::typeName<T>(),
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
             qRegisterMetaTypeStreamOperators<T>(this->typeName());
+#endif
             detail::registerLeaf(this->typeNameString(), T::ROOT::typeName());
         }
 
         /** Use this constructor to register a concrete class with no root */
         RegisterMetaType(NoRootEnum)
-            : RegisterMetaTypeBase(getMagic(QMetaType::typeName(qMetaTypeId<T>())),
-                                   QMetaType::typeName(qMetaTypeId<T>()),
+            : RegisterMetaTypeBase(getMagic(Sire::typeName<T>()), Sire::typeName<T>(),
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
             qRegisterMetaTypeStreamOperators<T>(this->typeName());
+#endif
             detail::registerRootless(this->typeNameString());
         }
 
@@ -623,8 +652,7 @@ namespace Sire
 
         /** Use this constructor to register a class that cannot be streamed */
         RegisterMetaType(NoStreamEnum)
-            : RegisterMetaTypeBase(getMagic(QMetaType::typeName(qMetaTypeId<T>())),
-                                   QMetaType::typeName(qMetaTypeId<T>()),
+            : RegisterMetaTypeBase(getMagic(Sire::typeName<T>()), Sire::typeName<T>(),
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());
@@ -634,8 +662,7 @@ namespace Sire
         /** Use this constructor to register a class that cannot be streamed
             and that has no registered root */
         RegisterMetaType(NoStreamEnum, NoRootEnum)
-            : RegisterMetaTypeBase(getMagic(QMetaType::typeName(qMetaTypeId<T>())),
-                                   QMetaType::typeName(qMetaTypeId<T>()),
+            : RegisterMetaTypeBase(getMagic(Sire::typeName<T>()), Sire::typeName<T>(),
                                    qMetaTypeId<T>())
         {
             qRegisterMetaType<T>(this->typeName());

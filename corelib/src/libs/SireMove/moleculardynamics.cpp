@@ -417,7 +417,7 @@ void MolecularDynamics::move(System &system, int nmoves, bool record_stats)
 
 const char *MolecularDynamics::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolecularDynamics>());
+    return Sire::typeName<MolecularDynamics>();
 }
 
 MolecularDynamics *MolecularDynamics::clone() const

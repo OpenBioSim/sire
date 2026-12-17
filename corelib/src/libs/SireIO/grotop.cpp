@@ -193,7 +193,7 @@ bool GroAtom::operator!=(const GroAtom &other) const
 
 const char *GroAtom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GroAtom>());
+    return Sire::typeName<GroAtom>();
 }
 
 const char *GroAtom::what() const
@@ -354,7 +354,7 @@ QDataStream &operator<<(QDataStream &ds, const GroMolType &moltyp)
 
     SharedDataStream sds(ds);
 
-    sds << moltyp.nme << moltyp.warns << moltyp.atms0 << moltyp.atms1 << moltyp.bnds0 << moltyp.bnds1 << moltyp.angs0
+    sds << moltyp.nme << plainList(moltyp.warns) << moltyp.atms0 << moltyp.atms1 << moltyp.bnds0 << moltyp.bnds1 << moltyp.angs0
         << moltyp.angs1 << moltyp.dihs0 << moltyp.dihs1
         << moltyp.cmaps0 << moltyp.cmaps1 << moltyp.first_atoms0 << moltyp.first_atoms1 << moltyp.ffield0
         << moltyp.ffield1 << moltyp.nexcl0 << moltyp.nexcl1 << moltyp.is_perturbable;
@@ -372,7 +372,7 @@ QDataStream &operator>>(QDataStream &ds, GroMolType &moltyp)
         // where ffield was written but not read back.
         SharedDataStream sds(ds);
 
-        sds >> moltyp.nme >> moltyp.warns >> moltyp.atms0 >> moltyp.atms1 >> moltyp.bnds0 >> moltyp.bnds1 >>
+        sds >> moltyp.nme >> plainList(moltyp.warns) >> moltyp.atms0 >> moltyp.atms1 >> moltyp.bnds0 >> moltyp.bnds1 >>
             moltyp.angs0 >> moltyp.angs1 >> moltyp.dihs0 >> moltyp.dihs1 >>
             moltyp.cmaps0 >> moltyp.cmaps1 >> moltyp.first_atoms0 >> moltyp.first_atoms1 >>
             moltyp.ffield0 >> moltyp.ffield1 >> moltyp.nexcl0 >> moltyp.nexcl1 >> moltyp.is_perturbable;
@@ -384,7 +384,7 @@ QDataStream &operator>>(QDataStream &ds, GroMolType &moltyp)
         // but not read back); existing v3 caches will be corrupt. v4 fixes this.
         SharedDataStream sds(ds);
 
-        sds >> moltyp.nme >> moltyp.warns >> moltyp.atms0 >> moltyp.atms1 >> moltyp.bnds0 >> moltyp.bnds1 >>
+        sds >> moltyp.nme >> plainList(moltyp.warns) >> moltyp.atms0 >> moltyp.atms1 >> moltyp.bnds0 >> moltyp.bnds1 >>
             moltyp.angs0 >> moltyp.angs1 >> moltyp.dihs0 >> moltyp.dihs1;
 
         if (v == 3)
@@ -1694,7 +1694,7 @@ bool GroMolType::operator!=(const GroMolType &other) const
 
 const char *GroMolType::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GroMolType>());
+    return Sire::typeName<GroMolType>();
 }
 
 const char *GroMolType::what() const
@@ -2767,7 +2767,7 @@ QDataStream &operator<<(QDataStream &ds, const GroSystem &grosys)
 
     SharedDataStream sds(ds);
 
-    sds << grosys.nme << grosys.moltypes << grosys.nmols;
+    sds << grosys.nme << plainList(grosys.moltypes) << grosys.nmols;
 
     return ds;
 }
@@ -2780,7 +2780,7 @@ QDataStream &operator>>(QDataStream &ds, GroSystem &grosys)
     {
         SharedDataStream sds(ds);
 
-        sds >> grosys.nme >> grosys.moltypes >> grosys.nmols;
+        sds >> grosys.nme >> plainList(grosys.moltypes) >> grosys.nmols;
 
         grosys.total_nmols = 0;
 
@@ -2894,7 +2894,7 @@ int GroSystem::nMolecules() const
 
 const char *GroSystem::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GroSystem>());
+    return Sire::typeName<GroSystem>();
 }
 
 const char *GroSystem::what() const
@@ -2994,10 +2994,10 @@ QDataStream &operator<<(QDataStream &ds, const GroTop &grotop)
 
     SharedDataStream sds(ds);
 
-    sds << grotop.include_path << grotop.included_files << grotop.expanded_lines << grotop.atom_types
+    sds << plainList(grotop.include_path) << grotop.included_files << grotop.expanded_lines << grotop.atom_types
         << grotop.bond_potentials << grotop.ang_potentials << grotop.dih_potentials
         << grotop.cmap_potentials << grotop.moltypes << grotop.grosys
-        << grotop.nb_func_type << grotop.combining_rule << grotop.fudge_lj << grotop.fudge_qq << grotop.parse_warnings
+        << grotop.nb_func_type << grotop.combining_rule << grotop.fudge_lj << grotop.fudge_qq << plainList(grotop.parse_warnings)
         << grotop.generate_pairs << static_cast<const MoleculeParser &>(grotop);
 
     return ds;
@@ -3011,7 +3011,7 @@ QDataStream &operator>>(QDataStream &ds, GroTop &grotop)
     {
         SharedDataStream sds(ds);
 
-        sds >> grotop.include_path >> grotop.included_files >> grotop.expanded_lines >> grotop.atom_types >>
+        sds >> plainList(grotop.include_path) >> grotop.included_files >> grotop.expanded_lines >> grotop.atom_types >>
             grotop.bond_potentials >> grotop.ang_potentials >> grotop.dih_potentials;
 
         if (v == 2)
@@ -3021,7 +3021,7 @@ QDataStream &operator>>(QDataStream &ds, GroTop &grotop)
 
         sds >> grotop.moltypes >> grotop.grosys >> grotop.nb_func_type >>
             grotop.combining_rule >> grotop.fudge_lj >> grotop.fudge_qq >>
-            grotop.parse_warnings >> grotop.generate_pairs >> static_cast<MoleculeParser &>(grotop);
+            plainList(grotop.parse_warnings) >> grotop.generate_pairs >> static_cast<MoleculeParser &>(grotop);
     }
     else
         throw version_error(v, "1", r_grotop, CODELOC);
@@ -4674,6 +4674,17 @@ static QStringList writeMolType(const QString &name, const GroMolType &moltype, 
         {
         }
 
+        // Sorted, so that the pairs aren't written in hash order
+        QList<QPair<AtomIdx, AtomIdx>> sorted_pairs_14;
+
+        for (const auto &pair14 : pairs_14)
+        {
+            if (pair14.first < pair14.second)
+                sorted_pairs_14.append(pair14);
+        }
+
+        std::sort(sorted_pairs_14.begin(), sorted_pairs_14.end());
+
         if (is_perturbable)
         {
             CLJNBPairs scl0;
@@ -4806,10 +4817,8 @@ static QStringList writeMolType(const QString &name, const GroMolType &moltype, 
 
             if (not pairs_14.isEmpty())
             {
-                for (const auto &pair14 : pairs_14)
+                for (const auto &pair14 : sorted_pairs_14)
                 {
-                    if (pair14.first >= pair14.second)
-                        continue;
                     write_pair14(pair14.first, pair14.second);
                 }
             }
@@ -4924,10 +4933,8 @@ static QStringList writeMolType(const QString &name, const GroMolType &moltype, 
 
             if (not pairs_14.isEmpty())
             {
-                for (const auto &pair14 : pairs_14)
+                for (const auto &pair14 : sorted_pairs_14)
                 {
-                    if (pair14.first >= pair14.second)
-                        continue;
                     write_pair14(pair14.first, pair14.second);
                 }
             }
@@ -5731,7 +5738,7 @@ bool GroTop::operator!=(const GroTop &other) const
 /** Return the C++ name for this class */
 const char *GroTop::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<GroTop>());
+    return Sire::typeName<GroTop>();
 }
 
 /** Return the C++ name for this class */

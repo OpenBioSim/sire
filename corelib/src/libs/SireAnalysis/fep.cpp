@@ -154,7 +154,7 @@ const char *DataPoint::what() const
 
 const char *DataPoint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DataPoint>());
+    return Sire::typeName<DataPoint>();
 }
 
 QString DataPoint::toString() const
@@ -419,7 +419,7 @@ const char *PMF::what() const
 
 const char *PMF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PMF>());
+    return Sire::typeName<PMF>();
 }
 
 /** Return the minimum x-value of the PMF */
@@ -676,7 +676,7 @@ const char *FEPDeltas::what() const
 
 const char *FEPDeltas::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FEPDeltas>());
+    return Sire::typeName<FEPDeltas>();
 }
 
 /** Return the temperature at which the FEP deltas were all collected */
@@ -1316,7 +1316,7 @@ const char *FEP::what() const
 
 const char *FEP::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FEP>());
+    return Sire::typeName<FEP>();
 }
 
 QString FEP::toString() const

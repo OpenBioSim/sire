@@ -120,7 +120,9 @@ namespace SireBase
 
     protected:
         /** These functions must be reimplemented by the deriving class */
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         ArrayProperty(const QList<T> &array);
+#endif
         ArrayProperty(const QVector<T> &array);
         ArrayProperty(const ArrayProperty<T> &other);
 
@@ -151,6 +153,7 @@ namespace SireBase
         a.append(value);
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     /** Construct from the passed list */
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE ArrayProperty<T>::ArrayProperty(const QList<T> &array) : Property()
@@ -165,6 +168,7 @@ namespace SireBase
             }
         }
     }
+#endif
 
     /** Construct from the passed array */
     template <class T>

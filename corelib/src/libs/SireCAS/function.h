@@ -41,11 +41,11 @@ namespace SireCAS
     class Function;
 } // namespace SireCAS
 
-QDataStream &operator<<(QDataStream &, const SireCAS::FunctionPvt &);
-QDataStream &operator>>(QDataStream &, SireCAS::FunctionPvt &);
+SIRECAS_EXPORT QDataStream &operator<<(QDataStream &, const SireCAS::FunctionPvt &);
+SIRECAS_EXPORT QDataStream &operator>>(QDataStream &, SireCAS::FunctionPvt &);
 
-QDataStream &operator<<(QDataStream &, const SireCAS::Function &);
-QDataStream &operator>>(QDataStream &, SireCAS::Function &);
+SIRECAS_EXPORT QDataStream &operator<<(QDataStream &, const SireCAS::Function &);
+SIRECAS_EXPORT QDataStream &operator>>(QDataStream &, SireCAS::Function &);
 
 namespace SireCAS
 {
@@ -379,14 +379,14 @@ namespace SireCAS
         FunctionPvt d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const Function &func)
+    SIRE_ALWAYS_INLINE size_t qHash(const Function &func)
     {
         return func.hash();
     }
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::Function)
+SIRE_DECLARE_METATYPE(SireCAS::Function)
 
 SIRE_END_HEADER
 

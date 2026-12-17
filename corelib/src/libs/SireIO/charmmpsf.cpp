@@ -63,6 +63,7 @@
 
 #include <QDateTime>
 #include <QFileInfo>
+#include <QIODevice>
 #include <QtMath>
 
 using namespace SireBase;
@@ -175,7 +176,7 @@ PSFAtom::PSFAtom(const QString &line, int index, QStringList &errors)
     : index(index), mol_idx(0), number(0), res_num(0), type("X"), charge(0), mass(0), is_nb_excluded(false)
 {
     // Tokenize the line, splitting using a single whitespace character.
-    QStringList data = line.simplified().split(QRegExp("\\s"));
+    QStringList data = line.simplified().split(' ');
 
     // There must be at least 8 data records.
     if (data.count() < 8)
@@ -311,7 +312,7 @@ QString PSFAtom::toPSFRecord() const
 
 const char *PSFAtom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PSFAtom>());
+    return Sire::typeName<PSFAtom>();
 }
 
 /** Get the atom index. */
@@ -421,7 +422,7 @@ CharmmParam::CharmmParam(const QString &line, int type, QStringList &errors, boo
     // Tokenize the line.
     // First split on the comment identifier '!', take the first record,
     // i.e. the data, then split this by a single whitespace character.
-    QStringList data = line.simplified().split("!")[0].split(QRegExp("\\s"));
+    QStringList data = line.simplified().split("!")[0].split(' ');
 
     // Bond parameters.
     if (type == 0)
@@ -737,7 +738,7 @@ qint64 CharmmParam::getType() const
 
 const char *CharmmParam::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CharmmParam>());
+    return Sire::typeName<CharmmParam>();
 }
 
 /** Constructor */
@@ -1068,7 +1069,7 @@ bool CharmmPSF::operator!=(const CharmmPSF &other) const
 /** Return the C++ name for this class */
 const char *CharmmPSF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CharmmPSF>());
+    return Sire::typeName<CharmmPSF>();
 }
 
 /** Return the C++ name for this class */
@@ -1559,7 +1560,7 @@ void CharmmPSF::parseLines(const PropertyMap &map)
             records_per_line = num_records - records_per_line * (num_lines - 1);
 
         // Tokenize the line, splitting using a single whitespace character.
-        QStringList records = line.simplified().split(QRegExp("\\s"));
+        QStringList records = line.simplified().split(' ');
 
         // Check that the line has the right number of columns.
         if (records.count() != (record_width * records_per_line))
@@ -1602,7 +1603,7 @@ void CharmmPSF::parseLines(const PropertyMap &map)
         const QString line = lines()[iline];
 
         // Tokenize the line, splitting using a single whitespace character.
-        QStringList data = lines()[iline].simplified().split(QRegExp("\\s"));
+        QStringList data = lines()[iline].simplified().split(' ');
 
         // Atom records.
         if (line.contains("!NATOM"))
@@ -2128,7 +2129,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
     for (int i = 0; i < parameter_lines.count(); ++i)
     {
         // Extract the first word in the line.
-        QStringList data = parameter_lines[i].simplified().split(QRegExp("\\s"));
+        QStringList data = parameter_lines[i].simplified().split(' ');
         QString start = data[0];
 
         // Bond parameters.
@@ -2148,7 +2149,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                 QString line = parameter_lines[i].simplified();
 
                 // Blank line.
-                if (line.count() == 0)
+                if (line.size() == 0)
                 {
                     is_blank_line = true;
                     break;
@@ -2191,7 +2192,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                 QString line = parameter_lines[i].simplified();
 
                 // Blank line.
-                if (line.count() == 0)
+                if (line.size() == 0)
                 {
                     is_blank_line = true;
                     break;
@@ -2234,7 +2235,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                 QString line = parameter_lines[i].simplified();
 
                 // Blank line.
-                if (line.count() == 0)
+                if (line.size() == 0)
                 {
                     is_blank_line = true;
                     break;
@@ -2274,7 +2275,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                     i++;
 
                     // Extract the first word in the line.
-                    QStringList data = parameter_lines[i].simplified().split(QRegExp("\\s"));
+                    QStringList data = parameter_lines[i].simplified().split(' ');
                     start = data[0];
 
                     if (start == "DIHEDRAL")
@@ -2324,7 +2325,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                 QString line = parameter_lines[i].simplified();
 
                 // Blank line.
-                if (line.count() == 0)
+                if (line.size() == 0)
                 {
                     is_blank_line = true;
                     break;
@@ -2373,7 +2374,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
                         QString line = parameter_lines[i].simplified();
 
                         // Blank line.
-                        if (line.count() == 0)
+                        if (line.size() == 0)
                         {
                             is_blank_line = true;
                             break;
@@ -2414,7 +2415,7 @@ bool CharmmPSF::parseParameters(const QVector<QString> &parameter_lines, QMultiH
             {
                 // Get the next line.
                 i++;
-                QStringList data = parameter_lines[i].simplified().split(QRegExp("\\s"));
+                QStringList data = parameter_lines[i].simplified().split(' ');
 
                 // Now try to read the cell parameters.
                 bool ok_xx, ok_xy, ok_xz;
@@ -3527,7 +3528,7 @@ System CharmmPSF::startSystem(const QVector<QString> &param_lines, const Propert
     QString params_string;
     for (int i = 0; i < param_lines.count(); ++i)
     {
-        QStringList data = param_lines[i].simplified().split(QRegExp("\\s"));
+        QStringList data = param_lines[i].simplified().split(' ');
         QString start = data[0];
 
         // Skip any NAMD output records.

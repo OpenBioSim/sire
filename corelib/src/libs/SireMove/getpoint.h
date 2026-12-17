@@ -267,10 +267,10 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::NullGetPoint)
-Q_DECLARE_METATYPE(SireMove::GetCOMPoint)
-Q_DECLARE_METATYPE(SireMove::GetCOGPoint)
-Q_DECLARE_METATYPE(SireMove::GetCentroidPoint)
+SIRE_DECLARE_METATYPE(SireMove::NullGetPoint)
+SIRE_DECLARE_METATYPE(SireMove::GetCOMPoint)
+SIRE_DECLARE_METATYPE(SireMove::GetCOGPoint)
+SIRE_DECLARE_METATYPE(SireMove::GetCentroidPoint)
 
 SIRE_EXPOSE_CLASS(SireMove::GetPoint)
 SIRE_EXPOSE_CLASS(SireMove::NullGetPoint)

@@ -637,7 +637,7 @@ namespace SireMM
     }
 
     /** Return a hash of this bond */
-    SIRE_ALWAYS_INLINE uint qHash(const AmberBond &param)
+    SIRE_ALWAYS_INLINE size_t qHash(const AmberBond &param)
     {
         return param.hash();
     }
@@ -676,7 +676,7 @@ namespace SireMM
     }
 
     /** Return a hash of this angle */
-    SIRE_ALWAYS_INLINE uint qHash(const AmberAngle &param)
+    SIRE_ALWAYS_INLINE size_t qHash(const AmberAngle &param)
     {
         return param.hash();
     }
@@ -721,7 +721,7 @@ namespace SireMM
     }
 
     /** Return a hash of this dihedral */
-    SIRE_ALWAYS_INLINE uint qHash(const AmberDihPart &param)
+    SIRE_ALWAYS_INLINE size_t qHash(const AmberDihPart &param)
     {
         return param.hash();
     }
@@ -769,7 +769,7 @@ namespace SireMM
         return dih.hash();
     }
 
-    SIRE_ALWAYS_INLINE uint qHash(const AmberNBDihPart &param)
+    SIRE_ALWAYS_INLINE size_t qHash(const AmberNBDihPart &param)
     {
         return param.hash();
     }
@@ -788,7 +788,7 @@ namespace SireMM
     }
 
     /** Return a hash of this bond */
-    SIRE_ALWAYS_INLINE uint qHash(const AmberDihedral &param)
+    SIRE_ALWAYS_INLINE size_t qHash(const AmberDihedral &param)
     {
         return param.hash();
     }
@@ -851,13 +851,13 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::AmberParams)
-Q_DECLARE_METATYPE(SireMM::AmberBond)
-Q_DECLARE_METATYPE(SireMM::AmberAngle)
-Q_DECLARE_METATYPE(SireMM::AmberDihPart)
-Q_DECLARE_METATYPE(SireMM::AmberDihedral)
-Q_DECLARE_METATYPE(SireMM::AmberNB14)
-Q_DECLARE_METATYPE(SireMM::AmberNBDihPart)
+SIRE_DECLARE_METATYPE(SireMM::AmberParams)
+SIRE_DECLARE_METATYPE(SireMM::AmberBond)
+SIRE_DECLARE_METATYPE(SireMM::AmberAngle)
+SIRE_DECLARE_METATYPE(SireMM::AmberDihPart)
+SIRE_DECLARE_METATYPE(SireMM::AmberDihedral)
+SIRE_DECLARE_METATYPE(SireMM::AmberNB14)
+SIRE_DECLARE_METATYPE(SireMM::AmberNBDihPart)
 
 SIRE_EXPOSE_CLASS(SireMM::AmberParams)
 SIRE_EXPOSE_CLASS(SireMM::AmberBond)

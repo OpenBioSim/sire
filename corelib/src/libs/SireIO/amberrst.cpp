@@ -62,6 +62,7 @@
 #include "tostring.h"
 
 #include <QDebug>
+#include <QIODevice>
 
 using namespace SireIO;
 using namespace SireIO::detail;
@@ -298,7 +299,7 @@ void AmberRstFile::writeHeader(const QString &title, int nframes, int natoms,
         }
     }
 
-    if (t.count() > 80)
+    if (t.size() > 80)
     {
         globals.insert("title", t.mid(0, 80));
     }
@@ -1519,7 +1520,7 @@ QDataStream &operator<<(QDataStream &ds, const AmberRst &rst)
 
     SharedDataStream sds(ds);
 
-    sds << rst.current_frame << rst.parse_warnings
+    sds << rst.current_frame << plainList(rst.parse_warnings)
         << rst.nframes << rst.frame_idx
         << static_cast<const MoleculeParser &>(rst);
 
@@ -1534,7 +1535,7 @@ QDataStream &operator>>(QDataStream &ds, AmberRst &rst)
     {
         SharedDataStream sds(ds);
 
-        sds >> rst.current_frame >> rst.parse_warnings >> rst.nframes >> rst.frame_idx >> static_cast<MoleculeParser &>(rst);
+        sds >> rst.current_frame >> plainList(rst.parse_warnings) >> rst.nframes >> rst.frame_idx >> static_cast<MoleculeParser &>(rst);
     }
     else
         throw version_error(v, "3", r_rst, CODELOC);
@@ -1687,7 +1688,7 @@ bool AmberRst::operator!=(const AmberRst &other) const
 
 const char *AmberRst::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AmberRst>());
+    return Sire::typeName<AmberRst>();
 }
 
 const char *AmberRst::what() const

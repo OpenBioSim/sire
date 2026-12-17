@@ -107,7 +107,7 @@ namespace SireSystem
 } // namespace SireSystem
 
 Q_DECLARE_TYPEINFO(SireSystem::SysIdx, Q_MOVABLE_TYPE);
-Q_DECLARE_METATYPE(SireSystem::SysIdx);
+SIRE_DECLARE_METATYPE(SireSystem::SysIdx);
 
 SIRE_EXPOSE_CLASS(SireSystem::SysIdx)
 

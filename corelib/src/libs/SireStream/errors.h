@@ -72,7 +72,7 @@ namespace SireStream
 
 } // namespace SireStream
 
-Q_DECLARE_METATYPE(SireStream::corrupted_data)
+SIRE_DECLARE_METATYPE(SireStream::corrupted_data)
 
 SIRE_END_HEADER
 

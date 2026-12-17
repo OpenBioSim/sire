@@ -99,7 +99,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::CLJCalculator)
+SIRE_DECLARE_METATYPE(SireMM::CLJCalculator)
 
 SIRE_EXPOSE_CLASS(SireMM::CLJCalculator)
 

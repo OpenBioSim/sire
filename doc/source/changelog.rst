@@ -368,6 +368,48 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   tutorial. The perturbed-state terms were mapped through the merged molecule's atom layout
   rather than the perturbed molecule's.
 
+* Added support for building against Qt 6 as well as Qt 5, and switched the packages to
+  ``qt6-main``. Qt versions before 5.15 are no longer supported. Streamed (``.s3``) files
+  can be shared between Qt 5 and Qt 6 builds in either direction.
+
+* Fixed ``FFComponent::componentName()`` returning an empty string rather than the name
+  of the component.
+
+* Fixed ``ChunkedHash::value()`` with a default value always reading the first chunk. It
+  returned a default-constructed value rather than the one passed for keys held in other
+  chunks or missing, and read out of bounds when the hash was empty.
+
+* Fixed HETATM atoms not being flagged when converting molecules to gemmi.
+
+* Fixed energies being calculated without the periodic space and cutoff when the first
+  molecule in a collection, in hash order, had no ``space`` property. This depended on the
+  hash seed, so the energy of a system could change from run to run. Energies between two
+  groups of molecules also depended on the order of the groups. Energies of collections
+  of molecules now also check that the molecules' force fields are compatible, as
+  ``dynamics()`` already does.
+
+* Fixed the PDB writer ignoring a mapped ``insert_code`` property.
+
+* Fixed the AMBER parm parser reading the wrong element of the 10-12 HBond coefficient
+  arrays. It read past the end of the arrays, so it could intermittently fail to load
+  valid files, or miss real 10-12 HBond parameters.
+
+* Fixed ``sire.use_old_api()`` failing when ``SIRE_NO_LAZY_IMPORT`` is set. Submodules are
+  now imported on first use, rather than when ``sire`` is imported.
+
+* Fixed a deadlock when the legacy API read files in parallel and a progress bar was
+  created on a worker thread, e.g. when a file's suffix isn't recognised.
+
+* Fixed the TI free energy analysis in ``analyse_freenrg`` failing with NumPy versions
+  that no longer provide ``numpy.trapz``.
+
+* Fixed molecule creation becoming extremely slow when many molecules were alive, as
+  every new molecule could trigger a full sweep of the molecule version registry.
+
+* Fixed old module names, e.g. ``Sire.MM``, loading the legacy modules a second time
+  when using the old API, which could make calls fail with an ``ArgumentError``
+  depending on the order in which modules were imported.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

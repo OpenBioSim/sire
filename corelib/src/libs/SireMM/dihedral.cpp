@@ -155,7 +155,7 @@ Dihedral::~Dihedral()
 
 const char *Dihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Dihedral>());
+    return Sire::typeName<Dihedral>();
 }
 
 Dihedral &Dihedral::operator=(const Dihedral &other)
@@ -196,13 +196,13 @@ QString Dihedral::toString() const
 
     return QObject::tr("Dihedral( %1:%2 <= %3:%4 = %5:%6 => %7:%8 )")
         .arg(a0.name())
-        .arg(a0.number())
+        .arg(a0.number().value())
         .arg(a1.name())
-        .arg(a1.number())
+        .arg(a1.number().value())
         .arg(a2.name())
-        .arg(a2.number())
+        .arg(a2.number().value())
         .arg(a3.name())
-        .arg(a3.number());
+        .arg(a3.number().value());
 }
 
 Atom Dihedral::atom0() const

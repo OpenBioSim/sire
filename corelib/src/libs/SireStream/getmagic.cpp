@@ -32,7 +32,23 @@
 
 #include <QByteArray>
 
+#include <mutex>
+#include <string>
+#include <unordered_set>
+
 using namespace Sire;
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+const char *Sire::detail::internTypeName(const QByteArray &name)
+{
+    // Never freed, so the names stay valid during static destruction at exit
+    static auto *mutex = new std::mutex();
+    static auto *names = new std::unordered_set<std::string>();
+
+    std::lock_guard<std::mutex> lock(*mutex);
+    return names->emplace(name.constData(), name.size()).first->c_str();
+}
+#endif
 
 /** This function is used to obtain a reasonably unique
     MagicID number for each class type (with typename 'name') */

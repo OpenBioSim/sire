@@ -237,7 +237,7 @@ const char *BennettsRatios::what() const
 
 const char *BennettsRatios::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BennettsRatios>());
+    return Sire::typeName<BennettsRatios>();
 }
 
 /** Return the temperature at which the Bennetts deltas were all collected */
@@ -763,7 +763,7 @@ const char *Bennetts::what() const
 
 const char *Bennetts::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Bennetts>());
+    return Sire::typeName<Bennetts>();
 }
 
 QString Bennetts::toString() const

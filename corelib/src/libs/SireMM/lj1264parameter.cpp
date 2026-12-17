@@ -169,7 +169,7 @@ QString LJ1264Parameter::toString() const
 
 const char *LJ1264Parameter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LJ1264Parameter>());
+    return Sire::typeName<LJ1264Parameter>();
 }
 
 const char *LJ1264Parameter::what() const

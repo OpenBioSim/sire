@@ -299,7 +299,7 @@ bool FourAtomFunctions::operator!=(const FourAtomFunctions &other) const
 
 inline QString _id_string(const MoleculeInfoData &info, int atom)
 {
-    return QString("%1:%2").arg(info.name(AtomIdx(atom))).arg(info.number(AtomIdx(atom)));
+    return QString("%1:%2").arg(info.name(AtomIdx(atom))).arg(info.number(AtomIdx(atom)).value());
 }
 
 inline QString _pretty_string(const MoleculeInfoData &info, const IDQuad &quad, const Expression &func)
@@ -995,7 +995,7 @@ PropertyPtr FourAtomFunctions::_pvt_makeCompatibleWith(const MoleculeInfoData &m
 
 const char *FourAtomFunctions::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FourAtomFunctions>());
+    return Sire::typeName<FourAtomFunctions>();
 }
 
 /** Merge this property with another property */

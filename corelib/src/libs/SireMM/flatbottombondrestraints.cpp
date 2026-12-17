@@ -230,7 +230,7 @@ FlatBottomBondRestraints FlatBottomBondRestraint::operator+(const FlatBottomBond
 
 const char *FlatBottomBondRestraint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FlatBottomBondRestraint>());
+    return Sire::typeName<FlatBottomBondRestraint>();
 }
 
 const char *FlatBottomBondRestraint::what() const
@@ -470,7 +470,7 @@ bool FlatBottomBondRestraints::operator!=(const FlatBottomBondRestraints &other)
 
 const char *FlatBottomBondRestraints::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<FlatBottomBondRestraints>());
+    return Sire::typeName<FlatBottomBondRestraints>();
 }
 
 const char *FlatBottomBondRestraints::what() const

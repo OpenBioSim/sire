@@ -33,7 +33,6 @@
 #include <QSharedDataPointer>
 
 #include <QHash>
-#include <QLinkedList>
 #include <QList>
 #include <QMap>
 #include <QMultiHash>
@@ -42,6 +41,7 @@
 #include <QVector>
 
 #include <QString>
+#include <QStringList>
 
 #include <memory>
 
@@ -710,6 +710,43 @@ namespace SireStream
 
     namespace detail
     {
+        struct ConstPlainStringList
+        {
+            const QStringList &strings;
+        };
+
+        struct PlainStringList
+        {
+            QStringList &strings;
+        };
+    } // namespace detail
+
+    /** Stream 'strings' as a plain list. Qt5 streamed a QStringList this way,
+        but Qt6 would stream it as a shared container, like QVector<QString> */
+    inline detail::ConstPlainStringList plainList(const QStringList &strings)
+    {
+        return detail::ConstPlainStringList{strings};
+    }
+
+    inline detail::PlainStringList plainList(QStringList &strings)
+    {
+        return detail::PlainStringList{strings};
+    }
+
+    inline SharedDataStream &operator<<(SharedDataStream &sds, detail::ConstPlainStringList list)
+    {
+        sds.standardSave(list.strings);
+        return sds;
+    }
+
+    inline SharedDataStream &operator>>(SharedDataStream &sds, detail::PlainStringList list)
+    {
+        sds.standardLoad(list.strings);
+        return sds;
+    }
+
+    namespace detail
+    {
 
         template <class T>
         SIRE_OUTOFLINE_TEMPLATE SharedDataStream &sharedSaveContainer(SharedDataStream &sds, const T &container)
@@ -727,6 +764,7 @@ namespace SireStream
 
     } // end of namespace detail
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE SharedDataStream &operator<<(SharedDataStream &sds, const QList<T> &list)
     {
@@ -738,6 +776,7 @@ namespace SireStream
     {
         return detail::sharedLoadContainer(sds, list);
     }
+#endif
 
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE SharedDataStream &operator<<(SharedDataStream &sds, const QVector<T> &vector)

@@ -82,7 +82,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::ChargePerturbation)
+SIRE_DECLARE_METATYPE(SireMol::ChargePerturbation)
 
 SIRE_EXPOSE_CLASS(SireMol::ChargePerturbation)
 

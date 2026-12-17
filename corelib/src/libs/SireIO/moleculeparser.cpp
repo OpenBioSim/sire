@@ -3382,7 +3382,7 @@ bool NullParser::operator!=(const NullParser &other) const
 
 const char *NullParser::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullParser>());
+    return Sire::typeName<NullParser>();
 }
 
 QString NullParser::formatName() const
@@ -3466,7 +3466,7 @@ QDataStream &operator<<(QDataStream &ds, const BrokenParser &parser)
 
     SharedDataStream sds(ds);
 
-    sds << parser.error_report << parser.suffix << static_cast<const MoleculeParser &>(parser);
+    sds << plainList(parser.error_report) << parser.suffix << static_cast<const MoleculeParser &>(parser);
 
     return ds;
 }
@@ -3478,7 +3478,7 @@ QDataStream &operator>>(QDataStream &ds, BrokenParser &parser)
     if (v == 1)
     {
         SharedDataStream sds(ds);
-        sds >> parser.error_report >> parser.suffix >> static_cast<MoleculeParser &>(parser);
+        sds >> plainList(parser.error_report) >> parser.suffix >> static_cast<MoleculeParser &>(parser);
     }
     else
         throw version_error(v, "1", r_broken, CODELOC);
@@ -3550,7 +3550,7 @@ bool BrokenParser::operator!=(const BrokenParser &other) const
 
 const char *BrokenParser::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BrokenParser>());
+    return Sire::typeName<BrokenParser>();
 }
 
 QString BrokenParser::formatName() const

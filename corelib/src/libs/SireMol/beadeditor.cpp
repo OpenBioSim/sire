@@ -101,7 +101,7 @@ BeadEditor &BeadEditor::operator=(const BeadEditor &other)
 
 const char *BeadEditor::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BeadEditor>());
+    return Sire::typeName<BeadEditor>();
 }
 
 /** Return a string representation of this editor */

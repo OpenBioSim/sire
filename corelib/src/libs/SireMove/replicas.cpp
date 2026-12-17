@@ -821,5 +821,5 @@ void Replicas::swapMolecules(int i, int j)
 
 const char *Replicas::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Replicas>());
+    return Sire::typeName<Replicas>();
 }

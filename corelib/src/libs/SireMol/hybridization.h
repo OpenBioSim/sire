@@ -102,8 +102,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::Hybridization)
-Q_DECLARE_METATYPE(SireMol::AtomHybridizations);
+SIRE_DECLARE_METATYPE(SireMol::Hybridization)
+SIRE_DECLARE_METATYPE(SireMol::AtomHybridizations);
 
 SIRE_EXPOSE_CLASS(SireMol::Hybridization)
 

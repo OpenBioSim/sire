@@ -148,7 +148,7 @@ namespace SireMol
 
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
-    SIRE_ALWAYS_INLINE uint qHash(const BondID &bondid)
+    SIRE_ALWAYS_INLINE size_t qHash(const BondID &bondid)
     {
         return bondid.hash();
     }
@@ -157,7 +157,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::BondID);
+SIRE_DECLARE_METATYPE(SireMol::BondID);
 
 SIRE_EXPOSE_CLASS(SireMol::BondID)
 

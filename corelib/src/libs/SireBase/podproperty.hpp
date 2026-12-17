@@ -65,10 +65,14 @@ namespace SireBase
         PODArrayProperty();
         PODArrayProperty(const T &value);
         PODArrayProperty(const QVector<T> &values);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         PODArrayProperty(const QList<T> &values);
+#endif
         PODArrayProperty(const PODProperty<T> &value);
         PODArrayProperty(const QVector<PODProperty<T>> &values);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         PODArrayProperty(const QList<PODProperty<T>> &values);
+#endif
 
         PODArrayProperty(const PODArrayProperty<T> &other);
 
@@ -114,7 +118,7 @@ namespace SireBase
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *PODProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<PODProperty<T>>());
+        return Sire::typeName<PODProperty<T>>();
     }
 
     template <class T>
@@ -184,11 +188,13 @@ namespace SireBase
     {
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE PODArrayProperty<T>::PODArrayProperty(const QList<T> &values)
         : ConcreteProperty<PODArrayProperty<T>, ArrayProperty<T>>(values)
     {
     }
+#endif
 
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE PODArrayProperty<T>::PODArrayProperty(const PODProperty<T> &value)
@@ -211,12 +217,14 @@ namespace SireBase
         this->operator=(PODArrayProperty<T>(vals));
     }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE PODArrayProperty<T>::PODArrayProperty(const QList<PODProperty<T>> &values)
         : ConcreteProperty<PODArrayProperty<T>, ArrayProperty<T>>()
     {
         this->operator=(PODArrayProperty<T>(QVector<PODProperty<T>>(values.toVector())));
     }
+#endif
 
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE PODArrayProperty<T>::PODArrayProperty(const PODArrayProperty<T> &other)
@@ -232,7 +240,7 @@ namespace SireBase
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *PODArrayProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<PODArrayProperty<T>>());
+        return Sire::typeName<PODArrayProperty<T>>();
     }
 
     template <class T>

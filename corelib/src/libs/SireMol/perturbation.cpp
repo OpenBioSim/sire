@@ -111,7 +111,7 @@ QDataStream &operator>>(QDataStream &ds, Perturbation &pert)
 
 static Expression *default_equation(0);
 
-Q_GLOBAL_STATIC_WITH_ARGS(QMutex, globalMutex, (QMutex::Recursive))
+Q_GLOBAL_STATIC(QRecursiveMutex, globalMutex)
 Q_GLOBAL_STATIC(PerturbationSymbols, perturbationSymbols)
 
 /** Return the symbols object that contains the symbols used
@@ -401,7 +401,7 @@ NullPerturbation::~NullPerturbation()
 
 const char *NullPerturbation::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullPerturbation>());
+    return Sire::typeName<NullPerturbation>();
 }
 
 NullPerturbation &NullPerturbation::operator=(const NullPerturbation &other)
@@ -558,7 +558,7 @@ bool Perturbations::operator!=(const Perturbations &other) const
 
 const char *Perturbations::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Perturbations>());
+    return Sire::typeName<Perturbations>();
 }
 
 QString Perturbations::toString() const

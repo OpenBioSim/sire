@@ -125,12 +125,13 @@ void register_QFileInfo_class(){
         }
         { //::QFileInfo::created
 
-            typedef ::QDateTime ( ::QFileInfo::*created_function_type )(  ) const;
-            created_function_type created_function_value( &::QFileInfo::created );
-
             QFileInfo_exposer.def(
                 "created"
-                , created_function_value );
+                , +[]( ::QFileInfo const &self ) -> ::QDateTime {
+                    const ::QDateTime d = self.birthTime();
+                    if (d.isValid())
+                        return d;
+                    return self.metadataChangeTime(); } );
 
         }
         { //::QFileInfo::dir
@@ -390,12 +391,9 @@ void register_QFileInfo_class(){
         }
         { //::QFileInfo::readLink
 
-            typedef ::QString ( ::QFileInfo::*readLink_function_type )(  ) const;
-            readLink_function_type readLink_function_value( &::QFileInfo::readLink );
-
             QFileInfo_exposer.def(
                 "readLink"
-                , readLink_function_value );
+                , +[]( ::QFileInfo const &self ) -> ::QString { return self.symLinkTarget(); } );
 
         }
         { //::QFileInfo::refresh
@@ -432,12 +430,9 @@ void register_QFileInfo_class(){
         }
         { //::QFileInfo::setFile
 
-            typedef void ( ::QFileInfo::*setFile_function_type )( ::QFile const & ) ;
-            setFile_function_type setFile_function_value( &::QFileInfo::setFile );
-
             QFileInfo_exposer.def(
                 "setFile"
-                , setFile_function_value
+                , +[]( ::QFileInfo &self, ::QFile const &file ) { self.setFile(file); }
                 , ( bp::arg("file") ) );
 
         }

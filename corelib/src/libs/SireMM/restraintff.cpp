@@ -171,7 +171,7 @@ RestraintFF::~RestraintFF()
 
 const char *RestraintFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<RestraintFF>());
+    return Sire::typeName<RestraintFF>();
 }
 
 /** Copy assignment operator */

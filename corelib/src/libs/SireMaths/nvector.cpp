@@ -113,7 +113,7 @@ NVector::~NVector()
 
 const char *NVector::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NVector>());
+    return Sire::typeName<NVector>();
 }
 
 const char *NVector::what() const

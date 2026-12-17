@@ -434,7 +434,7 @@ SelectorBond::~SelectorBond()
 
 const char *SelectorBond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorBond>());
+    return Sire::typeName<SelectorBond>();
 }
 
 SelectorBond &SelectorBond::operator=(const SelectorBond &other)
@@ -521,8 +521,8 @@ SelectorBond SelectorBond::add(const Bond &bond) const
     {
         throw SireError::incompatible_error(QObject::tr("You cannot add bonds from a different molecule (%1) to "
                                                         "a set of bonds from molecule %2.")
-                                                .arg(bond.data().number())
-                                                .arg(this->data().number()),
+                                                .arg(bond.data().number().value())
+                                                .arg(this->data().number().value()),
                                             CODELOC);
     }
 

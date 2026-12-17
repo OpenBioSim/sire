@@ -40,7 +40,7 @@ namespace SireMol
 
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomCharges);
+SIRE_DECLARE_METATYPE(SireMol::AtomCharges);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireUnits::Dimension::Charge, SireMol::AtomCharges)
 

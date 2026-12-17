@@ -359,7 +359,7 @@ SelectorMDihedral::~SelectorMDihedral()
 
 const char *SelectorMDihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorMDihedral>());
+    return Sire::typeName<SelectorMDihedral>();
 }
 
 SelectorMDihedral &SelectorMDihedral::operator=(const SelectorMDihedral &other)
@@ -1252,11 +1252,7 @@ bool SelectorMDihedral::hasMetadata(const SireBase::PropertyName &key, const Sir
 template <class T>
 inline QSet<T> _to_set(const QList<T> &l)
 {
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-    return l.toSet();
-#else
     return QSet<T>(l.constBegin(), l.constEnd());
-#endif
 }
 
 QStringList SelectorMDihedral::propertyKeys() const

@@ -215,7 +215,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomCoords);
+SIRE_DECLARE_METATYPE(SireMol::AtomCoords);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireMaths::Vector, SireMol::AtomCoords)
 

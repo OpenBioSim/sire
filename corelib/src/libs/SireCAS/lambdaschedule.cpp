@@ -71,8 +71,8 @@ QDataStream &operator<<(QDataStream &ds, const LambdaSchedule &schedule)
     SharedDataStream sds(ds);
 
     sds << schedule.constant_values
-        << schedule.force_names
-        << schedule.lever_names << schedule.stage_names
+        << plainList(schedule.force_names)
+        << plainList(schedule.lever_names) << plainList(schedule.stage_names)
         << schedule.default_equations
         << schedule.stage_equations
         << schedule.mol_schedules
@@ -101,9 +101,9 @@ QDataStream &operator>>(QDataStream &ds, LambdaSchedule &schedule)
         sds >> schedule.constant_values;
 
         if (v >= 3)
-            sds >> schedule.force_names;
+            sds >> plainList(schedule.force_names);
 
-        sds >> schedule.lever_names >> schedule.stage_names >>
+        sds >> plainList(schedule.lever_names) >> plainList(schedule.stage_names) >>
             schedule.default_equations >> schedule.stage_equations;
 
         if (v >= 2)
@@ -242,7 +242,7 @@ const char *LambdaSchedule::what() const
 
 const char *LambdaSchedule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LambdaSchedule>());
+    return Sire::typeName<LambdaSchedule>();
 }
 
 bool LambdaSchedule::isNull() const

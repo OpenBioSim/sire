@@ -163,7 +163,7 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::ComplexValues)
+SIRE_DECLARE_METATYPE(SireCAS::ComplexValues)
 
 SIRE_EXPOSE_CLASS(SireCAS::ComplexValues)
 

@@ -332,11 +332,11 @@ namespace SireCAS
 
 } // namespace SireCAS
 
-Q_DECLARE_METATYPE(SireCAS::PowerConstant)
-Q_DECLARE_METATYPE(SireCAS::IntegerPower)
-Q_DECLARE_METATYPE(SireCAS::RationalPower)
-Q_DECLARE_METATYPE(SireCAS::RealPower)
-Q_DECLARE_METATYPE(SireCAS::ComplexPower)
+SIRE_DECLARE_METATYPE(SireCAS::PowerConstant)
+SIRE_DECLARE_METATYPE(SireCAS::IntegerPower)
+SIRE_DECLARE_METATYPE(SireCAS::RationalPower)
+SIRE_DECLARE_METATYPE(SireCAS::RealPower)
+SIRE_DECLARE_METATYPE(SireCAS::ComplexPower)
 
 SIRE_EXPOSE_CLASS(SireCAS::PowerConstant)
 SIRE_EXPOSE_CLASS(SireCAS::IntegerPower)

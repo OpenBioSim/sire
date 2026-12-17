@@ -115,7 +115,7 @@ namespace Squire
 
 } // namespace Squire
 
-Q_DECLARE_METATYPE(Squire::QMChargeConstraint)
+SIRE_DECLARE_METATYPE(Squire::QMChargeConstraint)
 
 SIRE_EXPOSE_CLASS(Squire::QMChargeConstraint)
 

@@ -390,11 +390,11 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::NullGeometryPerturbation)
-Q_DECLARE_METATYPE(SireMol::GeometryPerturbations)
-Q_DECLARE_METATYPE(SireMol::BondPerturbation)
-Q_DECLARE_METATYPE(SireMol::AnglePerturbation)
-Q_DECLARE_METATYPE(SireMol::DihedralPerturbation)
+SIRE_DECLARE_METATYPE(SireMol::NullGeometryPerturbation)
+SIRE_DECLARE_METATYPE(SireMol::GeometryPerturbations)
+SIRE_DECLARE_METATYPE(SireMol::BondPerturbation)
+SIRE_DECLARE_METATYPE(SireMol::AnglePerturbation)
+SIRE_DECLARE_METATYPE(SireMol::DihedralPerturbation)
 
 SIRE_EXPOSE_CLASS(SireMol::GeometryPerturbation)
 SIRE_EXPOSE_CLASS(SireMol::NullGeometryPerturbation)

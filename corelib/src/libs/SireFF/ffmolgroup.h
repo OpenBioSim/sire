@@ -257,7 +257,7 @@ namespace SireFF
 
 } // end of namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::FFMolGroup);
+SIRE_DECLARE_METATYPE(SireFF::FFMolGroup);
 
 SIRE_EXPOSE_CLASS(SireFF::FFMolGroup)
 

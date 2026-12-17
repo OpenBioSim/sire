@@ -27,16 +27,16 @@
 #include <Python.h>
 #include <boost/python.hpp>
 
-#include <QVector>
 #include <QSet>
+#include <QVector>
 
 #include <boost/tuple/tuple.hpp>
 
-#include "Helpers/convertlist.hpp"
+#include "Base/convertpackedarray.hpp"
 #include "Helpers/convertdict.hpp"
+#include "Helpers/convertlist.hpp"
 #include "Helpers/convertset.hpp"
 #include "Helpers/tuples.hpp"
-#include "Base/convertpackedarray.hpp"
 
 #include "SireUnits/dimensions.h"
 #include "SireUnits/generalunit.h"
@@ -49,36 +49,38 @@ using boost::python::register_tuple;
 
 void register_SireUnits_containers()
 {
-  register_list<QVector<Dimension::Charge>>();
-  register_list<QVector<Dimension::Mass>>();
-  register_list<QVector<Dimension::MolarMass>>();
-  register_list<QVector<Dimension::Length>>();
-  register_list<QVector<Dimension::MolarEnergy>>();
-  register_list<QVector<Dimension::Angle>>();
-  register_list<QVector<Dimension::Time>>();
-  register_list<QVector<Dimension::Quantity>>();
+    register_list<QVector<Dimension::Charge>>();
+    register_list<QVector<Dimension::Mass>>();
+    register_list<QVector<Dimension::MolarMass>>();
+    register_list<QVector<Dimension::Length>>();
+    register_list<QVector<Dimension::MolarEnergy>>();
+    register_list<QVector<Dimension::Angle>>();
+    register_list<QVector<Dimension::Time>>();
+    register_list<QVector<Dimension::Quantity>>();
 
-  register_list<QVector<Dimension::HarmonicBondConstant>>();
-  register_list<QVector<Dimension::HarmonicAngleConstant>>();
+    register_list<QVector<Dimension::HarmonicBondConstant>>();
+    register_list<QVector<Dimension::HarmonicAngleConstant>>();
 
-  register_list<QList<Dimension::Charge>>();
-  register_list<QList<Dimension::Mass>>();
-  register_list<QList<Dimension::MolarMass>>();
-  register_list<QList<Dimension::Length>>();
-  register_list<QList<Dimension::MolarEnergy>>();
-  register_list<QList<Dimension::Angle>>();
-  register_list<QList<Dimension::Time>>();
-  register_list<QList<Dimension::Quantity>>();
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+    register_list<QList<Dimension::Charge>>();
+    register_list<QList<Dimension::Mass>>();
+    register_list<QList<Dimension::MolarMass>>();
+    register_list<QList<Dimension::Length>>();
+    register_list<QList<Dimension::MolarEnergy>>();
+    register_list<QList<Dimension::Angle>>();
+    register_list<QList<Dimension::Time>>();
+    register_list<QList<Dimension::Quantity>>();
 
-  register_list<QList<Dimension::HarmonicBondConstant>>();
-  register_list<QList<Dimension::HarmonicAngleConstant>>();
+    register_list<QList<Dimension::HarmonicBondConstant>>();
+    register_list<QList<Dimension::HarmonicAngleConstant>>();
 
-  register_list<QList<Dimension::GeneralUnit>>();
-  register_list<QVector<Dimension::GeneralUnit>>();
-  register_list<QVector<QVector<Dimension::GeneralUnit>>>();
-  register_dict<QHash<QString, Dimension::GeneralUnit>>();
+    register_list<QList<Dimension::GeneralUnit>>();
+#endif
+    register_list<QVector<Dimension::GeneralUnit>>();
+    register_list<QVector<QVector<Dimension::GeneralUnit>>>();
+    register_dict<QHash<QString, Dimension::GeneralUnit>>();
 
-  register_PackedArray<SireBase::PackedArray2D<Dimension::Charge>>();
-  register_PackedArray<SireBase::PackedArray2D<Dimension::Mass>>();
-  register_PackedArray<SireBase::PackedArray2D<Dimension::MolarMass>>();
+    register_PackedArray<SireBase::PackedArray2D<Dimension::Charge>>();
+    register_PackedArray<SireBase::PackedArray2D<Dimension::Mass>>();
+    register_PackedArray<SireBase::PackedArray2D<Dimension::MolarMass>>();
 }

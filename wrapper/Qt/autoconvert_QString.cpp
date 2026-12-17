@@ -26,14 +26,13 @@
 
 #include <Python.h>
 
-#include <boost/python.hpp>
-#include <QString>
-#include <QRegExp>
 #include <QDebug>
+#include <QString>
+#include <boost/python.hpp>
 #include <wchar.h>
 
-#include "Helpers/str.hpp"
 #include "Helpers/release_gil_policy.hpp"
+#include "Helpers/str.hpp"
 
 using namespace boost::python;
 
@@ -42,13 +41,13 @@ using namespace boost::python;
 */
 struct qstring_to_python_string
 {
-    static PyObject* convert(const QString &cpp_string)
+    static PyObject *convert(const QString &cpp_string)
     {
         auto raii = boost::python::release_gil_policy::acquire_gil();
 
-        //get Qt to encode the string as UTF8, which python can then decode
-        // - this is probably not as efficient as it could be, but Sire
-        //   is not a text processing app ;-)
+        // get Qt to encode the string as UTF8, which python can then decode
+        //  - this is probably not as efficient as it could be, but Sire
+        //    is not a text processing app ;-)
         QByteArray utf8 = cpp_string.toUtf8();
 
         if (utf8.isEmpty())
@@ -61,7 +60,7 @@ struct qstring_to_python_string
 };
 
 /** This is the QString __str__ function */
-PyObject* QString__str__(QString const& s)
+PyObject *QString__str__(QString const &s)
 {
     PyObject *unicode_object = qstring_to_python_string::convert(s);
 
@@ -81,11 +80,11 @@ PyObject* QString__str__(QString const& s)
 }
 
 /** This function convert a python string or unicode to a QString */
-void QString_from_python_str_or_unicode( PyObject* obj_ptr,
-                                         converter::rvalue_from_python_stage1_data* data )
+void QString_from_python_str_or_unicode(PyObject *obj_ptr,
+                                        converter::rvalue_from_python_stage1_data *data)
 {
     // First, convert the object to a python unicode object
-    PyObject* unicode_object;
+    PyObject *unicode_object;
 
     if (PyUnicode_Check(obj_ptr))
     {
@@ -107,14 +106,14 @@ void QString_from_python_str_or_unicode( PyObject* obj_ptr,
     }
     else
     {
-        //we should never get here!!!
+        // we should never get here!!!
         return;
     }
 
-    //now convert the Python unicode string to UTF-8
-    PyObject *utf8 = PyUnicode_AsUTF8String( unicode_object );
+    // now convert the Python unicode string to UTF-8
+    PyObject *utf8 = PyUnicode_AsUTF8String(unicode_object);
 
-    //we now don't need to the unicode string anymore
+    // we now don't need to the unicode string anymore
     Py_DECREF(unicode_object);
 
     if (utf8 == 0)
@@ -124,7 +123,7 @@ void QString_from_python_str_or_unicode( PyObject* obj_ptr,
         boost::python::throw_error_already_set();
     }
 
-    //get the raw buffer from the string
+    // get the raw buffer from the string
     char *utf8_string;
     Py_ssize_t utf8_nchars;
     int ok = PyBytes_AsStringAndSize(utf8, &utf8_string, &utf8_nchars);
@@ -137,7 +136,7 @@ void QString_from_python_str_or_unicode( PyObject* obj_ptr,
         boost::python::throw_error_already_set();
     }
 
-    //use Qt to convert the UTF8 string to QString unicode
+    // use Qt to convert the UTF8 string to QString unicode
     QString unicode_qstring;
 
     if (utf8_nchars > 0)
@@ -145,7 +144,7 @@ void QString_from_python_str_or_unicode( PyObject* obj_ptr,
 
     Py_DECREF(utf8);
 
-    void* storage = ((converter::rvalue_from_python_storage<QString>*) data)->storage.bytes;
+    void *storage = ((converter::rvalue_from_python_storage<QString> *)data)->storage.bytes;
     new (storage) QString(unicode_qstring);
     data->convertible = storage;
 }
@@ -155,28 +154,28 @@ struct QString_from_python
 {
     QString_from_python()
     {
-        converter::registry::push_back(  &convertible,
-                                         &construct,
-                                         type_id<QString>() );
+        converter::registry::push_back(&convertible,
+                                       &construct,
+                                       type_id<QString>());
     }
 
     /** Can the python object pointed to by 'obj_ptr' be converted
         to a QString?
     */
-    static void* convertible(PyObject* obj_ptr)
+    static void *convertible(PyObject *obj_ptr)
     {
-        if ( PyBytes_Check(obj_ptr) or
-             PyUnicode_Check(obj_ptr) )
-                return obj_ptr;
+        if (PyBytes_Check(obj_ptr) or
+            PyUnicode_Check(obj_ptr))
+            return obj_ptr;
         else
             return 0;
     }
 
     /** Perform the actual conversion */
-    static void construct(  PyObject* obj_ptr,
-                            converter::rvalue_from_python_stage1_data* data)
+    static void construct(PyObject *obj_ptr,
+                          converter::rvalue_from_python_stage1_data *data)
     {
-        //use python-qt conversion function
+        // use python-qt conversion function
         auto raii = boost::python::release_gil_policy::acquire_gil();
         QString_from_python_str_or_unicode(obj_ptr, data);
     }
@@ -192,5 +191,5 @@ struct QString_from_python
 void autoconvert_QString()
 {
     QString_from_python();
-    to_python_converter< QString, qstring_to_python_string >();
+    to_python_converter<QString, qstring_to_python_string>();
 }

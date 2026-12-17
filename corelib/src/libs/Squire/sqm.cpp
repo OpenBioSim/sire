@@ -52,6 +52,8 @@
 #include "SireStream/shareddatastream.h"
 
 #include <QDebug>
+#include <QIODevice>
+#include <QRegularExpression>
 #include <QTime>
 
 using namespace Squire;
@@ -587,7 +589,8 @@ double SQM::extractEnergy(QFile &sqm_output) const
 
     // the energy is written on the line that looks like this;
     // Total SCF energy    =      -8037.75735154 kcal/mol  (     -348.54331345 eV)
-    QRegExp regexp("Total\\s+SCF\\s+energy\\s*=\\s*([-\\d\\.]+)", Qt::CaseInsensitive);
+    const QRegularExpression regexp("Total\\s+SCF\\s+energy\\s*=\\s*([-\\d\\.]+)",
+                                    QRegularExpression::CaseInsensitiveOption);
 
     QStringList lines;
 
@@ -596,10 +599,12 @@ double SQM::extractEnergy(QFile &sqm_output) const
         QString line = ts.readLine();
         lines.append(line);
 
-        if (regexp.indexIn(line) != -1)
+        const auto match = regexp.match(line);
+
+        if (match.hasMatch())
         {
             // we've found the "Total SCF energy" line
-            QString num = regexp.cap(1);
+            QString num = match.captured(1);
 
             bool ok;
 
@@ -607,7 +612,7 @@ double SQM::extractEnergy(QFile &sqm_output) const
 
             if (not ok)
                 throw SireError::process_error(
-                    QObject::tr("The energy obtained from SQM is garbled (%1) - %2.").arg(regexp.cap(1), regexp.cap(0)),
+                    QObject::tr("The energy obtained from SQM is garbled (%1) - %2.").arg(match.captured(1), match.captured(0)),
                     CODELOC);
 
             // the energy is already in kcal mol-1
@@ -627,10 +632,12 @@ double SQM::extractEnergy(QFile &sqm_output) const
         QString line = ts2.readLine();
         lines.append(line);
 
-        if (regexp.indexIn(line) != -1)
+        const auto match = regexp.match(line);
+
+        if (match.hasMatch())
         {
             // we've found the "SCF energy" line
-            QString num = regexp.cap(1);
+            QString num = match.captured(1);
 
             bool ok;
 
@@ -638,7 +645,7 @@ double SQM::extractEnergy(QFile &sqm_output) const
 
             if (not ok)
                 throw SireError::process_error(
-                    QObject::tr("The energy obtained from SQM is garbled (%1) - %2.").arg(regexp.cap(1), regexp.cap(0)),
+                    QObject::tr("The energy obtained from SQM is garbled (%1) - %2.").arg(match.captured(1), match.captured(0)),
                     CODELOC);
 
             // the energy is already in kcal mol-1
@@ -914,5 +921,5 @@ QVector<MolarEnergy> SQM::calculatePotential(const QMPotential::Molecules &molec
 
 const char *SQM::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SQM>());
+    return Sire::typeName<SQM>();
 }

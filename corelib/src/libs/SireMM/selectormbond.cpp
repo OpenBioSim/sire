@@ -304,7 +304,7 @@ SelectorMBond::~SelectorMBond()
 
 const char *SelectorMBond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorMBond>());
+    return Sire::typeName<SelectorMBond>();
 }
 
 SelectorMBond &SelectorMBond::operator=(const SelectorMBond &other)
@@ -1197,11 +1197,7 @@ bool SelectorMBond::hasMetadata(const SireBase::PropertyName &key, const SireBas
 template <class T>
 inline QSet<T> _to_set(const QList<T> &l)
 {
-#if QT_VERSION < QT_VERSION_CHECK(5, 14, 0)
-    return l.toSet();
-#else
     return QSet<T>(l.constBegin(), l.constEnd());
-#endif
 }
 
 QStringList SelectorMBond::propertyKeys() const

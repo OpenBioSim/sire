@@ -2050,7 +2050,7 @@ EditMolInfo &EditMolInfo::operator=(const EditMolInfo &other)
 /** Return a string representation */
 QString EditMolInfo::toString() const
 {
-    return QObject::tr("EditMolInfo( %1 : %2 )").arg(this->molName()).arg(this->molNum());
+    return QObject::tr("EditMolInfo( %1 : %2 )").arg(this->molName()).arg(this->molNum().value());
 }
 
 /** Clone this info */
@@ -2145,7 +2145,7 @@ QList<AtomIdx> EditMolInfo::map(AtomNum num) const
 
     if (atomidxs.isEmpty())
         throw SireMol::missing_atom(
-            QObject::tr("There is no atom with number %1 in the molecule called \"%2\".").arg(num).arg(d->molname),
+            QObject::tr("There is no atom with number %1 in the molecule called \"%2\".").arg(num.value()).arg(d->molname),
             CODELOC);
 
     return atomidxs;
@@ -2229,7 +2229,7 @@ QList<ResIdx> EditMolInfo::map(ResNum num) const
 
     if (residxs.isEmpty())
         throw SireMol::missing_residue(
-            QObject::tr("There are no residues with number %1 in the molecule called \"%2\".").arg(num).arg(d->molname),
+            QObject::tr("There are no residues with number %1 in the molecule called \"%2\".").arg(num.value()).arg(d->molname),
             CODELOC);
 
     return residxs;
@@ -2618,7 +2618,7 @@ ChainIdx EditMolInfo::parentChain(ResIdx residx) const
 
     if (chainidx.isNull())
         throw SireMol::missing_residue(
-            QObject::tr("The residue %1:%2 is not part of any chain.").arg(residue.name).arg(residue.number), CODELOC);
+            QObject::tr("The residue %1:%2 is not part of any chain.").arg(residue.name).arg(residue.number.value()), CODELOC);
 
     return chainidx;
 }
@@ -2648,7 +2648,7 @@ ResIdx EditMolInfo::parentResidue(AtomIdx atomidx) const
 
     if (residx.isNull())
         throw SireMol::missing_residue(
-            QObject::tr("The atom %1:%2 is not part of any residue.").arg(atom.name).arg(atom.number), CODELOC);
+            QObject::tr("The atom %1:%2 is not part of any residue.").arg(atom.name).arg(atom.number.value()), CODELOC);
 
     return residx;
 }
@@ -2676,7 +2676,7 @@ CGIdx EditMolInfo::parentCutGroup(AtomIdx atomidx) const
 
     if (cgidx.isNull())
         throw SireMol::missing_cutgroup(
-            QObject::tr("The atom %1:%2 is not part of any CutGroup.").arg(atom.name).arg(atom.number), CODELOC);
+            QObject::tr("The atom %1:%2 is not part of any CutGroup.").arg(atom.name).arg(atom.number.value()), CODELOC);
 
     return cgidx;
 }
@@ -2694,7 +2694,7 @@ SegIdx EditMolInfo::parentSegment(AtomIdx atomidx) const
 
     if (segidx.isNull())
         throw SireMol::missing_segment(
-            QObject::tr("The atom %1:%2 is not part of any segment.").arg(atom.name).arg(atom.number), CODELOC);
+            QObject::tr("The atom %1:%2 is not part of any segment.").arg(atom.name).arg(atom.number.value()), CODELOC);
 
     return segidx;
 }
@@ -3712,7 +3712,7 @@ quint32 StructureEditor::cutGroupParentOfAtom(quint32 uid) const
 
     if (atom.cg_parent == 0)
         throw SireMol::missing_cutgroup(
-            QObject::tr("The atom at index %1 is not part of a CutGroup.").arg(this->atomIdx(uid)), CODELOC);
+            QObject::tr("The atom at index %1 is not part of a CutGroup.").arg(this->atomIdx(uid).value()), CODELOC);
 
     return atom.cg_parent;
 }
@@ -3731,7 +3731,7 @@ quint32 StructureEditor::residueParentOfAtom(quint32 uid) const
 
     if (atom.res_parent == 0)
         throw SireMol::missing_residue(
-            QObject::tr("The atom at index %1 is not part of a residue.").arg(this->atomIdx(uid)), CODELOC);
+            QObject::tr("The atom at index %1 is not part of a residue.").arg(this->atomIdx(uid).value()), CODELOC);
 
     return atom.res_parent;
 }
@@ -3750,7 +3750,7 @@ quint32 StructureEditor::chainParentOfResidue(quint32 uid) const
 
     if (residue.chain_parent == 0)
         throw SireMol::missing_chain(
-            QObject::tr("The residue at index %1 is not part of a chain.").arg(this->resIdx(uid)), CODELOC);
+            QObject::tr("The residue at index %1 is not part of a chain.").arg(this->resIdx(uid).value()), CODELOC);
 
     return residue.chain_parent;
 }
@@ -3781,7 +3781,7 @@ quint32 StructureEditor::segmentParentOfAtom(quint32 uid) const
 
     if (atom.seg_parent == 0)
         throw SireMol::missing_segment(
-            QObject::tr("The atom at index %1 is not part of a segment.").arg(this->atomIdx(uid)), CODELOC);
+            QObject::tr("The atom at index %1 is not part of a segment.").arg(this->atomIdx(uid).value()), CODELOC);
 
     return atom.seg_parent;
 }

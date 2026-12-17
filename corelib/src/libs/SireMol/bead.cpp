@@ -152,7 +152,7 @@ bool Bead::operator!=(const Bead &other) const
 
 const char *Bead::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Bead>());
+    return Sire::typeName<Bead>();
 }
 
 Bead *Bead::clone() const
@@ -171,7 +171,7 @@ QString Bead::toString() const
     if (beadidx.isNull())
         return QObject::tr("Bead::null");
     else
-        return QObject::tr("Bead( %1 : %2 : %3 )").arg(beadidx).arg(this->data().name()).arg(bdng.read().toString());
+        return QObject::tr("Bead( %1 : %2 : %3 )").arg(beadidx.value()).arg(this->data().name()).arg(bdng.read().toString());
 }
 
 /** Return if this is an empty bead */

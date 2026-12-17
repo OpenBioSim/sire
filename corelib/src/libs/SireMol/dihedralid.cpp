@@ -373,7 +373,7 @@ const AtomID &DihedralID::atom3() const
 
 const char *DihedralID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<DihedralID>());
+    return Sire::typeName<DihedralID>();
 }
 
 DihedralID *DihedralID::clone() const

@@ -99,7 +99,7 @@ namespace SireSystem
         std::shared_ptr<MonitorID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const MonitorIdentifier &monid)
+    SIRE_ALWAYS_INLINE size_t qHash(const MonitorIdentifier &monid)
     {
         return monid.hash();
     }
@@ -108,10 +108,10 @@ namespace SireSystem
 
 #include "monitorname.h"
 
-Q_DECLARE_METATYPE(SireID::Specify<SireSystem::MonitorID>)
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireSystem::MonitorID>)
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireSystem::MonitorID>)
+SIRE_DECLARE_METATYPE(SireID::Specify<SireSystem::MonitorID>)
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireSystem::MonitorID>)
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireSystem::MonitorID>)
 
-Q_DECLARE_METATYPE(SireSystem::MonitorIdentifier);
+SIRE_DECLARE_METATYPE(SireSystem::MonitorIdentifier);
 
 #endif

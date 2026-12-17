@@ -347,8 +347,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::ResEditor);
-Q_DECLARE_METATYPE(SireMol::ResStructureEditor);
+SIRE_DECLARE_METATYPE(SireMol::ResEditor);
+SIRE_DECLARE_METATYPE(SireMol::ResStructureEditor);
 
 SIRE_EXPOSE_CLASS(SireMol::ResEditor)
 SIRE_EXPOSE_CLASS(SireMol::ResStructureEditor)

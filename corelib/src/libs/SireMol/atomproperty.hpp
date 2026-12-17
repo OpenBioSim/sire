@@ -32,12 +32,12 @@
 #include "SireBase/convert_property.hpp"
 #include "SireBase/qvariant_metatype.h"
 
-#include "atomselection.h"
 #include "atomidxmapping.h"
+#include "atomselection.h"
+#include "getghostparam.hpp"
 #include "moleculeinfo.h"
 #include "moleculeinfodata.h"
 #include "molviewproperty.h"
-#include "getghostparam.hpp"
 
 #include "SireBase/packedarray2d.hpp"
 #include "SireBase/quickcopy.hpp"
@@ -273,7 +273,7 @@ namespace SireMol
             throw SireError::invalid_cast(QObject::tr("It is not possible to convert the value of type %1 to "
                                                       "type %2, as is required for storing in the AtomProperty %3.")
                                               .arg(value.typeName())
-                                              .arg(QMetaType::typeName(qMetaTypeId<T>()))
+                                              .arg(Sire::typeName<T>())
                                               .arg(this->what()),
                                           CODELOC);
         }
@@ -429,7 +429,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *AtomProperty<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<AtomProperty<T>>());
+        return Sire::typeName<AtomProperty<T>>();
     }
 
     /** Return the array of properties for the atoms in the CutGroup
@@ -1150,7 +1150,7 @@ namespace SireMol
             vals_array[i] = this->at(moldata.cgAtomIdx(i));
         }
 
-        return AtomProperty<T>(vals);
+        return AtomProperty<T>(PackedArray2D<T>(vals));
     }
 
     /** Divide the AtomProperty into beads according to the passed atom selections,
@@ -1313,11 +1313,11 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireMol::AtomPr
 /////// Declare the basic types
 ///////
 
-Q_DECLARE_METATYPE(SireMol::AtomStringProperty);
-Q_DECLARE_METATYPE(SireMol::AtomIntProperty);
-Q_DECLARE_METATYPE(SireMol::AtomFloatProperty);
-Q_DECLARE_METATYPE(SireMol::AtomVariantProperty);
-Q_DECLARE_METATYPE(SireMol::AtomPropertyProperty);
+SIRE_DECLARE_METATYPE(SireMol::AtomStringProperty);
+SIRE_DECLARE_METATYPE(SireMol::AtomIntProperty);
+SIRE_DECLARE_METATYPE(SireMol::AtomFloatProperty);
+SIRE_DECLARE_METATYPE(SireMol::AtomVariantProperty);
+SIRE_DECLARE_METATYPE(SireMol::AtomPropertyProperty);
 
 SIRE_EXPOSE_CLASS(SireMol::AtomProp)
 

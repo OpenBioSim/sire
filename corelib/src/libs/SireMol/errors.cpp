@@ -30,107 +30,107 @@ using namespace SireMol;
 
 const char *missing_atom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_atom>());
+    return Sire::typeName<missing_atom>();
 }
 
 const char *duplicate_atom::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_atom>());
+    return Sire::typeName<duplicate_atom>();
 }
 
 const char *missing_residue::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_residue>());
+    return Sire::typeName<missing_residue>();
 }
 
 const char *duplicate_residue::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_residue>());
+    return Sire::typeName<duplicate_residue>();
 }
 
 const char *missing_cutgroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_cutgroup>());
+    return Sire::typeName<missing_cutgroup>();
 }
 
 const char *duplicate_cutgroup::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_cutgroup>());
+    return Sire::typeName<duplicate_cutgroup>();
 }
 
 const char *missing_chain::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_chain>());
+    return Sire::typeName<missing_chain>();
 }
 
 const char *duplicate_chain::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_chain>());
+    return Sire::typeName<duplicate_chain>();
 }
 
 const char *missing_segment::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_segment>());
+    return Sire::typeName<missing_segment>();
 }
 
 const char *duplicate_segment::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_segment>());
+    return Sire::typeName<duplicate_segment>();
 }
 
 const char *missing_group::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_group>());
+    return Sire::typeName<missing_group>();
 }
 
 const char *duplicate_group::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_group>());
+    return Sire::typeName<duplicate_group>();
 }
 
 const char *missing_molecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_molecule>());
+    return Sire::typeName<missing_molecule>();
 }
 
 const char *duplicate_molecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<duplicate_molecule>());
+    return Sire::typeName<duplicate_molecule>();
 }
 
 const char *template_error::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<template_error>());
+    return Sire::typeName<template_error>();
 }
 
 const char *anchor_error::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<anchor_error>());
+    return Sire::typeName<anchor_error>();
 }
 
 const char *ring_error::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ring_error>());
+    return Sire::typeName<ring_error>();
 }
 
 const char *incompatible_molecule::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<incompatible_molecule>());
+    return Sire::typeName<incompatible_molecule>();
 }
 
 const char *missing_bond::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_bond>());
+    return Sire::typeName<missing_bond>();
 }
 
 const char *missing_angle::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_angle>());
+    return Sire::typeName<missing_angle>();
 }
 
 const char *missing_dihedral::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<missing_dihedral>());
+    return Sire::typeName<missing_dihedral>();
 }
 
 static const RegisterMetaType<missing_atom> r_matom;

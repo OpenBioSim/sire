@@ -79,7 +79,7 @@ void ComponentGradients::checkSane() const
     if (grads.isEmpty())
         return;
 
-    const FreeEnergyMonitor &first = grads.constBegin().value();
+    const FreeEnergyMonitor &first = grads.first();
 
     for (QMap<double, FreeEnergyMonitor>::const_iterator it = grads.constBegin(); it != grads.constEnd(); ++it)
     {
@@ -217,7 +217,7 @@ bool ComponentGradients::operator!=(const ComponentGradients &other) const
 
 const char *ComponentGradients::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ComponentGradients>());
+    return Sire::typeName<ComponentGradients>();
 }
 
 const char *ComponentGradients::what() const
@@ -693,7 +693,7 @@ bool TIComponents::operator!=(const TIComponents &other) const
 
 const char *TIComponents::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TIComponents>());
+    return Sire::typeName<TIComponents>();
 }
 
 const char *TIComponents::what() const

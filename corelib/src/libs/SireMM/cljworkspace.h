@@ -142,7 +142,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::CLJWorkspace)
+SIRE_DECLARE_METATYPE(SireMM::CLJWorkspace)
 
 SIRE_EXPOSE_CLASS(SireMM::CLJWorkspace)
 

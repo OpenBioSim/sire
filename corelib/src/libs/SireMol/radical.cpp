@@ -134,7 +134,7 @@ bool Radical::operator!=(const Radical &other) const
 
 const char *Radical::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Radical>());
+    return Sire::typeName<Radical>();
 }
 
 QString Radical::toString() const

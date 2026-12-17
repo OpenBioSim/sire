@@ -107,13 +107,13 @@ namespace SireMol
         std::shared_ptr<MolID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const MolIdentifier &molid)
+    SIRE_ALWAYS_INLINE size_t qHash(const MolIdentifier &molid)
     {
         return molid.hash();
     }
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::MolIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::MolIdentifier);
 
 #endif

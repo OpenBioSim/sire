@@ -336,7 +336,7 @@ ZmatrixMaker::~ZmatrixMaker()
 
 const char *ZmatrixMaker::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ZmatrixMaker>());
+    return Sire::typeName<ZmatrixMaker>();
 }
 
 /** Load the zmatrix templates specified in &templatefile*/

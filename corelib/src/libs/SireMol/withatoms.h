@@ -272,10 +272,10 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::ResWithAtoms)
-Q_DECLARE_METATYPE(SireMol::CGsWithAtoms)
-Q_DECLARE_METATYPE(SireMol::ChainsWithAtoms)
-Q_DECLARE_METATYPE(SireMol::SegsWithAtoms)
+SIRE_DECLARE_METATYPE(SireMol::ResWithAtoms)
+SIRE_DECLARE_METATYPE(SireMol::CGsWithAtoms)
+SIRE_DECLARE_METATYPE(SireMol::ChainsWithAtoms)
+SIRE_DECLARE_METATYPE(SireMol::SegsWithAtoms)
 
 SIRE_EXPOSE_CLASS(SireMol::ResWithAtoms)
 SIRE_EXPOSE_CLASS(SireMol::CGsWithAtoms)

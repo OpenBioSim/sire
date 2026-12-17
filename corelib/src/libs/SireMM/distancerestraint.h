@@ -351,9 +351,9 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::DistanceRestraint)
-Q_DECLARE_METATYPE(SireMM::DoubleDistanceRestraint)
-Q_DECLARE_METATYPE(SireMM::TripleDistanceRestraint)
+SIRE_DECLARE_METATYPE(SireMM::DistanceRestraint)
+SIRE_DECLARE_METATYPE(SireMM::DoubleDistanceRestraint)
+SIRE_DECLARE_METATYPE(SireMM::TripleDistanceRestraint)
 
 SIRE_EXPOSE_CLASS(SireMM::DistanceRestraint)
 SIRE_EXPOSE_CLASS(SireMM::DoubleDistanceRestraint)

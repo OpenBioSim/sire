@@ -206,9 +206,9 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::NullBondHunter)
-Q_DECLARE_METATYPE(SireMol::CovalentBondHunter)
-Q_DECLARE_METATYPE(SireMol::ChemicalBondHunter)
+SIRE_DECLARE_METATYPE(SireMol::NullBondHunter)
+SIRE_DECLARE_METATYPE(SireMol::CovalentBondHunter)
+SIRE_DECLARE_METATYPE(SireMol::ChemicalBondHunter)
 
 SIRE_EXPOSE_CLASS(SireMol::BondHunter)
 SIRE_EXPOSE_CLASS(SireMol::NullBondHunter)

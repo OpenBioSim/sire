@@ -310,10 +310,10 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::RelFromMass);
-Q_DECLARE_METATYPE(SireMol::RelFromNumber);
-Q_DECLARE_METATYPE(SireMol::AbsFromMass);
-Q_DECLARE_METATYPE(SireMol::AbsFromNumber);
+SIRE_DECLARE_METATYPE(SireMol::RelFromMass);
+SIRE_DECLARE_METATYPE(SireMol::RelFromNumber);
+SIRE_DECLARE_METATYPE(SireMol::AbsFromMass);
+SIRE_DECLARE_METATYPE(SireMol::AbsFromNumber);
 
 SIRE_EXPOSE_CLASS(SireMol::WeightFunction)
 SIRE_EXPOSE_CLASS(SireMol::RelFromMass)

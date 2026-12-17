@@ -215,7 +215,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::OpenMMFrEnergyDT)
+SIRE_DECLARE_METATYPE(SireMove::OpenMMFrEnergyDT)
 
 SIRE_EXPOSE_CLASS(SireMove::OpenMMFrEnergyDT)
 
@@ -244,7 +244,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::OpenMMFrEnergyDT)
+SIRE_DECLARE_METATYPE(SireMove::OpenMMFrEnergyDT)
 
 #endif // SIRE_USE_OPENMM
 

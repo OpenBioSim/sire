@@ -25,8 +25,8 @@
 \*********************************************/
 
 #include <QDataStream>
-#include <QRegExp>
 #include <QReadWriteLock>
+#include <QRegularExpression>
 #include <cmath>
 
 #include <limits>
@@ -444,7 +444,7 @@ ElementData *ElementDB::element(int z) const
 
 ElementData *ElementDB::element(const QString &s) const
 {
-    const QRegExp numregexp("[0-9]");
+    static const QRegularExpression numregexp("[0-9]");
     // lowercase the name, remove spaces and numbers
     QString el = s.toLower().remove(numregexp).trimmed();
 
@@ -636,5 +636,5 @@ Element Element::elementWithMass(const MolarMass &molar_mass)
 
 const char *Element::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Element>());
+    return Sire::typeName<Element>();
 }

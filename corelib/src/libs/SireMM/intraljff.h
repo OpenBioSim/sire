@@ -50,11 +50,11 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::IntraLJFFBase);
-Q_DECLARE_METATYPE(SireMM::IntraLJFF);
+SIRE_DECLARE_METATYPE(SireMM::IntraLJFFBase);
+SIRE_DECLARE_METATYPE(SireMM::IntraLJFF);
 
-Q_DECLARE_METATYPE(SireMM::IntraGroupLJFFBase);
-Q_DECLARE_METATYPE(SireMM::IntraGroupLJFF);
+SIRE_DECLARE_METATYPE(SireMM::IntraGroupLJFFBase);
+SIRE_DECLARE_METATYPE(SireMM::IntraGroupLJFF);
 
 SIRE_EXPOSE_ALIAS(SireMM::LJPotentialInterface<SireMM::IntraLJPotential>,
                   SireMM::LJPotentialInterface_IntraLJPotential_)

@@ -213,7 +213,7 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::AABox)
+SIRE_DECLARE_METATYPE(SireVol::AABox)
 Q_DECLARE_TYPEINFO(SireVol::AABox, Q_MOVABLE_TYPE);
 
 SIRE_EXPOSE_CLASS(SireVol::AABox)

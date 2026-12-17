@@ -85,12 +85,12 @@ QDataStream &operator<<(QDataStream &, const SireBase::GlobalPropPtr<T> &);
 template <class T>
 QDataStream &operator>>(QDataStream &, SireBase::GlobalPropPtr<T> &);
 
-class QMutex;
+class QRecursiveMutex;
 
 namespace SireBase
 {
 
-    SIREBASE_EXPORT QMutex *globalLock();
+    SIREBASE_EXPORT QRecursiveMutex *globalLock();
 
     /** This is the base class of all properties that may be attached to a
         molecule. Properties are used to assign extra information to a molecule,
@@ -382,7 +382,7 @@ namespace SireBase
     {
 
         friend SIREBASE_EXPORT QDataStream & ::operator<< <>(QDataStream &, const PropPtr<T> &);
-        friend SIREBASE_EXPORT QDataStream & ::operator>><>(QDataStream &, PropPtr<T> &);
+        friend SIREBASE_EXPORT QDataStream & ::operator>> <>(QDataStream &, PropPtr<T> &);
 
     public:
         typedef T element_type;
@@ -441,7 +441,7 @@ namespace SireBase
     {
 
         friend SIREBASE_EXPORT QDataStream & ::operator<< <>(QDataStream &, const GlobalPropPtr<T> &);
-        friend SIREBASE_EXPORT QDataStream & ::operator>><>(QDataStream &, GlobalPropPtr<T> &);
+        friend SIREBASE_EXPORT QDataStream & ::operator>> <>(QDataStream &, GlobalPropPtr<T> &);
 
     public:
         GlobalPropPtr();
@@ -1213,8 +1213,8 @@ SIRE_OUTOFLINE_TEMPLATE QDataStream &operator>>(QDataStream &ds, SireBase::Globa
 
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
 
-Q_DECLARE_METATYPE(SireBase::NullProperty);
-Q_DECLARE_METATYPE(SireBase::PropertyPtr);
+SIRE_DECLARE_METATYPE(SireBase::NullProperty);
+SIRE_DECLARE_METATYPE(SireBase::PropertyPtr);
 
 SIRE_EXPOSE_CLASS(SireBase::Property)
 SIRE_EXPOSE_CLASS(SireBase::NullProperty)

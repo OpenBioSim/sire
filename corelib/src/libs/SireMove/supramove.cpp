@@ -205,5 +205,5 @@ void NullSupraMove::move(SupraSystem &, int, bool)
 
 const char *NullSupraMove::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullSupraMove>());
+    return Sire::typeName<NullSupraMove>();
 }

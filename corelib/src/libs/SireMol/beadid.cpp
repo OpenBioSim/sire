@@ -132,7 +132,7 @@ bool BeadIdx::operator==(const SireID::ID &other) const
 
 const char *BeadIdx::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BeadIdx>());
+    return Sire::typeName<BeadIdx>();
 }
 
 ///////
@@ -246,5 +246,5 @@ BeadNum *BeadNum::clone() const
 
 const char *BeadNum::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<BeadNum>());
+    return Sire::typeName<BeadNum>();
 }

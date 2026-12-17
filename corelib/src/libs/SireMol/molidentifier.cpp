@@ -224,7 +224,7 @@ QList<MolNum> MolIdentifier::map(const MolGroupsBase &molgroups) const
 
 const char *MolIdentifier::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolIdentifier>());
+    return Sire::typeName<MolIdentifier>();
 }
 
 MolIdentifier *MolIdentifier::clone() const

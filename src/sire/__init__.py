@@ -855,10 +855,6 @@ _can_lazy_import = "SIRE_NO_LAZY_IMPORT" not in _os.environ
 
 # Lazy import the modules for speed, and also to prevent pythonizing them
 # if the users wants to run in legacy mode.
-#
-# _lazy_module() doesn't execute anything regardless of call order - it
-# just registers a stub - so the order here is cosmetic; kept alphabetical.
-# See the eager fallback below for the one case where order does matter.
 if _can_lazy_import:
     analysis = _lazy_module("sire.analysis")
     base = _lazy_module("sire.base")
@@ -886,40 +882,46 @@ if _can_lazy_import:
     utils = _lazy_module("sire.utils")
     vol = _lazy_module("sire.vol")
 else:
-    # SIRE_NO_LAZY_IMPORT is set - import everything eagerly instead, so
-    # these are still bound as expected. Ordered to match
-    # _pythonize.py's _load_new_api_modules() (base first, then move, io,
-    # system, squire, mm, convert, ff, mol, analysis, cas, cluster, error,
-    # id, maths, morph, restraints, qt, stream, units, vol), with the
-    # modules pythonize doesn't force-load (options, qm, search, utils)
-    # appended at the end.
-    from . import (
-        base,
-        move,
-        io,
-        system,
-        squire,
-        mm,
-        convert,
-        ff,
-        mol,
-        analysis,
-        cas,
-        cluster,
-        error,
-        id,
-        maths,
-        morph,
-        restraints,
-        qt,
-        stream,
-        units,
-        vol,
-        options,
-        qm,
-        search,
-        utils,
-    )
+    # Import submodules on first access rather than eagerly, as importing
+    # them activates the new API, which would stop use_old_api() working.
+    _submodules = {
+        "analysis",
+        "base",
+        "cas",
+        "cluster",
+        "convert",
+        "error",
+        "ff",
+        "id",
+        "io",
+        "maths",
+        "mm",
+        "mol",
+        "morph",
+        "move",
+        "options",
+        "qm",
+        "qt",
+        "restraints",
+        "search",
+        "squire",
+        "stream",
+        "system",
+        "units",
+        "utils",
+        "vol",
+    }
+
+    def __getattr__(name):
+        if name in _submodules:
+            import importlib
+
+            return importlib.import_module(f"sire.{name}")
+
+        raise AttributeError(f"module 'sire' has no attribute '{name}'")
+
+    def __dir__():
+        return sorted(set(globals()) | _submodules)
 
 
 def _version_string():

@@ -91,7 +91,7 @@ void TitrationMove::_pvt_setTemperature(const Temperature &temperature)
 
 const char *TitrationMove::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<TitrationMove>());
+    return Sire::typeName<TitrationMove>();
 }
 
 const char *TitrationMove::what() const

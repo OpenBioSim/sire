@@ -264,7 +264,7 @@ QList<AtomIdx> Within::map(const MoleculeView &molview, const PropertyMap &map) 
 
 const char *Within::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Within>());
+    return Sire::typeName<Within>();
 }
 
 Within *Within::clone() const

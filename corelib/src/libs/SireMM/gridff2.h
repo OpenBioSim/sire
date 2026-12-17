@@ -249,7 +249,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::GridFF2)
+SIRE_DECLARE_METATYPE(SireMM::GridFF2)
 
 SIRE_EXPOSE_CLASS(SireMM::GridFF2)
 

@@ -31,10 +31,12 @@
 #include "SireError/printerror.h"
 
 #include "getbacktrace.h"
+#include "sireqmetatype.h"
 
 #include <sstream>
 
 #include <QDataStream>
+#include <QIODevice>
 #include <QThreadStorage>
 
 #include <QDebug>
@@ -262,7 +264,7 @@ exception::~exception() throw()
 exception *exception::clone() const
 {
     // get the ID number of this type
-    int id = QMetaType::type(this->what());
+    int id = Sire::metaTypeId(this->what());
 
     if (id == 0 or not QMetaType::isRegistered(id))
         throw SireError::unknown_type(QObject::tr("The exception with type \"%1\" does not appear to have been "
@@ -272,7 +274,7 @@ exception *exception::clone() const
                                           .arg(QMetaType::isRegistered(id)),
                                       CODELOC);
 
-    return static_cast<exception *>(QMetaType::create(id, this));
+    return static_cast<exception *>(QMetaType(id).create(this));
 }
 
 /** Pack this exception into a binary QByteArray - this packs the exception
@@ -288,7 +290,7 @@ QByteArray exception::pack() const
     QDataStream ds(&data, QIODevice::WriteOnly);
 
     // get the ID number of this type
-    int id = QMetaType::type(this->what());
+    int id = Sire::metaTypeId(this->what());
 
     if (id == 0 or not QMetaType::isRegistered(id))
         throw SireError::unknown_type(QObject::tr("The exception with type \"%1\" does not appear to have been "
@@ -302,7 +304,7 @@ QByteArray exception::pack() const
     ds << QString(this->what());
 
     // use the QMetaType streaming function to save this table
-    if (not QMetaType::save(ds, id, this))
+    if (not Sire::saveMetaType(ds, id, this))
         throw SireError::program_bug(QObject::tr("There was an error saving the exception of type \"%1\". "
                                                  "Has the programmer added a RegisterMetaType for this exception?")
                                          .arg(this->what()),
@@ -322,7 +324,7 @@ std::shared_ptr<SireError::exception> exception::unpack(const QByteArray &data)
     ds >> type_name;
 
     // get the type that represents this name
-    int id = QMetaType::type(type_name.toLatin1().constData());
+    int id = Sire::metaTypeId(type_name.toLatin1().constData());
 
     if (id == 0 or not QMetaType::isRegistered(id))
         throw SireError::unknown_type(QObject::tr("Cannot deserialise an exception of type \"%1\". "
@@ -333,10 +335,10 @@ std::shared_ptr<SireError::exception> exception::unpack(const QByteArray &data)
                                       CODELOC);
 
     // construct an exception of this type
-    std::shared_ptr<exception> ptr(static_cast<exception *>(QMetaType::create(id, 0)));
+    std::shared_ptr<exception> ptr(static_cast<exception *>(QMetaType(id).create()));
 
     // load the object from the datastream
-    if (not QMetaType::load(ds, id, ptr.get()))
+    if (not Sire::loadMetaType(ds, id, ptr.get()))
         throw SireError::program_bug(
             QObject::tr("There was an error loading the exception of type \"%1\"").arg(type_name), CODELOC);
 

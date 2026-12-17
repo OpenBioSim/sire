@@ -181,5 +181,5 @@ bool NullProbe::operator!=(const NullProbe &other) const
 
 const char *NullProbe::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullProbe>());
+    return Sire::typeName<NullProbe>();
 }

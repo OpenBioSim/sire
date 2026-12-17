@@ -330,10 +330,10 @@ namespace SireAnalysis
 
 } // namespace SireAnalysis
 
-Q_DECLARE_METATYPE(SireAnalysis::FEP)
-Q_DECLARE_METATYPE(SireAnalysis::FEPDeltas)
-Q_DECLARE_METATYPE(SireAnalysis::DataPoint)
-Q_DECLARE_METATYPE(SireAnalysis::PMF)
+SIRE_DECLARE_METATYPE(SireAnalysis::FEP)
+SIRE_DECLARE_METATYPE(SireAnalysis::FEPDeltas)
+SIRE_DECLARE_METATYPE(SireAnalysis::DataPoint)
+SIRE_DECLARE_METATYPE(SireAnalysis::PMF)
 
 SIRE_EXPOSE_CLASS(SireAnalysis::FEP)
 SIRE_EXPOSE_CLASS(SireAnalysis::FEPDeltas)

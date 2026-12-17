@@ -599,32 +599,32 @@ Expression ArcCot::integ() const
 
 const char *ArcCos::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcCos>());
+    return Sire::typeName<ArcCos>();
 }
 
 const char *ArcSin::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcSin>());
+    return Sire::typeName<ArcSin>();
 }
 
 const char *ArcTan::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcTan>());
+    return Sire::typeName<ArcTan>();
 }
 
 const char *ArcCsc::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcCsc>());
+    return Sire::typeName<ArcCsc>();
 }
 
 const char *ArcSec::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcSec>());
+    return Sire::typeName<ArcSec>();
 }
 
 const char *ArcCot::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<ArcCot>());
+    return Sire::typeName<ArcCot>();
 }
 
 ArcCsc *ArcCsc::clone() const

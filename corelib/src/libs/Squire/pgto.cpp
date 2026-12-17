@@ -95,7 +95,7 @@ P_GTO::~P_GTO()
 
 const char *P_GTO::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<P_GTO>());
+    return Sire::typeName<P_GTO>();
 }
 
 /** Copy assignment operator */
@@ -223,7 +223,7 @@ PS_GTO::~PS_GTO()
 
 const char *PS_GTO::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PS_GTO>());
+    return Sire::typeName<PS_GTO>();
 }
 
 /** Copy assignment operator */
@@ -355,7 +355,7 @@ PP_GTO::~PP_GTO()
 
 const char *PP_GTO::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PP_GTO>());
+    return Sire::typeName<PP_GTO>();
 }
 
 /** Copy assignment operator */

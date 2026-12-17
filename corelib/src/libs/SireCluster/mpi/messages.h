@@ -767,18 +767,18 @@ namespace SireCluster
     } // end of namespace MPI
 } // end of namespace SireCluster
 
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::Broadcast)
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::Result)
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::Error)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::Broadcast)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::Result)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::Error)
 
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::RegisterBackend)
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::ReserveBackend)
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::RequestAvailability)
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::Reservation)
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::Shutdown)
-Q_DECLARE_METATYPE(SireCluster::MPI::Messages::GetUIDs)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::RegisterBackend)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::ReserveBackend)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::RequestAvailability)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::Reservation)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::Shutdown)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Messages::GetUIDs)
 
-Q_DECLARE_METATYPE(SireCluster::MPI::Message)
+SIRE_DECLARE_METATYPE(SireCluster::MPI::Message)
 
 SIRE_END_HEADER
 

@@ -203,7 +203,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::PrefSampler)
+SIRE_DECLARE_METATYPE(SireMove::PrefSampler)
 
 SIRE_EXPOSE_CLASS(SireMove::PrefSampler)
 

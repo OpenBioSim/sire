@@ -618,7 +618,7 @@ bool MolSystemTrajectory::operator!=(const MolSystemTrajectory &other) const
 
 const char *MolSystemTrajectory::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MolSystemTrajectory>());
+    return Sire::typeName<MolSystemTrajectory>();
 }
 
 const char *MolSystemTrajectory::what() const
@@ -775,7 +775,7 @@ bool SystemTrajectory::operator!=(const SystemTrajectory &other) const
 
 const char *SystemTrajectory::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SystemTrajectory>());
+    return Sire::typeName<SystemTrajectory>();
 }
 
 const char *SystemTrajectory::what() const

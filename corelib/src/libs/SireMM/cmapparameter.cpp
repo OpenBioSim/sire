@@ -109,7 +109,7 @@ Array2D<double> deduplicate_parameter(const Array2D<double> &grid)
 
 namespace SireMM
 {
-    uint qHash(const CMAPParameter &param)
+    size_t qHash(const CMAPParameter &param)
     {
         // because the parameters are de-duplicated, we can just hash the
         // pointer to the shared cache
@@ -197,7 +197,7 @@ bool CMAPParameter::operator>=(const CMAPParameter &other) const
 
 const char *CMAPParameter::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CMAPParameter>());
+    return Sire::typeName<CMAPParameter>();
 }
 
 const char *CMAPParameter::what() const

@@ -193,7 +193,7 @@ const char *CPUID::what() const
 
 const char *CPUID::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CPUID>());
+    return Sire::typeName<CPUID>();
 }
 
 QString CPUID::toString() const

@@ -163,7 +163,7 @@ namespace SireSystem
 
 } // namespace SireSystem
 
-Q_DECLARE_METATYPE(SireSystem::CloseMols)
+SIRE_DECLARE_METATYPE(SireSystem::CloseMols)
 
 SIRE_EXPOSE_CLASS(SireSystem::CloseMols)
 

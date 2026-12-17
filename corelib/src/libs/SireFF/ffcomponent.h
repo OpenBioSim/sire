@@ -223,7 +223,7 @@ namespace SireFF
 
 } // end of namespace SireFF
 
-Q_DECLARE_METATYPE(SireFF::SingleComponent)
+SIRE_DECLARE_METATYPE(SireFF::SingleComponent)
 
 SIRE_EXPOSE_CLASS(SireFF::FFComponent)
 SIRE_EXPOSE_CLASS(SireFF::SingleComponent)

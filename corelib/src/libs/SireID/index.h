@@ -158,7 +158,7 @@ namespace SireID
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
     /** Return a hash of this index */
-    SIRE_ALWAYS_INLINE uint qHash(const IndexBase &index)
+    SIRE_ALWAYS_INLINE size_t qHash(const IndexBase &index)
     {
         return index.hash();
     }
@@ -322,7 +322,7 @@ namespace SireID
 
 } // namespace SireID
 
-Q_DECLARE_METATYPE(SireID::Index)
+SIRE_DECLARE_METATYPE(SireID::Index)
 
 SIRE_EXPOSE_CLASS(SireID::IndexBase)
 SIRE_EXPOSE_CLASS(SireID::Index)

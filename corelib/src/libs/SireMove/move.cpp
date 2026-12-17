@@ -545,7 +545,7 @@ Ensemble NullMove::ensemble() const
 
 const char *NullMove::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullMove>());
+    return Sire::typeName<NullMove>();
 }
 
 NullMove *NullMove::clone() const

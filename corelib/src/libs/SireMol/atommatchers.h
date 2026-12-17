@@ -605,17 +605,17 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::AtomCoordMatcher)
-Q_DECLARE_METATYPE(SireMol::AtomIdxMatcher)
-Q_DECLARE_METATYPE(SireMol::AtomNameMatcher)
-Q_DECLARE_METATYPE(SireMol::AtomNumMatcher)
-Q_DECLARE_METATYPE(SireMol::AtomIDMatcher)
-Q_DECLARE_METATYPE(SireMol::AtomMultiMatcher)
-Q_DECLARE_METATYPE(SireMol::AtomMCSMatcher)
-Q_DECLARE_METATYPE(SireMol::ResIdxAtomNameMatcher)
-Q_DECLARE_METATYPE(SireMol::ResNumAtomNameMatcher)
-Q_DECLARE_METATYPE(SireMol::ResIdxAtomMCSMatcher)
-Q_DECLARE_METATYPE(SireMol::ResIdxAtomCoordMatcher)
+SIRE_DECLARE_METATYPE(SireMol::AtomCoordMatcher)
+SIRE_DECLARE_METATYPE(SireMol::AtomIdxMatcher)
+SIRE_DECLARE_METATYPE(SireMol::AtomNameMatcher)
+SIRE_DECLARE_METATYPE(SireMol::AtomNumMatcher)
+SIRE_DECLARE_METATYPE(SireMol::AtomIDMatcher)
+SIRE_DECLARE_METATYPE(SireMol::AtomMultiMatcher)
+SIRE_DECLARE_METATYPE(SireMol::AtomMCSMatcher)
+SIRE_DECLARE_METATYPE(SireMol::ResIdxAtomNameMatcher)
+SIRE_DECLARE_METATYPE(SireMol::ResNumAtomNameMatcher)
+SIRE_DECLARE_METATYPE(SireMol::ResIdxAtomMCSMatcher)
+SIRE_DECLARE_METATYPE(SireMol::ResIdxAtomCoordMatcher)
 
 SIRE_EXPOSE_CLASS(SireMol::AtomCoordMatcher)
 SIRE_EXPOSE_CLASS(SireMol::AtomIdxMatcher)

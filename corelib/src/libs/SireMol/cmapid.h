@@ -122,7 +122,7 @@ namespace SireMol
 
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
-    SIRE_ALWAYS_INLINE uint qHash(const CMAPID &CMAPID)
+    SIRE_ALWAYS_INLINE size_t qHash(const CMAPID &CMAPID)
     {
         return CMAPID.hash();
     }
@@ -131,7 +131,7 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::CMAPID);
+SIRE_DECLARE_METATYPE(SireMol::CMAPID);
 
 SIRE_EXPOSE_CLASS(SireMol::CMAPID)
 

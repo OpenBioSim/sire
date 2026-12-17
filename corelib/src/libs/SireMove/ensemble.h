@@ -222,7 +222,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::Ensemble)
+SIRE_DECLARE_METATYPE(SireMove::Ensemble)
 
 SIRE_EXPOSE_CLASS(SireMove::Ensemble)
 

@@ -38,7 +38,7 @@
 
 #include "SireError/errors.h"
 
-#include <QRegExp>
+#include <QRegularExpression>
 #include <QString>
 
 #include <cmath>
@@ -256,10 +256,12 @@ Vector Vector::min(const Vector &other) const
 */
 Vector Vector::fromString(const QString &str)
 {
-    QRegExp vecregexp("([0-9.-]+)\\s*,\\s*([0-9.-]+)\\s*,\\s*([0-9.-]+)");
+    static const QRegularExpression vecregexp("([0-9.-]+)\\s*,\\s*([0-9.-]+)\\s*,\\s*([0-9.-]+)");
 
     // use a regexp to extract the contents...
-    if (vecregexp.indexIn(str) == -1)
+    const auto match = vecregexp.match(str);
+
+    if (not match.hasMatch())
     {
         throw SireError::invalid_arg(QObject::tr("Cannot find anything that looks like a vector in the string "
                                                  "\"%1\"")
@@ -267,7 +269,7 @@ Vector Vector::fromString(const QString &str)
                                      CODELOC);
     }
 
-    return Vector(vecregexp.cap(1).toFloat(), vecregexp.cap(2).toFloat(), vecregexp.cap(3).toFloat());
+    return Vector(match.captured(1).toFloat(), match.captured(2).toFloat(), match.captured(3).toFloat());
 }
 
 /** Return a QString representation of the vector */
@@ -724,12 +726,12 @@ uint get_hash(double val)
     return qHash((quint64)(val));
 }
 
-uint qHash(const SireMaths::Vector &vec)
+size_t qHash(const SireMaths::Vector &vec)
 {
     return get_hash(vec.x()) + get_hash(vec.y()) + get_hash(vec.z());
 }
 
 const char *Vector::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Vector>());
+    return Sire::typeName<Vector>();
 }

@@ -627,7 +627,7 @@ namespace SireMM
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMM::InternalFF);
+SIRE_DECLARE_METATYPE(SireMM::InternalFF);
 
 SIRE_EXPOSE_CLASS(SireMM::BondParameterName)
 SIRE_EXPOSE_CLASS(SireMM::AngleParameterName)

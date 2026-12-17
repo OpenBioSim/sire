@@ -144,7 +144,7 @@ namespace SireIO
 
 } // namespace SireIO
 
-Q_DECLARE_METATYPE(SireIO::AmberTraj)
+SIRE_DECLARE_METATYPE(SireIO::AmberTraj)
 
 SIRE_EXPOSE_CLASS(SireIO::AmberTraj)
 

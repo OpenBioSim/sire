@@ -130,7 +130,7 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::WeightedMoves)
+SIRE_DECLARE_METATYPE(SireMove::WeightedMoves)
 
 SIRE_EXPOSE_CLASS(SireMove::WeightedMoves)
 

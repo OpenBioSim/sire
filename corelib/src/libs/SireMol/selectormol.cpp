@@ -29,8 +29,8 @@
 #include "moleculegroup.h"
 #include "moleculegroups.h"
 #include "molecules.h"
-#include "selectorm.hpp"
 #include "selector.hpp"
+#include "selectorm.hpp"
 
 #include "atomid.h"
 #include "cgid.h"
@@ -280,10 +280,12 @@ SelectorMol::SelectorMol(const QList<Molecule> &molecules) : ConcreteProperty<Se
     mols = molecules;
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 SelectorMol::SelectorMol(const QVector<Molecule> &molecules) : ConcreteProperty<SelectorMol, Property>()
 {
     mols = QList<Molecule>(molecules.constBegin(), molecules.constEnd());
 }
+#endif
 
 SelectorMol::SelectorMol(const MoleculeGroup &molecules) : ConcreteProperty<SelectorMol, Property>()
 {
@@ -334,10 +336,12 @@ SelectorMol::SelectorMol(const QList<SelectorMol> &other) : ConcreteProperty<Sel
     }
 }
 
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 SelectorMol::SelectorMol(const QVector<SelectorMol> &other) : ConcreteProperty<SelectorMol, Property>()
 {
     this->operator=(SelectorMol(QList<SelectorMol>(other.constBegin(), other.constEnd())));
 }
+#endif
 
 SelectorMol::SelectorMol(const SelectorMol &other) : ConcreteProperty<SelectorMol, Property>(), mols(other.mols)
 {
@@ -349,7 +353,7 @@ SelectorMol::~SelectorMol()
 
 const char *SelectorMol::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<SelectorMol>());
+    return Sire::typeName<SelectorMol>();
 }
 
 SelectorMol &SelectorMol::operator=(const SelectorMol &other)
@@ -806,7 +810,7 @@ SelectorMol SelectorMol::molecules(const MolNum &molnum, const PropertyMap &) co
 
     if (m.isEmpty())
         throw SireMol::missing_molecule(
-            QObject::tr("There is no molecule with number %1 in this container.").arg(molnum), CODELOC);
+            QObject::tr("There is no molecule with number %1 in this container.").arg(molnum.value()), CODELOC);
 
     return m;
 }

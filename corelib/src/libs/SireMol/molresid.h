@@ -197,8 +197,8 @@ namespace SireMol
 
 } // namespace SireMol
 
-Q_DECLARE_METATYPE(SireMol::MolResID)
-Q_DECLARE_METATYPE(SireMol::MolResNum)
+SIRE_DECLARE_METATYPE(SireMol::MolResID)
+SIRE_DECLARE_METATYPE(SireMol::MolResNum)
 
 SIRE_EXPOSE_CLASS(SireMol::MolResID)
 SIRE_EXPOSE_CLASS(SireMol::MolResNum)

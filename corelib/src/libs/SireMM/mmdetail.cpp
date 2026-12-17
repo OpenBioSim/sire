@@ -241,7 +241,7 @@ MMDetail *MMDetail::clone() const
 
 const char *MMDetail::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<MMDetail>());
+    return Sire::typeName<MMDetail>();
 }
 
 const char *MMDetail::what() const

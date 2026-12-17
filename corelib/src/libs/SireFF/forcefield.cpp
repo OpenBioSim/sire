@@ -379,5 +379,5 @@ void NullFF::accept()
 
 const char *NullFF::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<NullFF>());
+    return Sire::typeName<NullFF>();
 }

@@ -172,8 +172,8 @@ namespace SireMM
     };
 }
 
-Q_DECLARE_METATYPE(SireMM::DihedralRestraint)
-Q_DECLARE_METATYPE(SireMM::DihedralRestraints)
+SIRE_DECLARE_METATYPE(SireMM::DihedralRestraint)
+SIRE_DECLARE_METATYPE(SireMM::DihedralRestraints)
 
 SIRE_EXPOSE_CLASS(SireMM::DihedralRestraint)
 SIRE_EXPOSE_CLASS(SireMM::DihedralRestraints)

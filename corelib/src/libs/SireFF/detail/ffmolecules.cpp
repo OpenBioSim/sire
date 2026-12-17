@@ -68,8 +68,8 @@ void SireFF::detail::assertCompatible(const FFMoleculeBase &mol0,
         throw SireError::incompatible_error(QObject::tr(
                                                 "You cannot construct a ChangedMolecule from two different "
                                                 "molecules! (%1 vs. %2)")
-                                                .arg(mol0.number())
-                                                .arg(mol1.number()),
+                                                .arg(mol0.number().value())
+                                                .arg(mol1.number().value()),
                                             CODELOC);
 }
 
@@ -235,8 +235,8 @@ bool FFMoleculeBase::change(const SireMol::Molecule &molecule)
                                                 "You cannot change the molecule %1 using the molecule %2 "
                                                 "as they are different molecules! (their numbers are "
                                                 "different)")
-                                                .arg(mol.number())
-                                                .arg(molecule.number()),
+                                                .arg(mol.number().value())
+                                                .arg(molecule.number().value()),
                                             CODELOC);
 
     if (mol.data().version() != molecule.data().version())
@@ -250,7 +250,7 @@ bool FFMoleculeBase::change(const SireMol::Molecule &molecule)
                                                     "Cannot change the molecule %1 as its molecule layout "
                                                     "ID has changed (%2 to %3), and only part of the molecule "
                                                     "exists in the forcefield.")
-                                                    .arg(mol.number())
+                                                    .arg(mol.number().value())
                                                     .arg(mol.data().info().UID().toString())
                                                     .arg(molecule.data().info().UID().toString()),
                                                 CODELOC);
@@ -464,7 +464,7 @@ quint32 FFMoleculesBase::indexOf(MolNum molnum) const
         throw SireMol::missing_molecule(QObject::tr(
                                             "There is no molecule with number %1 in this group. "
                                             "The available molecules are %2.")
-                                            .arg(molnum)
+                                            .arg(molnum.value())
                                             .arg(Sire::toString(idxs_by_molnum.keys())),
                                         CODELOC);
 
@@ -495,7 +495,7 @@ void FFMoleculesBase::assertContains(MolNum molnum) const
         throw SireMol::missing_molecule(QObject::tr(
                                             "There is no molecule with number %1 in this group. "
                                             "The available molecules are %2.")
-                                            .arg(molnum)
+                                            .arg(molnum.value())
                                             .arg(Sire::toString(idxs_by_molnum.keys())),
                                         CODELOC);
 }

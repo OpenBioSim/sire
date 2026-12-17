@@ -1152,7 +1152,7 @@ namespace SireMol
     template <class T>
     SIRE_OUTOFLINE_TEMPLATE const char *SelectorM<T>::typeName()
     {
-        return QMetaType::typeName(qMetaTypeId<SelectorM<T>>());
+        return Sire::typeName<SelectorM<T>>();
     }
 
     template <class T>
@@ -1353,7 +1353,7 @@ namespace SireMol
         // this container
         QMultiHash<MolNum, qint64> molnum_to_idx;
 
-        const int nmols = this->vws.count();
+        const auto nmols = this->vws.count();
 
         molnum_to_idx.reserve(nmols);
 
@@ -3058,6 +3058,12 @@ namespace SireMol
 } // end of namespace SireMol
 
 #endif // SIRE_SKIP_INLINE_FUNCTIONS
+
+SIRE_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Atom>);
+SIRE_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Residue>);
+SIRE_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Chain>);
+SIRE_DECLARE_METATYPE(SireMol::SelectorM<SireMol::Segment>);
+SIRE_DECLARE_METATYPE(SireMol::SelectorM<SireMol::CutGroup>);
 
 #ifdef SIRE_INSTANTIATE_TEMPLATES
 

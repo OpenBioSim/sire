@@ -40,7 +40,7 @@ namespace SireMol
 
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomRadicals);
+SIRE_DECLARE_METATYPE(SireMol::AtomRadicals);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireMol::Radical, SireMol::AtomRadicals)
 

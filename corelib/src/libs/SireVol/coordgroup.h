@@ -685,10 +685,10 @@ namespace SireVol
 
 } // namespace SireVol
 
-Q_DECLARE_METATYPE(SireVol::CoordGroup);
-Q_DECLARE_METATYPE(SireVol::CoordGroupEditor);
-Q_DECLARE_METATYPE(SireVol::CoordGroupArray);
-Q_DECLARE_METATYPE(SireVol::CoordGroupArrayArray);
+SIRE_DECLARE_METATYPE(SireVol::CoordGroup);
+SIRE_DECLARE_METATYPE(SireVol::CoordGroupEditor);
+SIRE_DECLARE_METATYPE(SireVol::CoordGroupArray);
+SIRE_DECLARE_METATYPE(SireVol::CoordGroupArrayArray);
 
 SIRE_EXPOSE_CLASS(SireVol::CoordGroupBase)
 SIRE_EXPOSE_CLASS(SireVol::CoordGroup)

@@ -30,6 +30,7 @@
 #include <mutex>
 
 #include <QHash>
+#include <QIODevice>
 #include <QUuid>
 
 #include "openmm/serialization/SerializationNode.h"
@@ -348,7 +349,7 @@ void PyQMCallback::releaseDevice(quintptr stream) const
 
 const char *PyQMCallback::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PyQMCallback>());
+    return Sire::typeName<PyQMCallback>();
 }
 
 const char *PyQMCallback::what() const
@@ -671,7 +672,7 @@ bool PyQMForce::getUseSwitch() const
 
 const char *PyQMForce::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PyQMForce>());
+    return Sire::typeName<PyQMForce>();
 }
 
 const char *PyQMForce::what() const
@@ -1602,7 +1603,7 @@ void PyQMEngine::setUseSwitch(bool use_switch)
 
 const char *PyQMEngine::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<PyQMEngine>());
+    return Sire::typeName<PyQMEngine>();
 }
 
 const char *PyQMEngine::what() const

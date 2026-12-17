@@ -28,8 +28,8 @@
 
 #include "SireID/index.h"
 
-#include "SireBase/releasegil.h"
 #include "SireBase/progressbar.h"
+#include "SireBase/releasegil.h"
 
 #include "SireError/errors.h"
 
@@ -37,8 +37,8 @@
 #include <QDebug>
 #include <QFile>
 #include <QFileInfo>
-#include <QtEndian>
 #include <QMutex>
+#include <QtEndian>
 
 using namespace SireIO;
 
@@ -506,7 +506,7 @@ FortranRecord &FortranRecord::operator=(const FortranRecord &other)
 
 int FortranRecord::size() const
 {
-    return data.count();
+    return data.size();
 }
 
 const char *FortranRecord::constData() const
@@ -516,12 +516,12 @@ const char *FortranRecord::constData() const
 
 void FortranRecord::_assertValid(int n, int size) const
 {
-    if (cursor + (n * size) > data.count())
+    if (cursor + (n * size) > data.size())
     {
         throw SireError::io_error(QObject::tr("Cannot read %1 x %2 bytes of data as only %3 bytes remain!")
                                       .arg(n)
                                       .arg(size)
-                                      .arg(data.count() - cursor),
+                                      .arg(data.size() - cursor),
                                   CODELOC);
     }
 }
@@ -533,12 +533,12 @@ void FortranRecord::_assertPosValid(int pos, int size) const
         throw SireError::io_error(
             QObject::tr("Cannot read %1 bytes at position %2 as position is negative!").arg(size).arg(pos), CODELOC);
     }
-    else if (pos + size > data.count())
+    else if (pos + size > data.size())
     {
         throw SireError::io_error(QObject::tr("Cannot read %1 bytes at position %2 as only %3 bytes remain!")
                                       .arg(size)
                                       .arg(pos)
-                                      .arg(data.count() - pos),
+                                      .arg(data.size() - pos),
                                   CODELOC);
     }
 }
@@ -862,7 +862,7 @@ void FortranRecord::writeFloat64(const QVector<double> &values, int n)
 
     QByteArray d(8 * n, char('\0'));
 
-    int n_to_copy = std::min(n, values.count());
+    int n_to_copy = std::min<qsizetype>(n, values.count());
 
 #if Q_BYTE_ORDER == Q_LITTLE_ENDIAN
     if (is_little_endian)
@@ -891,7 +891,7 @@ void FortranRecord::writeFloat64(const QVector<double> &values, int n)
 #endif
 
     data.append(d);
-    cursor = data.count();
+    cursor = data.size();
 }
 
 void FortranRecord::writeFloat32(const QVector<float> &values, int n)
@@ -903,7 +903,7 @@ void FortranRecord::writeFloat32(const QVector<float> &values, int n)
         throw SireError::incomplete_code(QObject::tr("Haven't written code to deal with non-32bit floats..."),
                                          CODELOC);
 
-    int n_to_copy = std::min(n, values.count());
+    int n_to_copy = std::min<qsizetype>(n, values.count());
 
     QByteArray d(4 * n, char('\0'));
 
@@ -934,7 +934,7 @@ void FortranRecord::writeFloat32(const QVector<float> &values, int n)
 #endif
 
     data.append(d);
-    cursor = data.count();
+    cursor = data.size();
 }
 
 void FortranRecord::writeInt32(const QVector<qint32> &values, int n)
@@ -944,7 +944,7 @@ void FortranRecord::writeInt32(const QVector<qint32> &values, int n)
 
     QByteArray d(4 * n, char('\0'));
 
-    int n_to_copy = std::min(n, values.count());
+    int n_to_copy = std::min<qsizetype>(n, values.count());
 
 #if Q_BYTE_ORDER == Q_LITTLE_ENDIAN
     if (is_little_endian)
@@ -981,7 +981,7 @@ void FortranRecord::writeInt32(const QVector<qint32> &values, int n)
 #endif
 
     data.append(d);
-    cursor = data.count();
+    cursor = data.size();
 }
 
 void FortranRecord::writeInt64(const QVector<qint64> &values, int n)
@@ -990,7 +990,7 @@ void FortranRecord::writeInt64(const QVector<qint64> &values, int n)
         return;
 
     QByteArray d(8 * n, char('\0'));
-    int n_to_copy = std::min(n, values.count());
+    int n_to_copy = std::min<qsizetype>(n, values.count());
 
 #if Q_BYTE_ORDER == Q_LITTLE_ENDIAN
     if (is_little_endian)
@@ -1027,7 +1027,7 @@ void FortranRecord::writeInt64(const QVector<qint64> &values, int n)
 #endif
 
     data.append(d);
-    cursor = data.count();
+    cursor = data.size();
 }
 
 void FortranRecord::writeChar(const QString &text, int n)
@@ -1038,7 +1038,7 @@ void FortranRecord::writeChar(const QString &text, int n)
     // we will utf8 encode the strings
     const auto utf8 = text.toUtf8();
 
-    if (utf8.count() >= n)
+    if (utf8.size() >= n)
     {
         // only write the first n characters
         data.append(utf8.constData(), n);
@@ -1046,25 +1046,25 @@ void FortranRecord::writeChar(const QString &text, int n)
     else
     {
         // make sure that we pad with zeros
-        data.append(utf8.constData(), utf8.count());
-        data.append(n - utf8.count(), char('\0'));
+        data.append(utf8.constData(), utf8.size());
+        data.append(n - utf8.size(), char('\0'));
     }
 
-    cursor = data.count();
+    cursor = data.size();
 }
 
 void FortranRecord::writeFloat64(double value)
 {
     assert_doubles_ok(is_little_endian);
     data.append(reinterpret_cast<char *>(&value), 8);
-    cursor = data.count();
+    cursor = data.size();
 }
 
 void FortranRecord::writeFloat32(float value)
 {
     assert_floats_ok(is_little_endian);
     data.append(reinterpret_cast<char *>(&value), 4);
-    cursor = data.count();
+    cursor = data.size();
 }
 
 void FortranRecord::writeInt32(qint32 value)
@@ -1078,7 +1078,7 @@ void FortranRecord::writeInt32(qint32 value)
 #endif
 
     data.append(reinterpret_cast<char *>(&value), 4);
-    cursor = data.count();
+    cursor = data.size();
 }
 
 void FortranRecord::writeInt64(qint64 value)
@@ -1092,5 +1092,5 @@ void FortranRecord::writeInt64(qint64 value)
 #endif
 
     data.append(reinterpret_cast<char *>(&value), 8);
-    cursor = data.count();
+    cursor = data.size();
 }

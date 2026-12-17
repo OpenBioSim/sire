@@ -70,7 +70,9 @@ namespace SireBase
     public:
         GeneralUnitArrayProperty();
         GeneralUnitArrayProperty(const QVector<SireUnits::Dimension::GeneralUnit> &units);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
         GeneralUnitArrayProperty(const QList<SireUnits::Dimension::GeneralUnit> &units);
+#endif
         GeneralUnitArrayProperty(const GeneralUnitArrayProperty &other);
 
         ~GeneralUnitArrayProperty();
@@ -90,7 +92,9 @@ namespace SireBase
 
     SIREBASE_EXPORT SireBase::PropertyPtr wrap(const SireUnits::Dimension::GeneralUnit &unit);
     SIREBASE_EXPORT SireBase::PropertyPtr wrap(const QVector<SireUnits::Dimension::GeneralUnit> &units);
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     SIREBASE_EXPORT SireBase::PropertyPtr wrap(const QList<SireUnits::Dimension::GeneralUnit> &units);
+#endif
 
 #ifndef SIRE_SKIP_INLINE_FUNCTIONS
 
@@ -105,8 +109,8 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::GeneralUnitProperty);
-Q_DECLARE_METATYPE(SireBase::GeneralUnitArrayProperty);
+SIRE_DECLARE_METATYPE(SireBase::GeneralUnitProperty);
+SIRE_DECLARE_METATYPE(SireBase::GeneralUnitArrayProperty);
 
 SIRE_EXPOSE_FUNCTION(SireBase::wrap)
 

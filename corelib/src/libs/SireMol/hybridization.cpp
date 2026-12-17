@@ -160,7 +160,7 @@ bool Hybridization::operator!=(const Hybridization &other) const
 
 const char *Hybridization::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Hybridization>());
+    return Sire::typeName<Hybridization>();
 }
 
 QString Hybridization::toString() const

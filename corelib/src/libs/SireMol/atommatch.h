@@ -361,8 +361,8 @@ namespace SireMol
 
 } // namespace SireMM
 
-Q_DECLARE_METATYPE(SireMol::AtomMatch)
-Q_DECLARE_METATYPE(SireMol::AtomMatchM)
+SIRE_DECLARE_METATYPE(SireMol::AtomMatch)
+SIRE_DECLARE_METATYPE(SireMol::AtomMatchM)
 
 SIRE_EXPOSE_CLASS(SireMol::AtomMatch)
 SIRE_EXPOSE_CLASS(SireMol::AtomMatchM)

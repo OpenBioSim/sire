@@ -210,8 +210,8 @@ namespace SireMove
 
 } // namespace SireMove
 
-Q_DECLARE_METATYPE(SireMove::RepExMove)
-Q_DECLARE_METATYPE(SireMove::RepExSubMove)
+SIRE_DECLARE_METATYPE(SireMove::RepExMove)
+SIRE_DECLARE_METATYPE(SireMove::RepExSubMove)
 
 SIRE_EXPOSE_CLASS(SireMove::RepExMove)
 SIRE_EXPOSE_CLASS(SireMove::RepExSubMove)

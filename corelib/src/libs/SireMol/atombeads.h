@@ -39,7 +39,7 @@ namespace SireMol
 
 }
 
-Q_DECLARE_METATYPE(SireMol::AtomBeads);
+SIRE_DECLARE_METATYPE(SireMol::AtomBeads);
 
 SIRE_EXPOSE_ATOM_PROPERTY(SireMol::BeadNum, SireMol::AtomBeads)
 

@@ -342,7 +342,7 @@ bool AtomPoint::operator!=(const AtomPoint &other) const
 
 const char *AtomPoint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<AtomPoint>());
+    return Sire::typeName<AtomPoint>();
 }
 
 /** Return a string representation */
@@ -700,7 +700,7 @@ bool VectorPoint::operator!=(const VectorPoint &other) const
 
 const char *VectorPoint::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<VectorPoint>());
+    return Sire::typeName<VectorPoint>();
 }
 
 /** Return a string representation */
@@ -937,7 +937,7 @@ bool Center::operator!=(const Center &other) const
 
 const char *Center::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Center>());
+    return Sire::typeName<Center>();
 }
 
 /** Return a string representation */
@@ -1282,7 +1282,7 @@ bool CenterOfGeometry::operator!=(const CenterOfGeometry &other) const
 
 const char *CenterOfGeometry::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CenterOfGeometry>());
+    return Sire::typeName<CenterOfGeometry>();
 }
 
 /** Return a string representation */
@@ -1650,7 +1650,7 @@ bool CenterOfMass::operator!=(const CenterOfMass &other) const
 
 const char *CenterOfMass::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<CenterOfMass>());
+    return Sire::typeName<CenterOfMass>();
 }
 
 /** Return a string representation */

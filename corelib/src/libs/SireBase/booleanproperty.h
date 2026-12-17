@@ -89,7 +89,7 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::BooleanProperty)
+SIRE_DECLARE_METATYPE(SireBase::BooleanProperty)
 
 SIRE_EXPOSE_CLASS(SireBase::BooleanProperty)
 

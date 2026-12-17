@@ -183,10 +183,10 @@ namespace SireBase
 
 } // namespace SireBase
 
-Q_DECLARE_METATYPE(SireBase::NoMangling);
-Q_DECLARE_METATYPE(SireBase::TrimString);
-Q_DECLARE_METATYPE(SireBase::UpperCaseString);
-Q_DECLARE_METATYPE(SireBase::LowerCaseString);
+SIRE_DECLARE_METATYPE(SireBase::NoMangling);
+SIRE_DECLARE_METATYPE(SireBase::TrimString);
+SIRE_DECLARE_METATYPE(SireBase::UpperCaseString);
+SIRE_DECLARE_METATYPE(SireBase::LowerCaseString);
 
 SIRE_EXPOSE_CLASS(SireBase::StringMangler)
 SIRE_EXPOSE_CLASS(SireBase::NoMangling)

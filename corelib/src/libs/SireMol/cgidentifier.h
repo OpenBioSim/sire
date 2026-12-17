@@ -102,7 +102,7 @@ namespace SireMol
         std::shared_ptr<CGID> d;
     };
 
-    SIRE_ALWAYS_INLINE uint qHash(const CGIdentifier &cgid)
+    SIRE_ALWAYS_INLINE size_t qHash(const CGIdentifier &cgid)
     {
         return cgid.hash();
     }
@@ -112,13 +112,13 @@ namespace SireMol
 #include "atomidx.h"
 #include "cgidx.h"
 
-Q_DECLARE_METATYPE(SireID::Specify<SireMol::CGID>);
-Q_DECLARE_METATYPE(SireMol::AtomsIn<SireMol::CGID>);
-Q_DECLARE_METATYPE(SireID::IDAndSet<SireMol::CGID>);
-Q_DECLARE_METATYPE(SireID::IDOrSet<SireMol::CGID>);
-Q_DECLARE_METATYPE(SireID::MatchAll<SireMol::CGID>);
-Q_DECLARE_METATYPE(SireID::InvertMatch<SireMol::CGID>);
+SIRE_DECLARE_METATYPE(SireID::Specify<SireMol::CGID>);
+SIRE_DECLARE_METATYPE(SireMol::AtomsIn<SireMol::CGID>);
+SIRE_DECLARE_METATYPE(SireID::IDAndSet<SireMol::CGID>);
+SIRE_DECLARE_METATYPE(SireID::IDOrSet<SireMol::CGID>);
+SIRE_DECLARE_METATYPE(SireID::MatchAll<SireMol::CGID>);
+SIRE_DECLARE_METATYPE(SireID::InvertMatch<SireMol::CGID>);
 
-Q_DECLARE_METATYPE(SireMol::CGIdentifier);
+SIRE_DECLARE_METATYPE(SireMol::CGIdentifier);
 
 #endif

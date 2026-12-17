@@ -26,6 +26,7 @@
 
 #include <QFile>
 #include <QHash>
+#include <QRegularExpression>
 #include <QTextStream>
 
 #include "amber.h"
@@ -334,12 +335,13 @@ static void processFormatLine(const QStringList &words, FortranFormat &format)
     tmp = tmp.remove(QString("%FORMAT("));
     tmp = tmp.remove(QChar(')')).toUpper();
 
-    // QRegExp must match either (a,I,E) (case insensitive)
+    // QRegularExpression must match either (a,I,E) (case insensitive)
     QString match = " ";
-    QRegExp rx("[AIE]");
+    static const QRegularExpression rx("[AIE]");
+    QRegularExpressionMatch rx_match;
 
-    if (tmp.toUpper().contains(rx))
-        match = rx.cap(0);
+    if (tmp.toUpper().contains(rx, &rx_match))
+        match = rx_match.captured(0);
     else
     {
         qDebug() << "The format line" << words[0] << "cannot be read";
@@ -2304,7 +2306,7 @@ void Amber::writeCrd(const MoleculeGroup &mols, const Space &space, const QStrin
 
 const char *Amber::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<Amber>());
+    return Sire::typeName<Amber>();
 }
 
 void Amber::set14Factors(double coul_14, double lj_14)

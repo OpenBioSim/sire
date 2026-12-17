@@ -95,7 +95,7 @@ LengthProperty::~LengthProperty()
 
 const char *LengthProperty::typeName()
 {
-    return QMetaType::typeName(qMetaTypeId<LengthProperty>());
+    return Sire::typeName<LengthProperty>();
 }
 
 /** Copy assignment operator */

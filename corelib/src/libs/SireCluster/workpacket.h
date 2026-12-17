@@ -327,10 +327,10 @@ namespace SireCluster
 
 } // namespace SireCluster
 
-Q_DECLARE_METATYPE(SireCluster::WorkPacket)
-Q_DECLARE_METATYPE(SireCluster::ErrorPacket)
-Q_DECLARE_METATYPE(SireCluster::AbortPacket)
-Q_DECLARE_METATYPE(SireCluster::WorkTest)
+SIRE_DECLARE_METATYPE(SireCluster::WorkPacket)
+SIRE_DECLARE_METATYPE(SireCluster::ErrorPacket)
+SIRE_DECLARE_METATYPE(SireCluster::AbortPacket)
+SIRE_DECLARE_METATYPE(SireCluster::WorkTest)
 
 SIRE_EXPOSE_CLASS(SireCluster::WorkPacketBase)
 SIRE_EXPOSE_CLASS(SireCluster::WorkPacket)
