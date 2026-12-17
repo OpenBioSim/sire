@@ -558,6 +558,10 @@ class SOMMContext(_Context):
                 if connectivity.are_dihedraled(idx_i, idx_l):
                     self._torsion_params[param_index] = params
 
+        # Apply the initial scale, since set_lambda skips unchanged scales.
+        if self._rest2_scale != 1.0:
+            self._update_rest2(self._lambda_value, self._rest2_scale)
+
     def _update_rest2(self, lambda_value, rest2_scale):
         """
         Internal method to update the REST2 parameters.

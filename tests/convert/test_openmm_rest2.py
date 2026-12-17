@@ -60,6 +60,48 @@ def test_rest2_selection_multiple_molecules(ala_mols):
             assert isclose(epsilon_modified._value, epsilon._value)
 
 
+def test_rest2_initial_scale(ala_mols):
+    """
+    Test that a REST2 scale passed at construction is applied to
+    non-perturbable atoms, matching a scale set after construction.
+    """
+
+    mols = ala_mols
+
+    d_initial = mols.dynamics(
+        platform="Reference", rest2_selection="molidx 0", rest2_scale=2.0
+    )
+
+    d_updated = mols.dynamics(platform="Reference", rest2_selection="molidx 0")
+    d_updated.set_lambda(0.0, rest2_scale=2.0)
+
+    def get_params(d):
+        nonbonded = []
+        torsions = []
+        for force in d.context().getSystem().getForces():
+            if force.getName() == "NonbondedForce":
+                for i in range(force.getNumParticles()):
+                    q, _, eps = force.getParticleParameters(i)
+                    nonbonded.extend([q._value, eps._value])
+                for i in range(force.getNumExceptions()):
+                    _, _, q, _, eps = force.getExceptionParameters(i)
+                    nonbonded.extend([q._value, eps._value])
+            elif force.getName() == "PeriodicTorsionForce":
+                for i in range(force.getNumTorsions()):
+                    torsions.append(force.getTorsionParameters(i)[-1]._value)
+        return nonbonded, torsions
+
+    nonbonded_initial, torsions_initial = get_params(d_initial)
+    nonbonded_updated, torsions_updated = get_params(d_updated)
+
+    assert nonbonded_initial == pytest.approx(nonbonded_updated)
+    assert torsions_initial == pytest.approx(torsions_updated)
+
+    assert d_initial.current_potential_energy().value() == pytest.approx(
+        d_updated.current_potential_energy().value()
+    )
+
+
 @pytest.mark.parametrize(
     ["rest2_selection", "pert_atoms", "extra_mols"],
     [
