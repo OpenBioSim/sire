@@ -451,6 +451,7 @@ def use_old_api():
     class DependencyInjectorLoader(importlib.abc.Loader):
         def __init__(self):
             self._services = {}
+            self._real_specs = {}
             self._dummy_module = types.ModuleType("Sire")
             self._dummy_module.__path__ = []
 
@@ -460,11 +461,17 @@ def use_old_api():
             module, a class, etc."""
             self._services[service_name] = module
 
+        def _real_name(self, fullname):
+            """Return the real name of a submodule of a service, e.g.
+            sire.legacy.MM for Sire.MM, or None if there isn't one"""
+            for name, module in self._services.items():
+                if fullname.startswith(name + "."):
+                    return module.__name__ + fullname[len(name) :]
+
+            return None
+
         def provides(self, fullname):
-            if fullname in self._services:
-                return True
-            else:
-                return False
+            return fullname in self._services or self._real_name(fullname) is not None
 
         def create_module(self, spec):
             """Create the given module from the supplied module spec
@@ -475,6 +482,15 @@ def use_old_api():
             service_name = spec.name
 
             if service_name not in self._services:
+                real_name = self._real_name(service_name)
+
+                if real_name is not None:
+                    # Alias the real module, as loading an extension module
+                    # twice duplicates its classes and breaks argument conversion
+                    module = importlib.import_module(real_name)
+                    self._real_specs[service_name] = module.__spec__
+                    return module
+
                 # return our dummy module since at this point we're loading
                 # *something* along the lines of "myapp.virtual" that's not
                 # a service
@@ -487,9 +503,13 @@ def use_old_api():
             """Execute the given module in its own namespace
             This method is required to be present by importlib.abc.Loader,
             but since we know our module object is already fully-formed,
-            this method merely no-ops.
+            this method merely no-ops, other than restoring the real spec
+            of an aliased module, which importlib replaces with the alias's.
             """
-            pass
+            real_spec = self._real_specs.pop(module.__spec__.name, None)
+
+            if real_spec is not None:
+                module.__spec__ = real_spec
 
     class DependencyInjectorFinder(importlib.abc.MetaPathFinder):
         def __init__(self, loader):
@@ -521,7 +541,8 @@ def use_old_api():
             self._finder = DependencyInjectorFinder(self._loader)
 
         def install(self):
-            sys.meta_path.append(self._finder)
+            # First, so the path finder can't load e.g. Sire.MM from Sire.__path__
+            sys.meta_path.insert(0, self._finder)
 
         def provide(self, service_name, module):
             self._loader.provide(service_name, module)

@@ -343,7 +343,7 @@ PDBAtom::PDBAtom(const SireMol::Atom &atom, bool is_ter, const PropertyMap &map,
         res_num = atom.residue().number().value();
 
         // Optional insertion code property.
-        if (atom.residue().hasProperty("insert_code"))
+        if (atom.residue().hasProperty(map["insert_code"]))
             insert_code = atom.residue().property<QString>(map["insert_code"])[0];
     }
 
@@ -784,7 +784,6 @@ PDB2::PDB2(const SireSystem::System &system, const PropertyMap &map) : ConcreteP
                          .arg(QString::number(90.0, 'f', 2), 7)
                          .arg(QString::number(90.0, 'f', 2), 7)
                          .arg(QString::number(90.0, 'f', 2), 7));
-
     }
     else if (space.read().isA<TriclinicBox>())
     {
@@ -887,18 +886,18 @@ PDB2::PDB2(const SireSystem::System &system, const PropertyMap &map) : ConcreteP
 /** Copy constructor */
 PDB2::PDB2(const PDB2 &other)
     : ConcreteProperty<PDB2, MoleculeParser>(other),
-        atoms(other.atoms),
-        chains(other.chains),
-        residues(other.residues),
-        velocities(other.velocities),
-        has_cryst1(other.has_cryst1),
-        cell_x(other.cell_x),
-        cell_y(other.cell_y),
-        cell_z(other.cell_z),
-        cell_alpha(other.cell_alpha),
-        cell_beta(other.cell_beta),
-        cell_gamma(other.cell_gamma),
-        parse_warnings(other.parse_warnings)
+      atoms(other.atoms),
+      chains(other.chains),
+      residues(other.residues),
+      velocities(other.velocities),
+      has_cryst1(other.has_cryst1),
+      cell_x(other.cell_x),
+      cell_y(other.cell_y),
+      cell_z(other.cell_z),
+      cell_alpha(other.cell_alpha),
+      cell_beta(other.cell_beta),
+      cell_gamma(other.cell_gamma),
+      parse_warnings(other.parse_warnings)
 {
 }
 
@@ -1401,7 +1400,7 @@ void PDB2::parseLines(const PropertyMap &map)
             }
 
             // Extract the angles.
-            this->cell_alpha= line.midRef(33, 7).toDouble(&ok_x);
+            this->cell_alpha = line.midRef(33, 7).toDouble(&ok_x);
             this->cell_beta = line.midRef(40, 7).toDouble(&ok_y);
             this->cell_gamma = line.midRef(47, 7).toDouble(&ok_z);
 
@@ -1988,7 +1987,7 @@ System PDB2::startSystem(const PropertyMap &map) const
         {
             // Create a triclinic box with the unit cell dimensions and angles.
             TriclinicBox box(this->cell_x, this->cell_y, this->cell_z,
-                             this->cell_alpha*degree, this->cell_beta*degree, this->cell_gamma*degree);
+                             this->cell_alpha * degree, this->cell_beta * degree, this->cell_gamma * degree);
             system.setProperty("space", box);
         }
     }
@@ -2035,7 +2034,7 @@ void PDB2::addToSystem(System &system, const PropertyMap &map) const
         {
             // Create a triclinic box with the unit cell dimensions and angles.
             TriclinicBox box(this->cell_x, this->cell_y, this->cell_z,
-                             this->cell_alpha*degree, this->cell_beta*degree, this->cell_gamma*degree);
+                             this->cell_alpha * degree, this->cell_beta * degree, this->cell_gamma * degree);
             system.setProperty(map["space"].source(), box);
         }
     }

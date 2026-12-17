@@ -569,9 +569,9 @@ namespace SireGemmi
 
         try
         {
-            auto is_hetatm = atom.property<QString>(map["is_het"]);
+            auto is_het = atom.property<QString>(map["is_het"]);
 
-            if (is_hetatm == "True")
+            if (is_het == "True")
                 is_hetatm = true;
         }
         catch (...)

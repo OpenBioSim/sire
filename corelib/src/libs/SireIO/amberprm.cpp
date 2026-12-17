@@ -70,8 +70,8 @@
 #include "SireMM/atomljs.h"
 #include "SireMM/cljnbpairs.h"
 #include "SireMM/internalff.h"
-#include "SireMM/ljparameter.h"
 #include "SireMM/lj1264parameter.h"
+#include "SireMM/ljparameter.h"
 
 #include "SireVol/cartesian.h"
 #include "SireVol/periodicbox.h"
@@ -81,9 +81,9 @@
 #include "SireUnits/units.h"
 
 #include "SireBase/findexe.h"
-#include "SireBase/tempdir.h"
 #include "SireBase/progressbar.h"
 #include "SireBase/propertylist.h"
+#include "SireBase/tempdir.h"
 
 #include "SireIO/errors.h"
 
@@ -545,8 +545,9 @@ void AmberPrm::rebuildLJParameters()
 
             if (idx < 0)
             {
-                auto a = hbond_acoeffs_data[1 - idx];
-                auto b = hbond_bcoeffs_data[1 - idx];
+                // negative indices are 1-based indices into the HBond arrays
+                auto a = hbond_acoeffs_data[-idx - 1];
+                auto b = hbond_bcoeffs_data[-idx - 1];
 
                 if ((a > 1e-6) and (b > 1e-6))
                 {
@@ -5441,15 +5442,15 @@ System AmberPrm::startSystem(const PropertyMap &map) const
         if (not out_of_order.isEmpty())
         {
             qWarning().noquote() << QObject::tr(
-                "WARNING: One or more residues have been reordered relative to the "
-                "original topology when loading this file. This happens when covalent "
-                "bonds cross AMBER's molecule boundaries (e.g. a metal ion bonded to a "
-                "small molecule ligand), which forces Sire to group the bonded atoms "
-                "into the same molecule. The following residues appear out of "
-                "residue-number order in the loaded system: %1. "
-                "To avoid ordering issues, access residues by name rather than by "
-                "position (e.g. mols.residues()[\"resname ML1\"] instead of mols.residues()[1]).")
-                .arg(out_of_order.join(", "));
+                                        "WARNING: One or more residues have been reordered relative to the "
+                                        "original topology when loading this file. This happens when covalent "
+                                        "bonds cross AMBER's molecule boundaries (e.g. a metal ion bonded to a "
+                                        "small molecule ligand), which forces Sire to group the bonded atoms "
+                                        "into the same molecule. The following residues appear out of "
+                                        "residue-number order in the loaded system: %1. "
+                                        "To avoid ordering issues, access residues by name rather than by "
+                                        "position (e.g. mols.residues()[\"resname ML1\"] instead of mols.residues()[1]).")
+                                        .arg(out_of_order.join(", "));
         }
     }
 

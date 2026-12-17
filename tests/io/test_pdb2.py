@@ -52,3 +52,23 @@ def test_pdb_space():
         assert vec0[i].value() == pytest.approx(pdb_vec0[i].value(), abs=1e-2)
         assert vec1[i].value() == pytest.approx(pdb_vec1[i].value(), abs=1e-2)
         assert vec2[i].value() == pytest.approx(pdb_vec2[i].value(), abs=1e-2)
+
+
+def test_pdb_mapped_insert_code(tmpdir, ala_mols):
+    """
+    Test that a mapped insertion code property is written.
+    """
+
+    c = ala_mols[0].cursor()
+
+    for residue in c.residues():
+        residue["my_insert_code"] = "A"
+
+    pdb_file = str(tmpdir.join("mapped_insert_code.pdb"))
+    sr.save(c.commit(), pdb_file, map={"insert_code": "my_insert_code"})
+
+    with open(pdb_file) as f:
+        atom_lines = [line for line in f if line.startswith(("ATOM", "HETATM"))]
+
+    assert len(atom_lines) == ala_mols[0].num_atoms()
+    assert all(line[26] == "A" for line in atom_lines)
