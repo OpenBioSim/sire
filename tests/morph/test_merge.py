@@ -272,6 +272,12 @@ def test_merge_streamed_water_ion(merged_zan_ose):
 
     ion = sr.legacy.IO.createSodiumIon(water["element O"].coordinates(), "tip3p")
 
-    merged = sr.morph.merge(water, ion, map={"as_new_molecule": False})
+    # Match by index, as MCS searches are not supported on Windows.
+    merged = sr.morph.merge(
+        water,
+        ion,
+        match=sr.legacy.Mol.AtomIdxMatcher(),
+        map={"as_new_molecule": False},
+    )
 
     assert merged.is_perturbable()
