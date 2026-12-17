@@ -415,6 +415,9 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
 * Fixed the REST2 scale not being applied to non-perturbable atoms in the REST2
   selection when it was passed on construction of a dynamics object.
 
+* Clear the Python error when flushing stdout or clearing IPython output fails,
+  rather than leaving it set to surface in unrelated Python calls.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

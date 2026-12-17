@@ -115,6 +115,7 @@ static void sys_stdout_write(const char *text, bool flush)
             if (result == 0)
             {
                 qWarning() << "UNABLE TO FLUSH STDOUT!";
+                PyErr_Clear();
             }
             else
                 Py_DECREF(result);
@@ -139,6 +140,7 @@ static void ipython_display_clear(bool wait)
         if (ipython == 0)
         {
             qWarning() << "COULD NOT IMPORT IPYTHON!";
+            PyErr_Clear();
             PyGILState_Release(gilstate);
             return;
         }
@@ -151,6 +153,7 @@ static void ipython_display_clear(bool wait)
         if (ipython_display == 0)
         {
             qWarning() << "COULD NOT IMPORT IPYTHON.DISPLAY";
+            PyErr_Clear();
             PyGILState_Release(gilstate);
             return;
         }
@@ -163,6 +166,7 @@ static void ipython_display_clear(bool wait)
         if (clear_output == 0)
         {
             qWarning() << "COULD NOT IMPORT IPYTHON.DISPLAY";
+            PyErr_Clear();
             PyGILState_Release(gilstate);
             return;
         }
@@ -186,6 +190,7 @@ static void ipython_display_clear(bool wait)
     if (result == 0)
     {
         qWarning() << "FAILED TO CALL IPYTHON.DISPLAY.CLEAR_OUTPUT";
+        PyErr_Clear();
     }
     else
     {
