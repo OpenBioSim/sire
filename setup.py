@@ -283,9 +283,13 @@ def _get_ccache_defs():
         return []
 
     print(f"Using ccache: {ccache}")
+
+    # GCC precompiled headers differ on each build, so ccache would miss every
+    # time one is regenerated.
     return [
         f"CMAKE_C_COMPILER_LAUNCHER={ccache}",
         f"CMAKE_CXX_COMPILER_LAUNCHER={ccache}",
+        "CMAKE_DISABLE_PRECOMPILE_HEADERS=ON",
     ]
 
 
