@@ -410,6 +410,8 @@ organisation on `GitHub <https://github.com/openbiosim/sire>`__.
   when using the old API, which could make calls fail with an ``ArgumentError``
   depending on the order in which modules were imported.
 
+* Precompile commonly included headers to speed up the build.
+
 `2026.2.0 <https://github.com/openbiosim/sire/compare/2026.1.0...2026.2.0>`__ - September 2026
 ----------------------------------------------------------------------------------------------
 

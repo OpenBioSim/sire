@@ -495,6 +495,19 @@ add_subdirectory (Units)
 add_subdirectory (Vol)
 add_subdirectory (Convert)
 
+# Precompile the Python, Qt and Sire headers that most wrapper files include
+foreach (MODULE Qt Analysis Base CAS Cluster FF ID IO Maths MM Mol Move
+                Search Stream Squire System Units Vol)
+    target_precompile_headers( ${MODULE} PRIVATE
+                               <boost/python.hpp>
+                               <Helpers/release_gil_policy.hpp>
+                               <Qt/qdatastream.hpp>
+                               <SireError/errors.h>
+                               <SireStream/datastream.h>
+                               <SireStream/shareddatastream.h>
+                             )
+endforeach (MODULE)
+
 # also compile Sire's python executable
 add_subdirectory (python)
 
