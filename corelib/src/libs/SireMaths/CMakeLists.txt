@@ -103,7 +103,8 @@ set ( SIREMATHS_SOURCES
 
 # NaN is used to mark missing values, so it must survive -ffast-math.
 if (NOT MSVC)
-  set_source_files_properties(energytrajectory.cpp PROPERTIES COMPILE_OPTIONS "-fno-finite-math-only")
+  set_source_files_properties(energytrajectory.cpp PROPERTIES COMPILE_OPTIONS "-fno-finite-math-only"
+                                                              SKIP_PRECOMPILE_HEADERS ON)
 endif()
 
 add_library (SireMaths ${SIREMATHS_SOURCES})
