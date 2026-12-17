@@ -284,12 +284,22 @@ def _get_ccache_defs():
 
     print(f"Using ccache: {ccache}")
 
-    # GCC precompiled headers differ on each build, so ccache would miss every
-    # time one is regenerated.
+    # Let ccache cache compiles that use precompiled headers, hashing the
+    # checksum files that the launcher writes rather than the headers.
+    os.environ.setdefault(
+        "CCACHE_SLOPPINESS",
+        "pch_defines,time_macros,include_file_mtime,include_file_ctime",
+    )
+    os.environ.setdefault("CCACHE_PCH_EXTSUM", "1")
+
+    launcher = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "build", "ccache_launcher.sh"
+    )
+
     return [
         f"CMAKE_C_COMPILER_LAUNCHER={ccache}",
-        f"CMAKE_CXX_COMPILER_LAUNCHER={ccache}",
-        "CMAKE_DISABLE_PRECOMPILE_HEADERS=ON",
+        f"CMAKE_CXX_COMPILER_LAUNCHER={shutil.which('bash')};{launcher};{ccache}",
+        "CMAKE_DISABLE_PRECOMPILE_HEADERS=OFF",
     ]
 
 
