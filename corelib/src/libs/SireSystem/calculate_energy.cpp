@@ -27,8 +27,8 @@
 
 #include "calculate_energy.h"
 
-#include "SireMM/cljshiftfunction.h"
 #include "SireMM/cljrffunction.h"
+#include "SireMM/cljshiftfunction.h"
 #include "SireMM/interff.h"
 #include "SireMM/intergroupff.h"
 #include "SireMM/internalff.h"
@@ -68,6 +68,12 @@ namespace SireSystem
     ForceFieldInfo get_ffinfo(const MoleculeView &mol, const PropertyMap &map)
     {
         return ForceFieldInfo(mol, map);
+    }
+
+    // Not mols.constBegin(): hash order would pick an arbitrary molecule's space
+    ForceFieldInfo get_ffinfo(const Molecules &mols, const PropertyMap &map)
+    {
+        return ForceFieldInfo(SelectorMol(mols), map);
     }
 
     template <class T>
@@ -182,7 +188,7 @@ namespace SireSystem
         else if (mols.nMolecules() == 1)
             return create_forcefield(mols.first(), map);
 
-        const auto ffinfo = get_ffinfo(*(mols.constBegin()), map);
+        const auto ffinfo = get_ffinfo(mols, map);
 
         const auto &mm = ffinfo.detail().asA<MMDetail>();
 
@@ -246,6 +252,8 @@ namespace SireSystem
                                                 CODELOC);
         }
 
+        const auto ffinfo = get_ffinfo(mols0 + mols1, map);
+
         ForceFields ffields;
 
         InterGroupFF interff("interff");
@@ -258,15 +266,15 @@ namespace SireSystem
 
         if (not is_single_mol)
         {
-            interff.setCLJFunction(get_inter_cljfunc(ffinfo0).read());
-            interff.setProperty("space", ffinfo0.space());
+            interff.setCLJFunction(get_inter_cljfunc(ffinfo).read());
+            interff.setProperty("space", ffinfo.space());
             interff.add(mols0, MGIdx(0), map);
             interff.add(mols1, MGIdx(1), map);
         }
 
         IntraGroupFF intraff("intraff");
-        intraff.setCLJFunction(get_intra_cljfunc(ffinfo0).read().asA<CLJIntraFunction>());
-        intraff.setProperty("space", ffinfo0.space());
+        intraff.setCLJFunction(get_intra_cljfunc(ffinfo).read().asA<CLJIntraFunction>());
+        intraff.setProperty("space", ffinfo.space());
         intraff.add(mols0, MGIdx(0), map);
         intraff.add(mols1, MGIdx(1), map);
 

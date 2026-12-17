@@ -283,6 +283,22 @@ def test_neura_energy(neura_mols):
     assert components["LJ"].value() == pytest.approx(2.09059, 1e-4)
 
 
+def test_energy_space_from_any_molecule(merged_zan_ose):
+    # The space must come from a molecule that has one, whatever the hash order.
+    space = merged_zan_ose.property("space")
+    mols = merged_zan_ose.molecules()
+
+    pert = mols[0].edit().remove_property("space").commit()
+    mols = sr.morph.link_to_reference(sr.mol.SelectorMol([pert] + list(mols[1:])))
+
+    pert = mols[0]
+    rest = mols[1:]
+
+    assert_approx_equal(mols.energy(), mols.energy(map={"space": space}))
+    assert_approx_equal(pert.energy(rest), rest.energy(pert))
+    assert_approx_equal(pert.energy(rest), pert.energy(rest, map={"space": space}))
+
+
 if __name__ == "__main__":
     import sire as sr
 
